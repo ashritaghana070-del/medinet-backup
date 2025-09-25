@@ -6,3 +6,7 @@ node_modules
 README.md
 *.log
 .DS_Store
+.thumbs
+.thumbs.db
+.eslintrc.json
+.prettierrc

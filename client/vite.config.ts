@@ -17,15 +17,18 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 
+// https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  // CRITICAL: Add base path for Vercel
+  base: '/',
+  
   server: {
     host: "::",
     port: 5173,
   },
   plugins: [react()],
   
-  base: './',
-  
+  // Build configuration
   build: {
     outDir: "dist",
     sourcemap: mode === "development",
@@ -44,10 +47,12 @@ export default defineConfig(({ mode }) => ({
     },
   },
   
+  // Optimize dependencies
   optimizeDeps: {
     include: ["react", "react-dom", "react-router-dom"],
   },
   
+  // Preview server configuration
   preview: {
     port: 5173,
     host: true,
