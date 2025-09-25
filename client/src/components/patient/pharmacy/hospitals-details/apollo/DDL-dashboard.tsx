@@ -1,70 +1,204 @@
-import { User, CalendarCheck, FileText, Clock, Stethoscope } from "lucide-react";
+import {
+  User,
+  CalendarCheck,
+  FileText,
+  Clock,
+  Stethoscope,
+  Calendar,
+  Clock4,
+  AlertCircle,
+  CheckCircle2,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const Dashboard = () => {
-  const stats = [
+  const navigate = useNavigate();
+
+  const patientStats = [
     {
-      title: "Registered Patients",
-      value: "2,847",
-      change: "+12%",
-      icon: User,
-      color: "bg-blue-500",
-    },
-    {
-      title: "Appointments Today",
-      value: "156",
-      change: "+8%",
+      title: "Upcoming Appointments",
+      value: "3",
+      change: "+1 this week",
       icon: CalendarCheck,
-      color: "bg-green-500",
+      color: "bg-blue-500",
+      onClick: () => navigate("/DD-my-appointment"),
     },
     {
       title: "Medical Records",
-      value: "14,320",
-      change: "+4%",
+      value: "24",
+      change: "Last updated 2 days ago",
       icon: FileText,
-      color: "bg-purple-500",
+      color: "bg-green-500",
+      onClick: () => navigate("/medical-records"),
     },
     {
-      title: "Average Wait Time",
-      value: "12 min",
-      change: "-5%",
+      title: "Pending Consultations",
+      value: "1",
+      change: "Waiting for doctor",
       icon: Clock,
       color: "bg-yellow-500",
+    },
+    {
+      title: "Completed Visits",
+      value: "21",
+      change: "All time",
+      icon: CheckCircle2,
+      color: "bg-purple-500",
     },
   ];
 
   const recentDoctors = [
-    { id: 1, name: "Dr. Rajesh Kumar", specialization: "Cardiology", available: true, fee: "₹800" },
-    { id: 2, name: "Dr. Priya Sharma", specialization: "Neurology", available: true, fee: "₹950" },
-    { id: 3, name: "Dr. Amit Patel", specialization: "Orthopedics", available: false, fee: "₹700" },
-    { id: 4, name: "Dr. Meera Reddy", specialization: "Pediatrics", available: true, fee: "₹600" },
-    { id: 5, name: "Dr. Anil Gupta", specialization: "Dermatology", available: true, fee: "₹500" },
-    { id: 6, name: "Dr. Kavita Menon", specialization: "Gynecology", available: true, fee: "₹1,000" },
-    { id: 7, name: "Dr. Sameer Joshi", specialization: "ENT", available: false, fee: "₹550" },
-    { id: 8, name: "Dr. Neha Verma", specialization: "Endocrinology", available: true, fee: "₹1,200" },
-    { id: 9, name: "Dr. Arjun Singh", specialization: "General Medicine", available: true, fee: "₹400" },
-    { id: 10, name: "Dr. Ritu Desai", specialization: "Ophthalmology", available: true, fee: "₹750" },
+    {
+      id: 1,
+      name: "Dr. Rajesh Kumar",
+      specialization: "Cardiology",
+      available: true,
+      fee: "₹800",
+    },
+    {
+      id: 2,
+      name: "Dr. Priya Sharma",
+      specialization: "Neurology",
+      available: true,
+      fee: "₹950",
+    },
+    {
+      id: 3,
+      name: "Dr. Amit Patel",
+      specialization: "Orthopedics",
+      available: false,
+      fee: "₹700",
+    },
+    {
+      id: 4,
+      name: "Dr. Meera Reddy",
+      specialization: "Pediatrics",
+      available: true,
+      fee: "₹600",
+    },
+    {
+      id: 5,
+      name: "Dr. Anil Gupta",
+      specialization: "Dermatology",
+      available: true,
+      fee: "₹500",
+    },
+    {
+      id: 6,
+      name: "Dr. Kavita Menon",
+      specialization: "Gynecology",
+      available: true,
+      fee: "₹1,000",
+    },
+    {
+      id: 7,
+      name: "Dr. Sameer Joshi",
+      specialization: "ENT",
+      available: false,
+      fee: "₹550",
+    },
+    {
+      id: 8,
+      name: "Dr. Neha Verma",
+      specialization: "Endocrinology",
+      available: true,
+      fee: "₹1,200",
+    },
+    {
+      id: 9,
+      name: "Dr. Arjun Singh",
+      specialization: "General Medicine",
+      available: true,
+      fee: "₹400",
+    },
+    {
+      id: 10,
+      name: "Dr. Ritu Desai",
+      specialization: "Ophthalmology",
+      available: true,
+      fee: "₹750",
+    },
   ];
-  
+
+  const healthMetrics = [
+    {
+      id: 1,
+      title: "Blood Pressure",
+      value: "120/80",
+      unit: "mmHg",
+      status: "normal",
+      trend: "stable",
+      lastChecked: "Today, 8:00 AM",
+    },
+    {
+      id: 2,
+      title: "Heart Rate",
+      value: "72",
+      unit: "bpm",
+      status: "normal",
+      trend: "stable",
+      lastChecked: "Today, 8:00 AM",
+    },
+    {
+      id: 3,
+      title: "Blood Sugar",
+      value: "98",
+      unit: "mg/dL",
+      status: "normal",
+      trend: "improving",
+      lastChecked: "Yesterday, 7:30 AM",
+    },
+    {
+      id: 4,
+      title: "Weight",
+      value: "68",
+      unit: "kg",
+      status: "normal",
+      trend: "stable",
+      lastChecked: "2 days ago",
+    },
+  ];
+
   return (
-    <div className="p-6 space-y-6">
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat, index) => {
+    <div className="p-6 space-y-6 max-w-7xl mx-auto">
+      {/* Welcome Header */}
+      <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white">
+        <h1 className="text-2xl font-bold mb-2">Welcome back, Plaban!</h1>
+        <p className="text-blue-100">
+          Here's your health summary and upcoming appointments
+        </p>
+        <div className="flex items-center mt-4 space-x-4 text-sm">
+          <span className="bg-white/20 px-3 py-1 rounded-full">
+            Patient ID: PT2024001
+          </span>
+          <span className="bg-white/20 px-3 py-1 rounded-full">
+            AIIMS Bhubaneswar
+          </span>
+        </div>
+      </div>
+
+      {/* Patient Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {patientStats.map((stat, index) => {
           const Icon = stat.icon;
           return (
-            <div key={index} className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+            <div
+              key={index}
+              onClick={stat.onClick}
+              className="bg-white rounded-xl shadow-sm border border-gray-200 p-5 cursor-pointer hover:shadow-md transition-shadow"
+            >
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">{stat.title}</p>
-                  <p className="text-2xl font-bold text-gray-900 mt-1">{stat.value}</p>
-                  <p className={`text-sm mt-1 ${
-                    stat.change.startsWith('+') ? 'text-green-600' : 'text-red-600'
-                  }`}>
-                    {stat.change} from last month
+                  <p className="text-sm font-medium text-gray-600">
+                    {stat.title}
                   </p>
+                  <p className="text-2xl font-bold text-gray-900 mt-1">
+                    {stat.value}
+                  </p>
+                  <p className="text-xs text-gray-500 mt-1">{stat.change}</p>
                 </div>
                 <div className={`${stat.color} p-3 rounded-lg`}>
-                  <Icon className="w-6 h-6 text-white" />
+                  <Icon className="w-5 h-5 text-white" />
                 </div>
               </div>
             </div>
@@ -72,27 +206,74 @@ const Dashboard = () => {
         })}
       </div>
 
-      {/* Doctors Section */}
-      <div className="bg-white rounded-xl shadow-md border border-gray-200">
-        <div className="p-6 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">Available Doctors</h3>
+      {/* Upcoming Appointments */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div className="p-5 border-b border-gray-200">
+          <h3 className="text-lg font-semibold text-gray-900 flex items-center">
+            <Stethoscope  className="w-5 h-5 mr-2 text-blue-600" />
+            Doctor Available
+          </h3>
         </div>
-        <div className="p-6 space-y-4">
-          {recentDoctors.filter(doctor => doctor.available).map((doctor) => (
-            <div key={doctor.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-              <div className="flex items-center space-x-4">
-                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                  <Stethoscope className="w-5 h-5 text-green-600" />
+        <div className="p-4 space-y-3">
+          {recentDoctors.map((doctor) => (
+            <div
+              key={doctor.id}
+              className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border"
+            >
+              <div className="flex items-center space-x-3">
+                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                  <Stethoscope className="w-4 h-4 text-blue-600" />
                 </div>
                 <div>
                   <p className="font-medium text-gray-900">{doctor.name}</p>
-                  <p className="text-sm text-gray-600">{doctor.specialization}</p>
-                  <p className="text-sm text-blue-600">Fee: {doctor.fee}</p>
+                  <p className="text-xs text-gray-600">
+                    {doctor.specialization}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {doctor.available ? "Available" : "Unavailable"}
+                  </p>
                 </div>
               </div>
-              <span className="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                Available
-              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Health Metrics */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div className="p-5 border-b border-gray-200">
+          <h3 className="text-lg font-semibold text-gray-900">
+            Health Metrics
+          </h3>
+        </div>
+        <div className="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {healthMetrics.map((metric) => (
+            <div
+              key={metric.id}
+              className="bg-gray-50 rounded-lg p-4 text-center"
+            >
+              <p className="text-sm font-medium text-gray-600">
+                {metric.title}
+              </p>
+              <p className="text-2xl font-bold text-gray-900 mt-1">
+                {metric.value}{" "}
+                <span className="text-sm font-normal">{metric.unit}</span>
+              </p>
+              <div className="flex items-center justify-center mt-2 space-x-2">
+                <span
+                  className={`px-2 py-1 rounded-full text-xs font-medium ${
+                    metric.status === "normal"
+                      ? "bg-green-100 text-green-800"
+                      : "bg-red-100 text-red-800"
+                  }`}
+                >
+                  {metric.status}
+                </span>
+                <span className="text-xs text-gray-500">{metric.trend}</span>
+              </div>
+              <p className="text-xs text-gray-400 mt-2">
+                Last checked: {metric.lastChecked}
+              </p>
             </div>
           ))}
         </div>

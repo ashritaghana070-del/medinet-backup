@@ -506,13 +506,7 @@ const Navbar: React.FC = () => {
                       icon: Building,
                       text: "Hospitals",
                     },
-
-                     {
-                      to: "/Appointment-Management-panel",
-                      icon: Building,
-                      text: "Appointment-Dashboard",
-                    },
-
+                    
                     { to: "/blood-bank-success", icon: Droplets, text: "Blood Bank" },
                     {
                       to: "/surgery",

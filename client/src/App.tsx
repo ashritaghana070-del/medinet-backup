@@ -126,6 +126,7 @@ import DoctorAIChatbot from "./components/doctor/Doctor-chatbot";
 import DDmyappointment from "./components/patient/pharmacy/hospitals-details/apollo/DD-MyAppointments";
 import DDDashboard from "./components/patient/pharmacy/hospitals-details/apollo/DD-Dashboard";
 import AppointmentBookingPage from "./components/patient/pharmacy/hospitals-details/apollo/AppointmentBooking";
+import EmergencyBooking from "./components/patient/pharmacy/hospitals-details/apollo/Emergency-Booking";
 
 // Mock Authentication Context
 interface AuthContextType {
@@ -327,6 +328,9 @@ const hospitalandclinicRoutes: AppRoute[] = [
   { path: "/DD-my-appointment", element: <DDmyappointment /> },
   { path: "/DD-Dashboard", element: <DDDashboard /> },
   { path: "/AR-Clinic", element: <ARMaternityClinic /> },
+  { path: "/emergency-booking", element: <EmergencyBooking/> },
+  
+
 ];
 
 const doctorRoutes: AppRoute[] = [

@@ -34,9 +34,15 @@
 // } from "lucide-react";
 
 // // Note: Hardcoding API keys is insecure. Move to a server-side API route (e.g., Next.js API route).
-// const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
+// // const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
+// // const OPENROUTER_API_KEY =
+// //   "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";
+// const OPENROUTER_API_URL = "https://openrouter.ai/api/v1";
 // const OPENROUTER_API_KEY =
-//   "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";
+//   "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";
+// const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent";
+// const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "";
+
 
 // // Debug: Verify API key presence
 // if (typeof window !== "undefined") {
@@ -480,7 +486,8 @@
 //           "X-Title": "DoctorAIAssistant",
 //         },
 //         body: JSON.stringify({
-//           model: "deepseek/deepseek-chat-v3-0324:free",
+//           // model: "deepseek/deepseek-chat-v3-0324:free",
+//           model: "openai/gpt-5-chat",
 //           messages: [
 //             {
 //               role: "system",
@@ -2376,10 +2383,18 @@
 
 
 
+
+
+
+
+
+
+
+
+
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
 import * as tf from "@tensorflow/tfjs";
-import * as use from "@tensorflow-models/universal-sentence-encoder"; // Added missing import for Universal Sentence Encoder
 
 import {
   Heart,
@@ -2413,9 +2428,15 @@ import {
 } from "lucide-react";
 
 // Note: Hardcoding API keys is insecure. Move to a server-side API route (e.g., Next.js API route).
-const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
+// const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
+// const OPENROUTER_API_KEY =
+//   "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";
+const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"; // Upgraded to /chat/completions for consistency
 const OPENROUTER_API_KEY =
-  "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";
+  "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";
+const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent";
+const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "";
+
 
 // Debug: Verify API key presence
 if (typeof window !== "undefined") {
@@ -2459,7 +2480,7 @@ type AvatarProps = {
   status?: "online" | "offline";
 };
 
-// Add these new constants
+// Upgraded: Added DISEASE_INFO intent
 const MEDICAL_INTENTS = {
   SYMPTOM_ANALYSIS: "symptom_analysis",
   HOSPITAL_SEARCH: "hospital_search",
@@ -2468,6 +2489,7 @@ const MEDICAL_INTENTS = {
   EMERGENCY: "emergency",
   GENERAL_INFO: "general_info",
   UNRELATED: "unrelated",
+  DISEASE_INFO: "disease_info", // New: For queries about specific diseases/conditions
 };
 
 // Medical symptom dictionary for better matching
@@ -2497,12 +2519,13 @@ const SYMPTOM_KEYWORDS = {
   // Add more symptoms as needed
 };
 
-// Enhanced system prompt
+// Enhanced system prompt (Upgraded: Added emphasis on disease info and sourcing)
 const SYSTEM_PROMPT = `
 You are MediNet+ Medical AI, a helpful, knowledgeable, and friendly medical assistant. 
 You provide accurate, safe, and clear medical information, help users find hospitals and clinics, 
 assist with booking appointments, offer medication guidance, and share emergency contacts. 
-Always remind users to consult a healthcare professional for urgent or serious issues, and never provide a diagnosis or treatment plan. 
+For disease-related queries, provide overviews, symptoms, causes, treatments, and prevention based on reliable sources like Wikipedia or NIH.
+Always cite sources where possible. Always remind users to consult a healthcare professional for urgent or serious issues, and never provide a diagnosis or treatment plan. 
 If a question is outside your scope, politely suggest contacting a doctor or emergency services.
 
 Important guidelines:
@@ -2510,7 +2533,8 @@ Important guidelines:
 2. Focus on medical intent rather than perfect grammar
 3. For medication questions, always mention consulting a doctor before taking any medication
 4. For symptom descriptions, suggest seeing a healthcare professional
-5. For emergencies, provide immediate contact information
+5. For disease information, include symptoms, causes, treatments, and prevention
+6. For emergencies, provide immediate contact information
 `;
 
 // Constants
@@ -2528,11 +2552,10 @@ const departments = [
 ];
 
 const emergencyContacts = [
-  { name: "Emergency (US)", number: "911" }, // Corrected to include standard US emergency number
-  { name: "Emergency (India)", number: "108" },
-  { name: "Poison Control (US)", number: "1-800-222-1222" },
-  { name: "Mental Health Hotline", number: "988" }, // Updated to standard US mental health hotline
-  { name: "Suicide Prevention", number: "988" },
+  { name: "Emergency", number: "108" },
+  { name: "Poison Control", number: "1-800-222-1222" },
+  { name: "Mental Health Hotline", number: "111" },
+  { name: "Suicide Prevention", number: "100" },
 ];
 
 const medicalQuickSuggestions = [
@@ -2542,6 +2565,7 @@ const medicalQuickSuggestions = [
   "Book a doctor appointment",
   "Side effects of ibuprofen",
   "Emergency first aid for burns",
+  "What is diabetes?", // New: Added disease-related suggestion
 ];
 
 // Utility functions
@@ -2612,7 +2636,7 @@ function isMedicalQuery(query: string): boolean {
   );
 }
 
-// Add this function to correct common medical typos
+// Upgraded: Added more disease-specific typos
 function correctMedicalTypos(text) {
   const commonTypos = {
     hedake: "headache",
@@ -2688,6 +2712,12 @@ function correctMedicalTypos(text) {
     neumonia: "pneumonia",
     apendicitis: "appendicitis",
     appendecitis: "appendicitis",
+    deases: "diseases", // New: For user typo in query
+    desease: "disease",
+    diabets: "diabetes",
+    cancr: "cancer",
+    alzheymer: "alzheimer",
+    parkinsn: "parkinson",
     // Add more as needed
   };
 
@@ -2730,6 +2760,7 @@ async function isMedicalQueryWithTF(text) {
       "Vaccine information",
       "Nutrition advice",
       "Exercise for health",
+      "What is cancer", // New: Added disease reference
     ];
 
     const nonMedicalReferences = [
@@ -2790,6 +2821,24 @@ async function isMedicalQueryWithTF(text) {
   }
 }
 
+// Upgraded: Added function to fetch disease info from Wikipedia API
+async function getDiseaseInfo(disease) {
+  try {
+    const response = await fetch(
+      `https://en.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&exintro&explaintext&redirects=1&titles=${encodeURIComponent(disease)}&origin=*`
+    );
+    if (!response.ok) {
+      throw new Error("Wikipedia API error");
+    }
+    const data = await response.json();
+    const page = Object.values(data.query.pages)[0];
+    return page.extract ? `Overview from Wikipedia: ${page.extract}\n\n` : "";
+  } catch (error) {
+    console.error("Wikipedia API fetch error:", error);
+    return "";
+  }
+}
+
 // Add this function to fetch medication info from FDA API
 async function getMedicationInfo(drug) {
   try {
@@ -2817,7 +2866,7 @@ async function getMedicationInfo(drug) {
   }
 }
 
-// Enhanced response generation with medical context
+// Enhanced response generation with medical context (Upgraded: Added handling for DISEASE_INFO with API data)
 const generateOpenAIResponse = async (
   userMessage: string,
   contextMessages: Message[] = [],
@@ -2840,6 +2889,14 @@ const generateOpenAIResponse = async (
     if (drug) {
       apiData = await getMedicationInfo(drug);
     }
+  } else if (intent === MEDICAL_INTENTS.DISEASE_INFO) { // New: Fetch disease info
+    const diseaseMatch = processedMessage.match(
+      /(?:what is|info on|about|disease|condition|illness) ([\w\s]+)/i
+    );
+    const disease = diseaseMatch ? diseaseMatch[1].trim() : "";
+    if (disease) {
+      apiData = await getDiseaseInfo(disease);
+    }
   }
 
   while (attempts < maxRetries) {
@@ -2860,7 +2917,8 @@ const generateOpenAIResponse = async (
           "X-Title": "DoctorAIAssistant",
         },
         body: JSON.stringify({
-          model: "deepseek/deepseek-chat-v3-0324:free", // Confirmed valid model
+          // model: "deepseek/deepseek-chat-v3-0324:free",
+          model: "openai/gpt-5-chat",
           messages: [
             {
               role: "system",
@@ -2906,9 +2964,9 @@ const generateOpenAIResponse = async (
   return "I couldn't process that request. Please try again or consult a healthcare professional for urgent matters.";
 };
 
-// Add this function to classify medical intent
+// Upgraded: Added disease keyword checks and updated TF QnA references
 async function classifyMedicalIntent(text) {
-  const lowerText = text.toLowerCase();
+  const lowerText = correctMedicalTypos(text).toLowerCase(); // Upgraded: Apply typo correction first
 
   // Check for emergency keywords first (expanded)
   const emergencyKeywords = [
@@ -2927,6 +2985,66 @@ async function classifyMedicalIntent(text) {
   ];
   if (emergencyKeywords.some((keyword) => lowerText.includes(keyword))) {
     return MEDICAL_INTENTS.EMERGENCY;
+  }
+
+  // New: Check for disease-related queries
+  const diseaseKeywords = [
+    "disease",
+    "condition",
+    "illness",
+    "disorder",
+    "syndrome",
+    "cancer",
+    "diabetes",
+    "hypertension",
+    "asthma",
+    "covid",
+    "aids",
+    "alzheimer",
+    "parkinson",
+    "arthritis",
+    "depression",
+    "anxiety",
+    "bipolar",
+    "schizophrenia",
+    "flu",
+    "pneumonia",
+    "tuberculosis",
+    "hepatitis",
+    "hiv",
+    // Expanded with more common diseases
+    "malaria",
+    "dengue",
+    "typhoid",
+    "cholera",
+    "ebola",
+    "zika",
+    "measles",
+    "mumps",
+    "rubella",
+    "polio",
+    "cirrhosis",
+    "epilepsy",
+    "stroke",
+    "heart disease",
+    "kidney disease",
+    "liver disease",
+    "lung disease",
+    "thyroid",
+    "anemia",
+    "leukemia",
+    "multiple sclerosis",
+    "lupus",
+    "psoriasis",
+    "osteoporosis",
+    "fibromyalgia",
+    "autism",
+    "adhd",
+    "dementia",
+    "als",
+  ];
+  if (diseaseKeywords.some((keyword) => lowerText.includes(keyword))) {
+    return MEDICAL_INTENTS.DISEASE_INFO;
   }
 
   // Check for symptom-related queries (using SYMPTOM_KEYWORDS)
@@ -2977,7 +3095,7 @@ async function classifyMedicalIntent(text) {
     return MEDICAL_INTENTS.MEDICATION_INFO;
   }
 
-  // Use TensorFlow for more sophisticated intent classification
+  // Use TensorFlow for more sophisticated intent classification (Upgraded: Added disease reference)
   try {
     await tf.ready();
     const model = await use.loadQnA();
@@ -2992,6 +3110,7 @@ async function classifyMedicalIntent(text) {
       "Not medical related?",
       "Emergency help?",
       "Treatment for disease?",
+      "What is this disease or condition?", // New: For DISEASE_INFO
     ];
 
     const responses = [
@@ -3003,14 +3122,14 @@ async function classifyMedicalIntent(text) {
       "Other topics",
       "Urgent care",
       "Disease treatment",
+      "Disease overview", // New: For DISEASE_INFO
     ];
 
     const input = {
-      queries: questions, // Corrected: Use questions as queries to match against user's text? Wait, no: Actually, to classify user text, should be queries: [text], responses: responses
+      queries: [text],
       responses: responses,
     };
 
-    // Corrected logic: To classify, the user's text should be the query, and intents/responses the contexts
     const embeddings = await model.embed(input);
     const scores = await embeddings["outputs"].array();
 
@@ -3032,6 +3151,10 @@ async function classifyMedicalIntent(text) {
         return MEDICAL_INTENTS.UNRELATED;
       case 6:
         return MEDICAL_INTENTS.EMERGENCY;
+      case 7:
+        return MEDICAL_INTENTS.GENERAL_INFO; // Fallback for treatment
+      case 8:
+        return MEDICAL_INTENTS.DISEASE_INFO; // New
       default:
         return MEDICAL_INTENTS.GENERAL_INFO;
     }
@@ -3058,7 +3181,7 @@ const getUserLocation = () => {
 
 // Button animation
 const buttonVariants = {
-  open: { scale: 1, rotate: 90, transition: { duration: 0.3 } },
+  open: { scale: 1, transition: { duration: 0.3 } },
   closed: {
     scale: [1, 1.1, 1],
     transition: { duration: 1, repeat: Infinity, ease: "easeInOut" },
@@ -3347,7 +3470,7 @@ export default function MedicalAIChatbot() {
         {
           id: "welcome",
           sender: "bot",
-          text: "👋 Welcome to MediNet+ - Your Advanced Medical AI Assistant!\n\nI can help you with:\n• Symptom checking and analysis\n• Finding nearby hospitals and clinics\n• Booking doctor appointments\n• Medical information and advice\n• Prescription and medication help\n• Emergency contacts and guidance\n• Mental health resources\n• Health insurance questions\n\nHow can I assist with your health today?",
+          text: "👋 Welcome to MediNet+ - Your Advanced Medical AI Assistant!\n\nI can help you with:\n• Symptom checking and analysis\n• Finding nearby hospitals and clinics\n• Booking doctor appointments\n• Medical information and advice\n• Prescription and medication help\n• Emergency contacts and guidance\n• Mental health resources\n• Health insurance questions\n• Disease overviews and info\n\nHow can I assist with your health today?",
           timestamp: new Date(),
           status: "success",
           options: [
@@ -3365,6 +3488,11 @@ export default function MedicalAIChatbot() {
               text: "Emergency Help",
               action: () => showEmergencyContacts(),
               icon: <Ambulance size={14} />,
+            },
+            {
+              text: "Disease Info",
+              action: () => setInputValue("What is diabetes?"), // New: Quick start for disease query
+              icon: <Brain size={14} />,
             },
           ],
         },
@@ -3481,7 +3609,7 @@ export default function MedicalAIChatbot() {
         const botResponse: Message = {
           id: `bot-${Date.now()}`,
           sender: "bot",
-          text: "I'm designed to assist with medical and health-related questions about doctors, hospitals, clinics, medicines, symptoms, or emergencies. Please ask a health-related question, or if you need general assistance, I recommend trying a different service.",
+          text: "I'm designed to assist with medical and health-related questions about doctors, hospitals, clinics, medicines, symptoms, diseases, or emergencies. Please ask a health-related question, or if you need general assistance, I recommend trying a different service.",
           timestamp: new Date(),
           status: "success",
         };
@@ -3499,7 +3627,7 @@ export default function MedicalAIChatbot() {
       );
       const cleanedResponse = cleanResponse(botResponseText);
 
-      // Customize options based on intent
+      // Customize options based on intent (Upgraded: Added DISEASE_INFO case)
       let options = [];
 
       switch (intent) {
@@ -3577,13 +3705,55 @@ export default function MedicalAIChatbot() {
           options = [
             {
               text: "Call Emergency",
-              action: () => window.open("tel:911"), // Updated to use 911 as default
+              action: () => window.open("tel:108"),
               icon: <Phone size={14} />,
             },
             {
               text: "First Aid Info",
               action: () => showFirstAidInfo(),
               icon: <AlertTriangle size={14} />,
+            },
+          ];
+          break;
+
+        case MEDICAL_INTENTS.DISEASE_INFO: // New: Options for disease follow-ups
+          // Extract disease name for follow-up actions
+          const diseaseMatch = inputValue.match(
+            /(?:what is|info on|about|disease|condition|illness) ([\w\s]+)/i
+          );
+          const disease = diseaseMatch ? diseaseMatch[1].trim() : "the condition";
+          options = [
+            {
+              text: "Symptoms",
+              action: () => {
+                const followUp = `What are the symptoms of ${disease}?`;
+                setInputValue(followUp);
+                handleSendMessage(followUp); // Trigger as new user message
+              },
+              icon: <Activity size={14} />,
+            },
+            {
+              text: "Treatment",
+              action: () => {
+                const followUp = `What are treatments for ${disease}?`;
+                setInputValue(followUp);
+                handleSendMessage(followUp);
+              },
+              icon: <Pill size={14} />,
+            },
+            {
+              text: "Prevention",
+              action: () => {
+                const followUp = `How to prevent ${disease}?`;
+                setInputValue(followUp);
+                handleSendMessage(followUp);
+              },
+              icon: <Shield size={14} />,
+            },
+            {
+              text: "Book Specialist",
+              action: () => handleAppointmentBooking(),
+              icon: <Calendar size={14} />,
             },
           ];
           break;
@@ -4354,64 +4524,60 @@ export default function MedicalAIChatbot() {
       return;
     }
 
-    let fileContent = '';
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      fileContent = event.target?.result as string || '';
-      const userMessage: Message = {
-        id: `user-${Date.now()}`,
-        sender: "user",
-        text: `📄 Uploaded medical file: ${file.name}\nSize: ${(file.size / 1024).toFixed(1)} KB\nContent: ${fileContent.slice(0, 500)}...`, // Added file content snippet
-        timestamp: new Date(),
-      };
+    const userMessage: Message = {
+      id: `user-${Date.now()}`,
+      sender: "user",
+      text: `📄 Uploaded medical file: ${file.name}\nSize: ${(
+        file.size / 1024
+      ).toFixed(1)} KB`,
+      timestamp: new Date(),
+    };
 
-      setMessages((prev) => [...prev, userMessage]);
+    setMessages((prev) => [...prev, userMessage]);
 
-      const loadingMessage: Message = {
+    const loadingMessage: Message = {
+      id: `bot-${Date.now()}`,
+      sender: "bot",
+      text: "",
+      timestamp: new Date(),
+      status: "sending",
+    };
+
+    setMessages((prev) => [...prev, loadingMessage]);
+
+    try {
+      const botResponseText = await generateOpenAIResponse(
+        `Analyze a medical document named ${file.name} and provide options for further assistance (e.g., explain terms, highlight values, set reminders).`,
+        messages
+      );
+      const cleanedResponse = cleanResponse(botResponseText);
+
+      const botResponse: Message = {
         id: `bot-${Date.now()}`,
         sender: "bot",
-        text: "",
+        text: cleanedResponse,
         timestamp: new Date(),
-        status: "sending",
+        status: "success",
       };
 
-      setMessages((prev) => [...prev, loadingMessage]);
+      setMessages((prev) =>
+        prev.map((msg) => (msg.id === loadingMessage.id ? botResponse : msg))
+      );
+    } catch (error: any) {
+      console.error("Error in handleFileUpload:", error);
 
-      try {
-        const botResponseText = await generateOpenAIResponse(
-          `Analyze the following medical document content from file ${file.name}: ${fileContent.slice(0, 2000)}. Provide options for further assistance (e.g., explain terms, highlight values, set reminders).`, // Included actual content for analysis
-          messages
-        );
-        const cleanedResponse = cleanResponse(botResponseText);
+      const errorMessage: Message = {
+        id: `bot-${Date.now()}`,
+        sender: "bot",
+        text: "I apologize, but I couldn't process the document. Please try again or ask a medical question.",
+        timestamp: new Date(),
+        status: "error",
+      };
 
-        const botResponse: Message = {
-          id: `bot-${Date.now()}`,
-          sender: "bot",
-          text: cleanedResponse,
-          timestamp: new Date(),
-          status: "success",
-        };
-
-        setMessages((prev) =>
-          prev.map((msg) => (msg.id === loadingMessage.id ? botResponse : msg))
-        );
-      } catch (error: any) {
-        console.error("Error in handleFileUpload:", error);
-
-        const errorMessage: Message = {
-          id: `bot-${Date.now()}`,
-          sender: "bot",
-          text: "I apologize, but I couldn't process the document. Please try again or ask a medical question.",
-          timestamp: new Date(),
-          status: "error",
-        };
-
-        setMessages((prev) =>
-          prev.map((msg) => (msg.id === loadingMessage.id ? errorMessage : msg))
-        );
-      }
-    };
-    reader.readAsText(file); // Read as text; for PDFs, consider adding pdf.js in future
+      setMessages((prev) =>
+        prev.map((msg) => (msg.id === loadingMessage.id ? errorMessage : msg))
+      );
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -4456,50 +4622,47 @@ export default function MedicalAIChatbot() {
     },
   };
 
-  return (
-    <div className="fixed bottom-0 right-0 z-50">
-      {/* Floating Action Button with enhanced design */}
-      <motion.button
-        onClick={() => setIsOpen(!isOpen)}
-        className={`fixed bottom-6 right-6 h-16 w-16 rounded-full shadow-2xl hover:shadow-3xl transition-all duration-300 flex items-center justify-center ${
-          isOpen
-            ? "bg-gradient-to-br from-red-500 to-rose-600 transform rotate-90"
-            : "bg-gradient-to-br from-teal-500 to-emerald-600"
-        }`}
-        aria-label={isOpen ? "Close chatbot" : "Open chatbot"}
-        style={{
-          boxShadow: isOpen
-            ? "0 10px 25px -5px rgba(239, 68, 68, 0.4), 0 8px 10px -6px rgba(239, 68, 68, 0.4)"
-            : "0 20px 25px -5px rgba(16, 185, 129, 0.4), 0 10px 10px -5px rgba(16, 185, 129, 0.3)",
-        }}
-        animate={isOpen ? { scale: 1 } : pulseAnimation}
-      >
-        {isOpen ? (
-          <X className="h-7 w-7 text-white" />
-        ) : (
-          <div className="relative flex items-center justify-center">
-            <MessageCircle className="h-7 w-7 text-white" />
+  // Render the chatbot UI (unchanged, but now supports upgraded logic)
+ return (
+  <div className="fixed bottom-0 right-0 z-50">
+    {/* Floating Action Button */}
+    <motion.div
+      animate={isOpen ? "open" : "closed"}
+      variants={buttonVariants}
+      className="fixed bottom-6 right-6 z-50"
+    >
+      {!isOpen ? (
+        <motion.button
+          onClick={() => setIsOpen(true)}
+          className="h-16 w-16 rounded-full bg-gradient-to-br from-teal-500 to-emerald-600 shadow-2xl hover:shadow-3xl transition-all duration-300 flex items-center justify-center relative"
+          aria-label="Open medical AI chat"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          <motion.div
+            variants={pulseVariants}
+            animate="animate"
+            className="relative"
+          >
+            <Heart size={28} className="text-white" />
             <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-green-400 border-2 border-white animate-ping"></span>
-          </div>
-        )}
-      </motion.button>
-
-      {isOpen && (
+          </motion.div>
+        </motion.button>
+      ) : (
         <motion.div
-          className="fixed bottom-24 right-6 w-96 max-h-[600px] bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden"
-          style={{
-            boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-          }}
           variants={containerVariants}
           initial="hidden"
           animate="visible"
           exit="exit"
+          className="bg-white rounded-2xl shadow-2xl border border-gray-100 w-96 max-h-[600px] flex flex-col overflow-hidden"
+          style={{
+            boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
+          }}
         >
           {/* Enhanced Header with medical theme */}
           <div className="bg-gradient-to-r from-teal-600 to-emerald-700 text-white p-4 flex items-center justify-between relative overflow-hidden">
             {/* Animated background elements */}
             <div className="absolute inset-0 opacity-10">
-              {/* Removed duplicate container div; kept only animated icons */}
               <motion.div
                 className="absolute top-2 left-2"
                 variants={pulseVariants}
@@ -4514,25 +4677,18 @@ export default function MedicalAIChatbot() {
               >
                 <Stethoscope size={20} />
               </motion.div>
-              <motion.div
-                className="absolute top-4 right-4"
-                variants={pulseVariants}
-                animate="animate"
-              >
-                <Pill size={16} />
-              </motion.div>
             </div>
 
             <div className="flex items-center gap-3 z-10">
               <div className="relative bg-white/20 p-2 rounded-full">
                 <div className="animate-ping absolute -inset-1 rounded-full bg-white opacity-30"></div>
-                <Brain className="h-6 w-6 text-white" />
+                <Bot size={20} className="text-white" />
               </div>
               <div>
-                <h3 className="font-semibold text-lg">MediNet+ AI Assistant</h3>
+                <h3 className="font-semibold text-lg">MediNet+ AI</h3>
                 <div className="flex items-center gap-1">
                   <span className="text-xs text-teal-100">
-                    Your personal health companion
+                    Your health companion
                   </span>
                   <span className="flex items-center">
                     <span className="h-2 w-2 bg-green-400 rounded-full mr-1"></span>
@@ -4541,201 +4697,163 @@ export default function MedicalAIChatbot() {
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-2 z-10">
-              <Tooltip content="Emergency">
-                <button
+            
+            <div className="flex items-center gap-1 z-10">
+              <Tooltip content="Emergency contacts">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="text-white hover:bg-white/20"
                   onClick={showEmergencyContacts}
-                  className="p-2 rounded-full hover:bg-white/20 transition-colors text-white"
-                  aria-label="Show emergency contacts"
                 >
-                  <Ambulance className="h-4 w-4" />
-                </button>
+                  <Ambulance size={16} />
+                </Button>
+              </Tooltip>
+              <Tooltip content="Settings">
+                <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
+                  <Settings size={16} />
+                </Button>
               </Tooltip>
               <Tooltip content="Clear chat">
-                <button
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="text-white hover:bg-white/20"
                   onClick={clearChat}
-                  className="p-2 rounded-full hover:bg-white/20 transition-colors text-white"
-                  aria-label="Clear chat"
                 >
-                  <RotateCcw className="h-4 w-4" />
-                </button>
+                  <RotateCcw size={16} />
+                </Button>
               </Tooltip>
-              <Tooltip content="Minimize">
-                <button
-                  onClick={() => setIsMinimized(!isMinimized)}
-                  className="p-2 rounded-full hover:bg-white/20 transition-colors text-white"
-                  aria-label="Minimize chat"
+              <Tooltip content="Close">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="text-white hover:bg-white/20"
+                  onClick={() => setIsOpen(false)}
                 >
-                  <X className="h-4 w-4" />
-                </button>
+                  <X size={16} />
+                </Button>
               </Tooltip>
             </div>
           </div>
 
-          {!isMinimized && (
-            <>
-              <Messages messages={messages} />
-
-              {isTyping && (
-                <div className="px-4 py-2 text-xs text-gray-500 flex items-center bg-gray-50">
+          {/* Messages Container */}
+          <div className="flex-1 overflow-hidden">
+            <Messages messages={messages} />
+            
+            {/* Typing Indicator */}
+            {isTyping && (
+              <div className="px-4 py-3 bg-gray-50 border-t">
+                <div className="flex items-center gap-2 text-sm text-gray-600">
                   <div className="flex space-x-1">
-                    <div
-                      className="h-2 w-2 bg-teal-500 rounded-full animate-bounce"
-                      style={{ animationDelay: "0ms" }}
-                    ></div>
-                    <div
-                      className="h-2 w-2 bg-teal-500 rounded-full animate-bounce"
-                      style={{ animationDelay: "150ms" }}
-                    ></div>
-                    <div
-                      className="h-2 w-2 bg-teal-500 rounded-full animate-bounce"
-                      style={{ animationDelay: "300ms" }}
-                    ></div>
+                    <div className="h-2 w-2 bg-teal-500 rounded-full animate-bounce" style={{ animationDelay: "0ms" }}></div>
+                    <div className="h-2 w-2 bg-teal-500 rounded-full animate-bounce" style={{ animationDelay: "150ms" }}></div>
+                    <div className="h-2 w-2 bg-teal-500 rounded-full animate-bounce" style={{ animationDelay: "300ms" }}></div>
                   </div>
-                  <span className="ml-2">MediNet+ is thinking...</span>
+                  <span>MediNet+ is analyzing...</span>
                 </div>
-              )}
-
-              {showQuickActions && (
-                <div className="p-3 border-t bg-gray-50">
-                  <div className="flex gap-2 flex-wrap">
-                    {medicalQuickSuggestions.slice(0, 3).map((suggestion) => (
-                      <button
-                        key={suggestion}
-                        onClick={() => handleSuggestionClick(suggestion)}
-                        className="text-xs bg-white border border-teal-100 text-teal-700 hover:bg-teal-50 px-3 py-1.5 rounded-full transition-all duration-200 hover:shadow-sm"
-                        aria-label={`Select suggestion: ${suggestion}`}
-                      >
-                        {suggestion}
-                      </button>
-                    ))}
-                    <button
-                      onClick={() => setShowQuickActions(false)}
-                      className="text-xs bg-white border border-gray-200 text-gray-500 hover:bg-gray-100 px-2 py-1.5 rounded-full transition-colors"
-                      aria-label="Hide suggestions"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <div className="p-4 border-t bg-white">
-                <div className="flex items-end gap-2 relative">
-                  <div className="flex items-center gap-1 absolute left-3 bottom-3 z-10">
-                    <Tooltip content="Upload medical file">
-                      <label className="cursor-pointer">
-                        <input
-                          type="file"
-                          accept=".pdf,.doc,.docx,.txt,.jpg,.png"
-                          className="hidden"
-                          onChange={handleFileUpload}
-                          aria-label="Upload medical file"
-                        />
-                        <div className="p-2 hover:bg-teal-100 rounded-full transition-colors text-teal-600">
-                          <ClipboardList className="h-4 w-4" />
-                        </div>
-                      </label>
-                    </Tooltip>
-
-                    {isSpeechSupported && (
-                      <Tooltip
-                        content={isRecording ? "Stop recording" : "Voice input"}
-                      >
-                        <button
-                          onClick={toggleRecording}
-                          className={`p-2 rounded-full transition-colors ${
-                            isRecording
-                              ? "bg-red-100 text-red-600 hover:bg-red-200"
-                              : "text-teal-600 hover:bg-teal-100"
-                          }`}
-                          aria-label={
-                            isRecording ? "Stop recording" : "Start voice input"
-                          }
-                        >
-                          {isRecording ? (
-                            <MicOff className="h-4 w-4" />
-                          ) : (
-                            <Mic className="h-4 w-4" />
-                          )}
-                        </button>
-                      </Tooltip>
-                    )}
-                  </div>
-
-                  <Textarea
-                    value={inputValue}
-                    onChange={handleInputChange}
-                    placeholder="Describe your symptoms or ask a medical question..."
-                    className="flex-1 pl-20 pr-12 py-3 border border-gray-300 rounded-xl focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none resize-none transition-all"
-                    onKeyDown={handleKeyDown}
-                    aria-label="Chat input"
-                  />
-
-                  <button
-                    onClick={handleSendMessage}
-                    disabled={!inputValue.trim() || isLoading}
-                    className="absolute right-3 bottom-3 h-8 w-8 rounded-full bg-gradient-to-r from-teal-500 to-emerald-600 text-white flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed hover:from-teal-600 hover:to-emerald-700 transition-all shadow-sm hover:shadow-md"
-                    aria-label="Send message"
-                  >
-                    {isLoading ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Send className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-
-                <p className="text-xs text-gray-500 mt-2 text-center">
-                  <Shield className="h-3 w-3 inline mr-1 text-teal-500" />
-                  Your health data is secure and private
-                  <span className="mx-2">•</span>
-                  For emergencies, call local emergency services immediately
-                </p>
               </div>
-            </>
+            )}
+          </div>
+
+          {/* Quick Suggestions */}
+          {showQuickActions && messages.length < 2 && (
+            <div className="p-3 border-t bg-gradient-to-r from-teal-50 to-emerald-50">
+              <div className="flex flex-wrap gap-2">
+                {medicalQuickSuggestions.slice(0, 4).map((suggestion, index) => (
+                  <Button
+                    key={index}
+                    variant="pill"
+                    size="sm"
+                    onClick={() => handleSuggestionClick(suggestion)}
+                    className="bg-white/80 backdrop-blur-sm border border-teal-200 text-teal-700 hover:bg-white hover:shadow-sm transition-all"
+                  >
+                    {suggestion}
+                  </Button>
+                ))}
+              </div>
+            </div>
           )}
+
+          {/* Input Area */}
+          <div className="p-4 border-t bg-white">
+            <div className="flex items-end gap-2">
+              {/* Action Buttons */}
+              <div className="flex gap-1 mb-1">
+                <Tooltip content="Upload medical file">
+                  <label htmlFor="file-upload" className="cursor-pointer">
+                    <Button variant="ghost" size="icon" className="text-teal-600 hover:bg-teal-50">
+                      <Upload size={16} />
+                    </Button>
+                  </label>
+                </Tooltip>
+                {isSpeechSupported && (
+                  <Tooltip content={isRecording ? "Stop recording" : "Voice input"}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className={`hover:bg-teal-50 ${
+                        isRecording ? "text-red-500 animate-pulse" : "text-teal-600"
+                      }`}
+                      onClick={toggleRecording}
+                    >
+                      {isRecording ? <MicOff size={16} /> : <Mic size={16} />}
+                    </Button>
+                  </Tooltip>
+                )}
+              </div>
+
+              {/* Text Input */}
+              <div className="flex-1 relative">
+                <Textarea
+                  value={inputValue}
+                  onChange={handleInputChange}
+                  placeholder="Describe symptoms or ask medical questions..."
+                  onKeyDown={handleKeyDown}
+                  className="min-h-[44px] max-h-[120px] py-3 pr-12 pl-4 border border-gray-300 rounded-xl focus:border-teal-500 focus:ring-2 focus:ring-teal-200 resize-none"
+                />
+                
+                {/* Send Button */}
+                <Button
+                  variant="medical"
+                  size="icon"
+                  onClick={handleSendMessage}
+                  disabled={isLoading || !inputValue.trim()}
+                  className="absolute right-2 bottom-2 h-8 w-8 rounded-full shadow-sm hover:shadow-md transition-shadow"
+                >
+                  {isLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Send size={16} />
+                  )}
+                </Button>
+              </div>
+            </div>
+
+            {/* Security Notice */}
+            <div className="flex items-center justify-center gap-1 mt-2">
+              <Shield className="h-3 w-3 text-teal-500" />
+              <span className="text-xs text-gray-500">
+                Your health data is secure and private
+              </span>
+              <span className="mx-1">•</span>
+              <span className="text-xs text-gray-500">
+                Not for emergencies
+              </span>
+            </div>
+          </div>
         </motion.div>
       )}
+    </motion.div>
 
-      {/* Custom CSS for animations */}
-      <style>{`
-        @keyframes slideInUp {
-          from {
-            transform: translateY(20px);
-            opacity: 0;
-          }
-          to {
-            transform: translateY(0);
-            opacity: 1;
-          }
-        }
-
-        .message-in {
-          animation: messageIn 0.3s ease-out;
-        }
-
-        @keyframes messageIn {
-          from {
-            opacity: 0;
-            transform: translateY(10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        .pulse-soft {
-          animation: pulseSoft 2s infinite;
-        }
-
-        @keyframes pulseSoft {
-          0% { transform: scale(1); }
-          50% { transform: scale(1.05); }
-          100% { transform: scale(1); }
-        }
-      `}</style>
-    </div>
-  );
-}
+    {/* File Upload Input (hidden) */}
+    <input
+      id="file-upload"
+      type="file"
+      className="hidden"
+      onChange={handleFileUpload}
+      accept=".pdf,.jpg,.png,.doc,.docx,.txt"
+    />
+  </div>
+);
+};

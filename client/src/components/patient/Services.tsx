@@ -129,7 +129,7 @@ const Services = () => {
 
                   <div className="absolute inset-0 overflow-hidden rounded-xl">
                     <img
-                      src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?ixlib=rb-4.0.3&auto=format&fit=crop&w=2080&q=80"
+                      src="https://www.cambiahealth.com/sites/default/files/2022-01/techblog-healthcare-woman-whitebackground-1.png"
                       alt="Healthcare professionals discussing patient care"
                       className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
                     />
@@ -339,7 +339,7 @@ const Services = () => {
               <div className="order-2 lg:order-1">
                 <div className="relative">
                   <img
-                    src="https://th.bing.com/th/id/OIP.6HZQtDQwRjPT3VNPQJeNOAHaEK?w=301&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3"
+                    src="https://img.freepik.com/premium-vector/mental-health-concept-illustration_86047-982.jpg?semt=ais_hybrid&w=740&q=80"
                     alt="Mental health support"
                     className="rounded-xl shadow-lg object-cover w-full h-auto"
                   />

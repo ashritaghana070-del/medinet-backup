@@ -1,9 +1,9 @@
-
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Bar, Pie } from "react-chartjs-2";
 import { Chart as ChartJS, ArcElement, BarElement, CategoryScale, LinearScale, Title, Tooltip, Legend } from "chart.js";
 import html2pdf from "html2pdf.js";
-import { FaDownload, FaShare, FaUserMd } from "react-icons/fa";
+import { FaDownload, FaShare, FaUserMd, FaArrowLeft } from "react-icons/fa";
 
 // Register Chart.js components
 ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Title, Tooltip, Legend);
@@ -42,17 +42,19 @@ interface Spending {
   amount: number;
 }
 
+// Constant patient name
+const PATIENT_NAME = "Plaban Mohanty";
+
 // Mock data (replace with API calls)
 const mockAppointments: Appointment[] = [
   { id: "1", date: "2025-01-15", type: "online", status: "booked", doctorId: "1", patientId: "p1", amount: 100 },
   { id: "2", date: "2025-08-20", type: "offline", status: "upcoming", doctorId: "2", patientId: "p2", amount: 120 },
   { id: "3", date: "2025-09-01", type: "online", status: "cancelled", doctorId: "1", patientId: "p3", amount: 100 },
-  // Add more mock data as needed
 ];
 
 const mockPrescriptions: Prescription[] = [
-  { id: "1", patientName: "John Doe", doctorName: "Dr. Jane Smith", date: "2025-01-15", medication: "Ibuprofen 200mg" },
-  { id: "2", patientName: "Alice Brown", doctorName: "Dr. John Doe", date: "2025-08-20", medication: "Amoxicillin 500mg" },
+  { id: "1", patientName: PATIENT_NAME, doctorName: "Dr. Jane Smith", date: "2025-01-15", medication: "Ibuprofen 200mg" },
+  { id: "2", patientName: PATIENT_NAME, doctorName: "Dr. John Doe", date: "2025-08-20", medication: "Amoxicillin 500mg" },
 ];
 
 const mockDoctors: Doctor[] = [
@@ -82,6 +84,7 @@ const Dashboard: React.FC = () => {
   const [appointments, setAppointments] = useState<Appointment[]>(mockAppointments);
   const [prescriptions, setPrescriptions] = useState<Prescription[]>(mockPrescriptions);
   const [doctors, setDoctors] = useState<Doctor[]>(mockDoctors);
+  const navigate = useNavigate();
 
   // Fetch data (mocked for now)
   useEffect(() => {
@@ -158,7 +161,6 @@ const Dashboard: React.FC = () => {
 
   // Handle prescription sharing
   const handleSharePrescription = (prescription: Prescription) => {
-    // Mock email sharing (replace with real email API, e.g., SendGrid)
     alert(`Sharing prescription for ${prescription.patientName} via email...`);
   };
 
@@ -178,7 +180,15 @@ const Dashboard: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#f0f9ff] to-[#e0f2fe] py-8 px-4">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl font-bold text-gray-800 mb-8 text-center">MY DASHBOARD</h1>
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-3xl font-bold text-gray-800">PATIENT DASHBOARD</h1>
+          <button
+            onClick={() => navigate("/patient-profile")}
+            className="flex items-center text-blue-600 hover:text-blue-800 transition-colors"
+          >
+            <FaArrowLeft className="mr-2" /> Back to Profile
+          </button>
+        </div>
 
         {/* Appointment Statistics */}
         <div className="mb-12">

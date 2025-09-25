@@ -15,86 +15,159 @@ interface Clinic {
 }
 
 const clinics: Clinic[] = [
-  { 
-    name: "A.R Maternity Clinic", 
-    address: "CRP Lines", 
-    phone: "₹300 consult", 
-    imageUrl: "https://via.placeholder.com/400x250?text=A.R+Maternity&bg=4f46e5&color=white",
-    rating: 4.8,
-    specialty: "Maternity Care",
-    openTime: "9:00 AM - 8:00 PM",
-    verified: true
-  },
-  { 
-    name: "Varasha Clinic", 
-    address: "Baramunda", 
-    phone: "₹700 consult", 
-    imageUrl: "https://via.placeholder.com/400x250?text=Varasha+Clinic&bg=059669&color=white",
-    rating: 4.6,
-    specialty: "General Medicine",
-    openTime: "8:00 AM - 9:00 PM",
-    verified: true
-  },
-  { 
-    name: "Multicare Homeopathy", 
-    address: "Chandrasekharpur", 
-    phone: "₹500 consult", 
-    imageUrl: "https://via.placeholder.com/400x250?text=Multicare+Homeopathy&bg=dc2626&color=white",
-    rating: 4.4,
-    specialty: "Homeopathy",
-    openTime: "10:00 AM - 7:00 PM",
-    verified: false
-  },
-  { 
-    name: "Apollo Sugar Clinic", 
-    address: "Gajapati Nagar", 
-    phone: "₹800–1200", 
-    imageUrl: "https://via.placeholder.com/400x250?text=Apollo+Sugar&bg=7c3aed&color=white",
-    rating: 4.9,
-    specialty: "Diabetes Care",
-    openTime: "24/7 Available",
-    verified: true
-  },
-  { 
-    name: "Sridhar Homeo & Dental", 
-    address: "CRP Lines", 
-    phone: "₹500 consult", 
-    imageUrl: "https://via.placeholder.com/400x250?text=Sridhar+Homeo&bg=ea580c&color=white",
-    rating: 4.3,
-    specialty: "Dental & Homeo",
-    openTime: "9:00 AM - 6:00 PM",
-    verified: true
-  },
-  { 
-    name: "Dental Implants Clinic", 
-    address: "Patia", 
-    phone: "₹450 consult", 
-    imageUrl: "https://via.placeholder.com/400x250?text=Dental+Implants&bg=0891b2&color=white",
-    rating: 4.7,
-    specialty: "Dental Surgery",
-    openTime: "10:00 AM - 8:00 PM",
-    verified: true
-  },
-  { 
-    name: "Orissa Cosmetic Surgery", 
-    address: "New Bapuji Nagar", 
-    phone: "₹700 consult", 
-    imageUrl: "https://via.placeholder.com/400x250?text=Orissa+Cosmetic&bg=be185d&color=white",
+  // --- Odisha Govt / Authorized Clinics ---
+  {
+    name: "Capital Urban Health Center",
+    address: "Unit-6, Bhubaneswar",
+    phone: "Free / ₹20 token",
+    imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSEHvrt7BpXPwO_MT7Q9ld_dnHaRk-NVEz0tQ&s",
     rating: 4.5,
-    specialty: "Cosmetic Surgery",
-    openTime: "11:00 AM - 7:00 PM",
+    specialty: "General OPD",
+    openTime: "8:00 AM - 2:00 PM",
     verified: true
   },
-  { 
-    name: "Medilink Healthcare", 
-    address: "Rasulgarh", 
-    phone: "₹1000 consult", 
-    imageUrl: "https://via.placeholder.com/400x250?text=Medilink+Healthcare&bg=16a34a&color=white",
-    rating: 4.2,
-    specialty: "Multi-specialty",
-    openTime: "8:00 AM - 10:00 PM",
-    verified: false
+  {
+    name: "Utkal Govt Child Care Clinic",
+    address: "Chandrasekharpur, Bhubaneswar",
+    phone: "Free OPD",
+    imageUrl: "https://content.jdmagicbox.com/comp/bhubaneshwar/b8/0674px674.x674.190515153240.d2b8/catalogue/utkal-hospital-chandrasekharpur-bhubaneshwar-general-physician-doctors-8g58nxp7tf.jpg",
+    rating: 4.3,
+    specialty: "Pediatrics",
+    openTime: "9:00 AM - 5:00 PM",
+    verified: true
   },
+  {
+    name: "SCB Govt Dental Clinic",
+    address: "SCB Campus, Cuttack",
+    phone: "₹50 registration",
+    imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9DHMzZUQ9ruyj4z8djq9ZKpBxtFcSCScF8A&s",
+    rating: 4.6,
+    specialty: "Dental Care",
+    openTime: "9:00 AM - 4:00 PM",
+    verified: true
+  },
+  {
+    name: "Bhubaneswar Urban PHC",
+    address: "Saheed Nagar, Bhubaneswar",
+    phone: "Free Primary Care",
+    imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYKd2QsQYO4aA3K2hbIoql1cHInLtI9Cyckg&s",
+    rating: 4.1,
+    specialty: "Primary Health",
+    openTime: "9:00 AM - 1:00 PM",
+    verified: true
+  },
+  {
+    name: "Kalinga Govt Eye Clinic",
+    address: "Acharya Vihar, Bhubaneswar",
+    phone: "₹100 consult",
+    imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSP4SBWGCazIfc_fYjPJFBLoJNDOk_LciabqQ&s",
+    rating: 4.4,
+    specialty: "Ophthalmology",
+    openTime: "9:00 AM - 3:00 PM",
+    verified: true
+  },
+  {
+    name: "MKCG Diabetes Clinic",
+    address: "Brahmapur, Ganjam",
+    phone: "₹80 consult",
+    imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRG6W_iz_TtOLPN79VoNLRZOi7miNE107ALMQ&s",
+    rating: 4.2,
+    specialty: "Endocrinology",
+    openTime: "10:00 AM - 2:00 PM",
+    verified: true
+  },
+  {
+    name: "VIMSAR Maternal Care Clinic",
+    address: "Burla, Sambalpur",
+    phone: "Free ANC/PNC",
+    imageUrl: "https://via.placeholder.com/400x250?text=Maternal+Care&bg=f97316&color=white",
+    rating: 4.5,
+    specialty: "Maternity",
+    openTime: "8:30 AM - 1:30 PM",
+    verified: true
+  },
+  {
+    name: "Capital Govt TB & Chest Clinic",
+    address: "Unit-2, Bhubaneswar",
+    phone: "Free DOTS Program",
+    imageUrl: "https://via.placeholder.com/400x250?text=TB+Chest+Clinic&bg=be123c&color=white",
+    rating: 4.6,
+    specialty: "Pulmonology",
+    openTime: "9:00 AM - 4:00 PM",
+    verified: true
+  },
+  {
+    name: "Rourkela Govt Skin Clinic",
+    address: "Sector-19, Rourkela",
+    phone: "₹50 consult",
+    imageUrl: "https://via.placeholder.com/400x250?text=Skin+Clinic&bg=047857&color=white",
+    rating: 4.3,
+    specialty: "Dermatology",
+    openTime: "9:00 AM - 3:00 PM",
+    verified: true
+  },
+  {
+    name: "Cuttack Govt ENT Clinic",
+    address: "Mangalabag, Cuttack",
+    phone: "₹70 consult",
+    imageUrl: "https://via.placeholder.com/400x250?text=ENT+Clinic&bg=7c3aed&color=white",
+    rating: 4.4,
+    specialty: "ENT",
+    openTime: "9:30 AM - 2:30 PM",
+    verified: true
+  },
+
+  // --- Non-Odisha Govt Authorized Clinics ---
+  {
+    name: "Safdarjung Govt Clinic",
+    address: "AIIMS Campus, New Delhi",
+    phone: "Free OPD",
+    imageUrl: "https://via.placeholder.com/400x250?text=Safdarjung+Clinic&bg=0f766e&color=white",
+    rating: 4.7,
+    specialty: "General Medicine",
+    openTime: "8:00 AM - 1:00 PM",
+    verified: true
+  },
+  {
+    name: "KEM Govt Clinic",
+    address: "Parel, Mumbai",
+    phone: "₹100 consult",
+    imageUrl: "https://via.placeholder.com/400x250?text=KEM+Clinic&bg=4338ca&color=white",
+    rating: 4.6,
+    specialty: "Multi-specialty",
+    openTime: "9:00 AM - 5:00 PM",
+    verified: true
+  },
+  {
+    name: "JIPMER Urban Clinic",
+    address: "Puducherry",
+    phone: "Free OPD",
+    imageUrl: "https://via.placeholder.com/400x250?text=JIPMER+Clinic&bg=b91c1c&color=white",
+    rating: 4.5,
+    specialty: "Community Health",
+    openTime: "9:00 AM - 12:30 PM",
+    verified: true
+  },
+  {
+    name: "NIMHANS Mental Health Clinic",
+    address: "Bangalore",
+    phone: "₹150 consult",
+    imageUrl: "https://via.placeholder.com/400x250?text=NIMHANS+Clinic&bg=15803d&color=white",
+    rating: 4.8,
+    specialty: "Psychiatry",
+    openTime: "10:00 AM - 6:00 PM",
+    verified: true
+  },
+  {
+    name: "PGI Govt Diabetes Clinic",
+    address: "Chandigarh",
+    phone: "₹200 consult",
+    imageUrl: "https://via.placeholder.com/400x250?text=PGI+Diabetes+Clinic&bg=ea580c&color=white",
+    rating: 4.7,
+    specialty: "Endocrinology",
+    openTime: "9:00 AM - 2:00 PM",
+    verified: true
+  }
 ];
 
 const itemsPerPage = 6;
@@ -137,7 +210,7 @@ const ClinicInfo: React.FC = () => {
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div>
                 <h1 className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                  🏥 Nearby Clinics
+                  Nearby Government Clinics
                 </h1>
                 <p className="text-gray-600 mt-2">Find the best healthcare providers in your area</p>
               </div>

@@ -91,13 +91,13 @@ const HospitalHero: React.FC = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <Link
-                to={`/book-appointment/1`}
-                className="flex items-center justify-center space-x-2 bg-[#136207] text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-700 transition-colors shadow-lg"
-              >
-                <Calendar className="w-5 h-5" />
-                <span>Book Appointment</span>
-              </Link>
+    <Link
+  to="/emergency-booking"
+  className="flex items-center justify-center space-x-2 bg-red-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-red-700 transition-colors shadow-lg"
+>
+  <Calendar className="w-5 h-5" />
+  <span>Emergency Booking</span>
+</Link>
 
             
             </div>

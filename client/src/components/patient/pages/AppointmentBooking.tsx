@@ -171,14 +171,15 @@ const Layout: React.FC<{
         </button>
         {/* ✅ Updated Back button to navigate to /dashboard */}
         <button
-          onClick={() => onNavigate('/dashboard')}
-          className={cn(
-            'flex items-center gap-2 text-base font-medium text-gray-600 hover:text-primary'
-          )}
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back
-        </button>
+  onClick={() => onNavigate('/services')}
+  className={cn(
+    'flex items-center gap-2 text-base font-medium text-gray-600 hover:text-primary'
+  )}
+>
+  <ArrowLeft className="w-4 h-4" />
+  Back
+</button>
+
       </div>
     </div>
   </nav>
@@ -1420,13 +1421,47 @@ const AppointmentBookingPage: React.FC = () => {
     fetchAppointments();
   }, [userId]);
 
-  const departments: Department[] = Array.from(new Set(doctors.map((d) => d.specialty))).map((specialty, index) => ({
-    id: index + 1,
+ const departments: Department[] = Array.from(
+  new Set(doctors.map((d) => d.specialty))
+).map((specialty, index) => {
+  // Map specialties to specific Unsplash images
+  const getDepartmentImage = (specialty: string, index: number): string => {
+    switch (specialty.toLowerCase()) {
+      case 'cardiology':
+        return 'https://www.shutterstock.com/image-illustration/cardiology-healthy-heart-concept-heartbeat-600nw-1906965034.jpg';
+      case 'neurology':
+        return 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRV4uSfAe2f-7hVvZ8mPLA5O6ob4wkyPrjkQA&s';
+      case 'dermatology':
+        return 'https://images.unsplash.com/photo-1584466977777-3c6e2a3e1b99?auto=format&fit=crop&w=400&h=250';
+      case 'orthopedics':
+        return 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSyq7IZnrgPZLo5T3ZxESt_l8NBCi2oSMWA9A&s';
+      case 'pediatrics':
+        return 'https://www.lecresthospital.com/blog/wp-content/uploads/2022/05/pediatrician-doctor-ghaziabad.jpg';
+      case 'oncology':
+        return 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQI5W2_7sSC0ak5vqRVslwHzo5aS4xnE_Nn1g&s';
+      case 'gastroenterology':
+        return 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCnx47Gigdbrafi9X6JaJ-VpyGl7DfEifHag&sv';
+      case 'endocrinology':
+        return 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTgZSWcB0Ib6DWWLUjMQZ4CaEg4wRJPpvSwg&s';
+      case 'urology':
+        return 'https://images.unsplash.com/photo-1612344567890-6b28b0f0f0c5?auto=format&fit=crop&w=400&h=250';
+      case 'ophthalmology':
+        return 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYA-6_rfB8j7GgWtRSXfj8mvuI4ilrmZKzeQ&s';
+      default:
+        // Use a dynamic placeholder image based on index to ensure uniqueness
+        return `https://via.placeholder.com/400x250/4B0082/FFFFFF?text=${encodeURIComponent(specialty)}`;
+    }
+  };
+
+  return {
+    id: String(index + 1),
     name: specialty,
     description: `Specialized care in ${specialty.toLowerCase()}.`,
-    image: `https://www.shutterstock.com/image-vector/specialist-medical-sciences-doctor-consultant-260nw-782091523.jpg/300x200?text=${specialty}`,
+    image: getDepartmentImage(specialty, index),
     patients: `${Math.floor(Math.random() * 1000) + 100}+ Patients`,
-  }));
+  };
+});
+
 
   const updateBookingData = (newData: Partial<BookingData>) => {
     setBookingData((prev) => ({

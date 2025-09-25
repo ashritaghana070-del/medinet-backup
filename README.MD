@@ -52,7 +52,7 @@ To set up Medinet+ locally:
    cd ../admin && npm run dev
 
    # Server
-   cd ../server && npm start
+   cd ../server &&  nodemon index.js
    ```
 
 ---

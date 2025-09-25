@@ -44,7 +44,7 @@ const Sidebar = ({ activeSection, onSectionChange }: SidebarProps) => {
               <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
                 <Stethoscope className="w-5 h-5 text-white" />
               </div>
-              <span className="text-xl font-bold text-gray-900">Apollo</span>
+              <span className="text-xl font-bold text-gray-900">AIIMS Bhubaneswar</span>
             </div>
           )}
           <button
@@ -67,7 +67,7 @@ const Sidebar = ({ activeSection, onSectionChange }: SidebarProps) => {
             return (
               <div key={item.id}>
                 {item.id === "home" ? (
-                  <Link to="/" className="block">
+                  <Link to="/apollo-HOS" className="block">
                     <div
                       className={`w-full flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors cursor-pointer ${
                         isActive

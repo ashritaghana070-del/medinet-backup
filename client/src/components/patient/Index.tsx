@@ -259,17 +259,10 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
             <div className="relative h-[300px] md:h-[400px] rounded-xl overflow-hidden">
               <div className="absolute inset-0 flex items-center justify-center bg-black/20 z-10">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="bg-white/90 hover:bg-white"
-                >
-                  <PlayCircle className="mr-2 h-5 w-5" />
-                  Watch Video
-                </Button>
+              
               </div>
               <img
-                src="/placeholder.svg"
+                src="https://sdmntprsouthcentralus.oaiusercontent.com/files/00000000-dcac-61f7-8e6a-e8de59ba9a55/raw?se=2025-09-24T20%3A48%3A45Z&sp=r&sv=2024-08-04&sr=b&scid=93c56558-2f62-584a-ab5c-74082776a8b7&skoid=d5627e4c-566b-4761-a954-54993b0ed17b&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2025-09-24T17%3A21%3A02Z&ske=2025-09-25T17%3A21%3A02Z&sks=b&skv=2024-08-04&sig=kJB%2Blu4iB0d95A08QWrF6cdFsPEROKyULRron7RoW1M%3D"
                 alt="Wellify Demo Video"
                 className="object-cover w-full h-full"
               />
@@ -646,28 +639,28 @@ export default function Home() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 items-center justify-center mt-12">
             <div className="flex justify-center">
               <img
-                src="/placeholder.svg"
+                src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRO1VCZl7mz7unjxPT_lvTh9uyiOd1Pxp6yng&s"
                 alt="Media Logo 1"
                 className="h-[60px] w-[150px] opacity-70 hover:opacity-100 transition-opacity"
               />
             </div>
             <div className="flex justify-center">
               <img
-                src="/placeholder.svg"
+                src="https://imageio.forbes.com/specials-images/imageserve/621f0189e545d60094ec6462/0x0.jpg?format=jpg&height=900&width=1600&fit=bounds"
                 alt="Media Logo 2"
                 className="h-[60px] w-[150px] opacity-70 hover:opacity-100 transition-opacity"
               />
             </div>
             <div className="flex justify-center">
               <img
-                src="/placeholder.svg"
+                src="https://s44650.pcdn.co/wp-content/uploads/2024/02/February-2024-751x1024.png"
                 alt="Media Logo 3"
                 className="h-[60px] w-[150px] opacity-70 hover:opacity-100 transition-opacity"
               />
             </div>
             <div className="flex justify-center">
               <img
-                src="/placeholder.svg"
+                src="https://www.shutterstock.com/image-vector/golden-award-logo-design-winners-260nw-2467479713.jpg"
                 alt="Media Logo 4"
                 className="h-[60px] w-[150px] opacity-70 hover:opacity-100 transition-opacity"
               />
@@ -690,7 +683,7 @@ export default function Home() {
                 <div className="flex items-center gap-2">
                   <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
                     <img
-                      src="/placeholder.svg"
+                      src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyyB2NfICUE8UPk-yLa-Tneko7GxOp8OvTVg&s"
                       alt="Media Source 1"
                       className="rounded-full h-10 w-10"
                     />
@@ -720,7 +713,7 @@ export default function Home() {
                 <div className="flex items-center gap-2">
                   <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
                     <img
-                      src="/placeholder.svg"
+                      src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwp7DumKItoQd4U014GdKsK3RXJVOJ2JbWsQ&s"
                       alt="Media Source 2"
                       className="rounded-full h-10 w-10"
                     />
@@ -750,7 +743,7 @@ export default function Home() {
                 <div className="flex items-center gap-2">
                   <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
                     <img
-                      src="/placeholder.svg"
+                      src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQDe1BZwm7-3U-fy5CBqdc3Ek6gHeB-MMLYZhqpWAK-UHvFfiLpiRLOtUK42d4PnEOczn8&usqp=CAU"
                       alt="Media Source 3"
                       className="rounded-full h-10 w-10"
                     />

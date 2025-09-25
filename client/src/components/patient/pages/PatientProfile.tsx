@@ -54,7 +54,8 @@ import {
   Settings,
   LogOut,
   Paperclip,
-  Upload
+  Upload,
+  Building
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../../../ui/avatar";
 import { Badge } from "../../../ui/badge";
@@ -100,6 +101,7 @@ interface SidebarNavItem {
 const sidebarNavItems: SidebarNavItem[] = [
   { label: "Overview", icon: Activity, href: "#overview" },
   { label: "My Dashboard", icon: BarChart3, href: "/dashboard" },
+  { label: "Appointment-Dashboard", icon: Building, href: "/Appointment-Management-panel" },
   { label: "Contact", icon: UserCog, href: "/contact" },
   { label: "Health History", icon: BookOpen, href: "#health_history" },
   { label: "Report Upload", icon: Upload, href: "/report-upload" },

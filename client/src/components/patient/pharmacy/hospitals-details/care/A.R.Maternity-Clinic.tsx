@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
-import { Calendar, Clock, MapPin, Phone, User, ChevronDown, X, Star, Heart, Shield, Baby, Scissors, Stethoscope } from 'lucide-react';
-import { Layout } from '../../../pages/Layout';
+import { Calendar, Clock, MapPin, Phone, User, ChevronDown, X, Star, Heart, Shield, Baby, Scissors, Stethoscope, ArrowLeft } from 'lucide-react';
 
-
-const ARMaternityClinic = () => {
+const CapitalUrbanHealthCenter = () => {
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
@@ -64,8 +62,8 @@ const ARMaternityClinic = () => {
       time: selectedTime,
       paymentMethod,
       doctor: "Dr. Anjali Rana",
-      fee: 300,
-      clinic: "A.R Maternity Clinic"
+      fee: 500,
+      clinic: "Capital Urban Health Center"
     };
     setBookingDetails(details);
     setShowConfirmation(true);
@@ -84,38 +82,58 @@ const ARMaternityClinic = () => {
     setPaymentMethod('cash');
   };
 
+  const handleBackToHome = () => {
+    // Navigate back to home - you can replace this with your routing logic
+    window.history.back();
+  };
+
   return (
-    <Layout>
-    <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-md overflow-hidden my-8  ">
+    <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden my-8 border border-gray-200">
+      {/* Back Button Navigation */}
+      <div className="bg-gradient-to-r from-blue-600 to-blue-800 p-4">
+        <button 
+          onClick={handleBackToHome}
+          className="flex items-center text-white hover:text-blue-100 transition-colors"
+        >
+          <ArrowLeft className="w-5 h-5 mr-2" />
+          Back to Home
+        </button>
+      </div>
+
       {/* Clinic Header */}
       <div className="p-6">
-        <div className="flex flex-col md:flex-row justify-between items-start mt-10">
+        <div className="flex flex-col md:flex-row justify-between items-start">
           <div className="flex-1">
-            <h1 className="text-3xl font-bold text-gray-800">A.R Maternity Clinic</h1>
-            <div className="flex items-center mt-1">
-              <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">Verified</span>
-              <span className="ml-2 bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded">Open Now</span>
+            <h1 className="text-4xl font-bold text-gray-800 bg-gradient-to-r from-blue-700 to-blue-900 bg-clip-text text-transparent">
+              Capital Urban Health Center
+            </h1>
+            <div className="flex items-center mt-2">
+              <span className="bg-blue-100 text-blue-800 text-sm font-medium px-3 py-1 rounded-full">Premium Verified</span>
+              <span className="ml-2 bg-green-100 text-green-800 text-sm font-medium px-3 py-1 rounded-full">Open Now</span>
+              <span className="ml-2 bg-purple-100 text-purple-800 text-sm font-medium px-3 py-1 rounded-full">24/7 Emergency</span>
             </div>
-            <p className="text-gray-600 mt-2">Comprehensive maternity care for mothers and babies</p>
+            <p className="text-gray-600 mt-3 text-lg">Comprehensive healthcare services for urban families</p>
             
             {/* Clinic Highlights */}
-            <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-2">
+            <div className="mt-6 grid grid-cols-2 md:grid-cols-3 gap-3">
               {services.map((service, index) => (
-                <div key={index} className="flex items-center text-sm text-gray-700">
-                  {service.icon}
-                  <span className="ml-2">{service.name}</span>
+                <div key={index} className="flex items-center text-sm text-gray-700 bg-blue-50 px-3 py-2 rounded-lg">
+                  <div className="text-blue-600">
+                    {service.icon}
+                  </div>
+                  <span className="ml-2 font-medium">{service.name}</span>
                 </div>
               ))}
             </div>
           </div>
           <div className="mt-4 md:mt-0 md:text-right">
             <div className="flex items-center justify-end">
-              <Star className="w-5 h-5 text-yellow-400 fill-current" />
-              <span className="ml-1 text-gray-800 font-medium">4.8 (128 reviews)</span>
+              <Star className="w-6 h-6 text-yellow-400 fill-current" />
+              <span className="ml-1 text-gray-800 font-medium text-lg">4.9 (256 reviews)</span>
             </div>
             <button 
               onClick={() => setShowBookingModal(true)}
-              className="mt-4 bg-pink-600 hover:bg-pink-700 text-white font-medium py-2 px-6 rounded-lg transition-colors"
+              className="mt-4 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3 px-8 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg"
             >
               Book Appointment
             </button>
@@ -125,40 +143,43 @@ const ARMaternityClinic = () => {
         {/* Clinic Details */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
           <div>
-            <h2 className="text-xl font-semibold text-gray-800 mb-4">About Our Clinic</h2>
-            <p className="text-gray-700 mb-4">
-              A.R Maternity Clinic has been providing exceptional maternity care since 2010. 
-              Our state-of-the-art facility offers comprehensive services from prenatal to postnatal care, 
-              ensuring the health and wellbeing of both mother and baby.
+            <h2 className="text-2xl font-bold text-gray-800 mb-4">About Our Center</h2>
+            <p className="text-gray-700 mb-4 text-lg leading-relaxed">
+              Capital Urban Health Center is a state-of-the-art healthcare facility located in the heart of the city. 
+              We provide comprehensive medical services with a focus on maternity care, pediatrics, and family health.
             </p>
-            <div className="space-y-3">
-              <div className="flex items-center">
-                <MapPin className="w-5 h-5 text-gray-500 mr-2" />
-                <span className="text-gray-700">A.R Maternity Clinic, CRP Lines, Near City Hospital, New Delhi</span>
+            <p className="text-gray-700 mb-4 text-lg leading-relaxed">
+              Our center features advanced medical technology, experienced specialists, and a patient-centered approach 
+              to ensure the best possible healthcare outcomes for urban families.
+            </p>
+            <div className="space-y-4">
+              <div className="flex items-center bg-gray-50 p-3 rounded-lg">
+                <MapPin className="w-6 h-6 text-blue-600 mr-3" />
+                <span className="text-gray-700 text-lg">Capital Urban Health Center, Central Business District, New Delhi</span>
               </div>
-              <div className="flex items-center">
-                <Phone className="w-5 h-5 text-gray-500 mr-2" />
-                <span className="text-gray-700">+91 98765 43210</span>
+              <div className="flex items-center bg-gray-50 p-3 rounded-lg">
+                <Phone className="w-6 h-6 text-blue-600 mr-3" />
+                <span className="text-gray-700 text-lg">+91 98765 43210 / +91 98765 43211</span>
               </div>
-              <div className="flex items-center">
-                <Clock className="w-5 h-5 text-gray-500 mr-2" />
-                <span className="text-gray-700">Monday-Saturday: 9:00 AM - 8:00 PM</span>
+              <div className="flex items-center bg-gray-50 p-3 rounded-lg">
+                <Clock className="w-6 h-6 text-blue-600 mr-3" />
+                <span className="text-gray-700 text-lg">Monday-Sunday: 8:00 AM - 10:00 PM</span>
               </div>
-              <div className="flex items-center">
-                <span className="text-gray-700 font-medium">Consultation Fee: ₹300</span>
+              <div className="flex items-center bg-gray-50 p-3 rounded-lg">
+                <span className="text-gray-700 text-lg font-semibold">Consultation Fee: ₹500</span>
               </div>
             </div>
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold text-gray-800 mb-4">Our Specialists</h2>
+            <h2 className="text-2xl font-bold text-gray-800 mb-4">Our Medical Specialists</h2>
             <div className="space-y-4">
               {doctors.map(doctor => (
-                <div key={doctor.id} className="flex items-start bg-gray-50 p-4 rounded-lg">
-                  <img src={doctor.image} alt={doctor.name} className="w-16 h-16 rounded-full object-cover mr-4" />
+                <div key={doctor.id} className="flex items-start bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-xl border border-blue-100">
+                  <img src={doctor.image} alt={doctor.name} className="w-16 h-16 rounded-full object-cover mr-4 border-2 border-blue-300" />
                   <div>
-                    <h3 className="font-semibold text-gray-800">{doctor.name}</h3>
-                    <p className="text-sm text-pink-600">{doctor.specialty}</p>
+                    <h3 className="font-bold text-gray-800 text-lg">{doctor.name}</h3>
+                    <p className="text-sm text-blue-600 font-medium">{doctor.specialty}</p>
                     <p className="text-xs text-gray-600 mt-1">{doctor.education}</p>
                     <p className="text-xs text-gray-600">{doctor.experience} experience</p>
                     <p className="text-sm text-gray-700 mt-2">{doctor.bio}</p>
@@ -173,16 +194,16 @@ const ARMaternityClinic = () => {
       {/* Booking Modal */}
       {showBookingModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl">
             <div className="p-6">
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-xl font-bold text-gray-800">Book Appointment</h2>
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold text-gray-800">Book Appointment</h2>
                 <button 
                   onClick={() => {
                     setShowBookingModal(false);
                     setShowConfirmation(false);
                   }}
-                  className="text-gray-500 hover:text-gray-700"
+                  className="text-gray-500 hover:text-gray-700 transition-colors"
                 >
                   <X className="w-6 h-6" />
                 </button>
@@ -190,38 +211,38 @@ const ARMaternityClinic = () => {
 
               {!showConfirmation ? (
                 <>
-                  <div className="mb-6">
-                    <h3 className="font-semibold text-gray-800 mb-1">A.R Maternity Clinic</h3>
-                    <p className="text-gray-600">Maternity Care Consultation</p>
-                    <p className="text-gray-700 font-medium mt-2">Fee: ₹300</p>
+                  <div className="mb-6 bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-xl border border-blue-200">
+                    <h3 className="font-bold text-gray-800 text-lg mb-1">Capital Urban Health Center</h3>
+                    <p className="text-gray-600">Premium Healthcare Consultation</p>
+                    <p className="text-blue-700 font-bold text-lg mt-2">Fee: ₹500</p>
                   </div>
 
                   <form onSubmit={handleBookingSubmit}>
-                    <div className="space-y-4">
+                    <div className="space-y-6">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Patient Name</label>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Patient Name</label>
                         <div className="relative">
                           <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                           <input
                             type="text"
                             value={patientName}
                             onChange={(e) => setPatientName(e.target.value)}
-                            className="pl-10 w-full rounded-lg border border-gray-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
-                            placeholder="Enter your name"
+                            className="pl-10 w-full rounded-xl border border-gray-300 py-3 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                            placeholder="Enter your full name"
                             required
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Phone Number</label>
                         <div className="relative">
                           <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                           <input
                             type="tel"
                             value={phoneNumber}
                             onChange={(e) => setPhoneNumber(e.target.value)}
-                            className="pl-10 w-full rounded-lg border border-gray-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                            className="pl-10 w-full rounded-xl border border-gray-300 py-3 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                             placeholder="Enter your phone number"
                             required
                           />
@@ -229,9 +250,9 @@ const ARMaternityClinic = () => {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Select Doctor</label>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Select Doctor</label>
                         <select
-                          className="w-full rounded-lg border border-gray-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                          className="w-full rounded-xl border border-gray-300 py-3 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                         >
                           <option value="">Dr. Anjali Rana (Obstetrician)</option>
                           <option value="" disabled>Dr. Rajesh Kumar (Neonatologist) - Only for newborns</option>
@@ -239,13 +260,13 @@ const ARMaternityClinic = () => {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Select Date</label>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Select Date</label>
                         <div className="relative">
                           <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                           <select
                             value={selectedDate}
                             onChange={(e) => setSelectedDate(e.target.value)}
-                            className="pl-10 w-full rounded-lg border border-gray-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent appearance-none"
+                            className="pl-10 w-full rounded-xl border border-gray-300 py-3 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none transition-all"
                             required
                           >
                             <option value="">Select a date</option>
@@ -260,13 +281,13 @@ const ARMaternityClinic = () => {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Select Time</label>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Select Time</label>
                         <div className="relative">
                           <Clock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                           <select
                             value={selectedTime}
                             onChange={(e) => setSelectedTime(e.target.value)}
-                            className="pl-10 w-full rounded-lg border border-gray-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent appearance-none"
+                            className="pl-10 w-full rounded-xl border border-gray-300 py-3 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none transition-all"
                             required
                             disabled={!selectedDate}
                           >
@@ -280,18 +301,18 @@ const ARMaternityClinic = () => {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Payment Method</label>
-                        <div className="grid grid-cols-2 gap-2">
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Payment Method</label>
+                        <div className="grid grid-cols-2 gap-3">
                           <button
                             type="button"
-                            className={`py-2 px-3 border rounded-lg ${paymentMethod === 'cash' ? 'border-pink-500 bg-pink-50' : 'border-gray-300'}`}
+                            className={`py-3 px-4 border-2 rounded-xl transition-all ${paymentMethod === 'cash' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-300 text-gray-600 hover:border-blue-300'}`}
                             onClick={() => setPaymentMethod('cash')}
                           >
-                            Pay at Clinic
+                            Pay at Center
                           </button>
                           <button
                             type="button"
-                            className={`py-2 px-3 border rounded-lg ${paymentMethod === 'online' ? 'border-pink-500 bg-pink-50' : 'border-gray-300'}`}
+                            className={`py-3 px-4 border-2 rounded-xl transition-all ${paymentMethod === 'online' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-300 text-gray-600 hover:border-blue-300'}`}
                             onClick={() => setPaymentMethod('online')}
                           >
                             Pay Online
@@ -300,14 +321,14 @@ const ARMaternityClinic = () => {
                       </div>
 
                       {paymentMethod === 'online' && (
-                        <div className="border border-gray-200 rounded-lg p-4">
-                          <h4 className="font-medium text-gray-800 mb-2">Payment Details</h4>
-                          <div className="space-y-3">
+                        <div className="border-2 border-blue-200 rounded-xl p-4 bg-blue-50">
+                          <h4 className="font-semibold text-gray-800 mb-3">Payment Details</h4>
+                          <div className="space-y-4">
                             <div>
                               <label className="block text-sm text-gray-600 mb-1">Card Number</label>
                               <input
                                 type="text"
-                                className="w-full rounded-lg border border-gray-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                                className="w-full rounded-lg border border-gray-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 placeholder="1234 5678 9012 3456"
                               />
                             </div>
@@ -316,7 +337,7 @@ const ARMaternityClinic = () => {
                                 <label className="block text-sm text-gray-600 mb-1">Expiry Date</label>
                                 <input
                                   type="text"
-                                  className="w-full rounded-lg border border-gray-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                                  className="w-full rounded-lg border border-gray-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                   placeholder="MM/YY"
                                 />
                               </div>
@@ -324,7 +345,7 @@ const ARMaternityClinic = () => {
                                 <label className="block text-sm text-gray-600 mb-1">CVV</label>
                                 <input
                                   type="text"
-                                  className="w-full rounded-lg border border-gray-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent"
+                                  className="w-full rounded-lg border border-gray-300 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                   placeholder="123"
                                 />
                               </div>
@@ -336,7 +357,7 @@ const ARMaternityClinic = () => {
                       <div className="pt-4">
                         <button
                           type="submit"
-                          className="w-full bg-pink-600 hover:bg-pink-700 text-white font-medium py-2 px-4 rounded-lg transition-colors"
+                          className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:transform-none"
                           disabled={!selectedDate || !selectedTime}
                         >
                           Continue to Confirm
@@ -348,45 +369,46 @@ const ARMaternityClinic = () => {
               ) : (
                 <div className="space-y-6">
                   <div className="text-center">
-                    <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
-                      <svg className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100">
+                      <svg className="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
                     </div>
-                    <h3 className="mt-3 text-lg font-medium text-gray-900">Appointment Details</h3>
+                    <h3 className="mt-4 text-xl font-bold text-gray-900">Appointment Details</h3>
+                    <p className="text-gray-600 mt-1">Review your booking information</p>
                   </div>
 
-                  <div className="border border-gray-200 rounded-lg p-4">
-                    <div className="space-y-3">
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Patient Name:</span>
-                        <span className="font-medium">{bookingDetails.patientName}</span>
+                  <div className="border-2 border-blue-200 rounded-xl p-4 bg-blue-50">
+                    <div className="space-y-4">
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-600 font-medium">Patient Name:</span>
+                        <span className="font-bold text-gray-800">{bookingDetails.patientName}</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Date:</span>
-                        <span className="font-medium">{new Date(bookingDetails.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-600 font-medium">Date:</span>
+                        <span className="font-bold text-gray-800">{new Date(bookingDetails.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Time:</span>
-                        <span className="font-medium">{bookingDetails.time}</span>
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-600 font-medium">Time:</span>
+                        <span className="font-bold text-gray-800">{bookingDetails.time}</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Doctor:</span>
-                        <span className="font-medium">{bookingDetails.doctor}</span>
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-600 font-medium">Doctor:</span>
+                        <span className="font-bold text-gray-800">{bookingDetails.doctor}</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Fee:</span>
-                        <span className="font-medium">₹{bookingDetails.fee}</span>
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-600 font-medium">Fee:</span>
+                        <span className="font-bold text-blue-700">₹{bookingDetails.fee}</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-600">Payment Method:</span>
-                        <span className="font-medium">{bookingDetails.paymentMethod === 'cash' ? 'Pay at Clinic' : 'Online Payment'}</span>
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-600 font-medium">Payment Method:</span>
+                        <span className="font-bold text-gray-800">{bookingDetails.paymentMethod === 'cash' ? 'Pay at Center' : 'Online Payment'}</span>
                       </div>
                     </div>
                   </div>
 
                   {paymentMethod === 'online' && (
-                    <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4">
+                    <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-lg">
                       <div className="flex">
                         <div className="flex-shrink-0">
                           <svg className="h-5 w-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -395,27 +417,27 @@ const ARMaternityClinic = () => {
                         </div>
                         <div className="ml-3">
                           <p className="text-sm text-yellow-700">
-                            You will be charged ₹300 for this appointment. Please confirm to proceed with payment.
+                            You will be charged ₹500 for this appointment. Please confirm to proceed with payment.
                           </p>
                         </div>
                       </div>
                     </div>
                   )}
 
-                  <div className="flex space-x-3">
+                  <div className="flex space-x-4">
                     <button
                       type="button"
                       onClick={() => setShowConfirmation(false)}
-                      className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-2 px-4 rounded-lg transition-colors"
+                      className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-3 px-4 rounded-xl transition-all"
                     >
                       Back
                     </button>
                     <button
                       type="button"
                       onClick={confirmPayment}
-                      className="flex-1 bg-pink-600 hover:bg-pink-700 text-white font-medium py-2 px-4 rounded-lg transition-colors"
+                      className="flex-1 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-300 transform hover:scale-105"
                     >
-                      {paymentMethod === 'online' ? 'Confirm & Pay ₹300' : 'Confirm Appointment'}
+                      {paymentMethod === 'online' ? 'Confirm & Pay ₹500' : 'Confirm Appointment'}
                     </button>
                   </div>
                 </div>
@@ -425,8 +447,7 @@ const ARMaternityClinic = () => {
         </div>
       )}
     </div>
-    </Layout>
   );
 };
 
-export default ARMaternityClinic;
+export default CapitalUrbanHealthCenter;

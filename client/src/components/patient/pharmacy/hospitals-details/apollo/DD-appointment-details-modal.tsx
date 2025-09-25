@@ -150,7 +150,7 @@ const AppointmentDetailsModal = ({ appointment, isOpen, onClose }: AppointmentDe
                 <div className="flex items-center space-x-2">
                   <MapPin className="w-4 h-4 text-green-600" />
                   <span className="text-sm text-green-800">
-                    <span className="font-medium">Location:</span> Apollo Hospital
+                    <span className="font-medium">Location:</span>AIIMS Bhubaneswar
                   </span>
                 </div>
               </div>

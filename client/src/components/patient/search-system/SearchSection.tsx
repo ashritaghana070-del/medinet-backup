@@ -46,10 +46,6 @@ const medicalKeywords = {
   "surgery": {
     pages: ["/surgery", "/hospital-network", "/doctor-finder"],
     info: "Surgical procedures range from minor outpatient operations to major interventions requiring hospitalization."
-  },
-  "emergency": {
-    pages: ["/emergency", "/emergency-services-call", "/hospital-network"],
-    info: "Emergency services provide immediate care for acute illnesses and injuries."
   }
 };
 

@@ -129,40 +129,65 @@ const AppointmentManagement: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100">
-      {/* Header */}
-      <header className="bg-white shadow-md sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-gray-800">Appointments</h1>
-          <div className="flex items-center space-x-4">
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Search..."
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
-              />
-              <svg
-                className="absolute left-3 top-3 text-gray-400 h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </div>
-            <button
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow"
-              onClick={() => window.location.href = '/booking'}
-            >
-              New Appointment
-            </button>
-          </div>
+  {/* Header */}
+  <header className="bg-white shadow-md sticky top-0 z-10">
+    <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      {/* Back Button */}
+      <button
+        onClick={() => (window.location.href = "/patient-profile")}
+        className="flex items-center text-pink-600 hover:text-pink-700 transition-colors"
+      >
+        <svg
+          className="w-5 h-5 mr-1"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M15 19l-7-7 7-7"
+          />
+        </svg>
+        Back 
+      </button>
+
+      {/* Title */}
+      <h1 className="text-2xl font-bold text-gray-800">Appointments</h1>
+
+      {/* Search + Button */}
+      <div className="flex items-center space-x-4">
+        <div className="relative">
+          <input
+            type="text"
+            placeholder="Search..."
+            className="pl-10 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+          />
+          <svg
+            className="absolute left-3 top-3 text-gray-400 h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
+          </svg>
         </div>
-      </header>
+        <button
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow"
+          onClick={() => (window.location.href = "/appointment-booking")}
+        >
+          New Appointment
+        </button>
+      </div>
+    </div>
+  </header>
+
 
       <main className="max-w-7xl mx-auto px-6 py-8">
         {/* Tabs */}

@@ -42,7 +42,7 @@ export default function DashboardPage() {
   const getSectionTitle = (): string => {
     switch (activeSection) {
       case "dashboard":
-        return "APOLLO Hospital";
+        return "Hospital Dashboard";
       case "doctors":
         return "Our Doctors";
       case "consultations":
@@ -61,7 +61,7 @@ export default function DashboardPage() {
   const getSectionDescription = (): string => {
     switch (activeSection) {
       case "dashboard":
-        return "Welcome to Apollo Hospital - Your health is our priority";
+        return "Welcome to AIIMS Bhubaneswar - Your health is our priority";
       case "doctors":
         return "Meet our team of experienced and qualified doctors";
       case "consultations":
@@ -73,7 +73,7 @@ export default function DashboardPage() {
       case "home":
         return "Welcome to our healthcare platform";
       default:
-        return "Welcome to Apollo Hospital";
+        return "Welcome to AIIMS Bhubaneswar";
     }
   };
 
