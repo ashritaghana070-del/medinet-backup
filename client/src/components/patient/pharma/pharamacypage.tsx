@@ -8,10 +8,13 @@ import ProductGrid from '../pharma/productGrid';
 import SpecialOffers from '../pharma/specialOffer';
 import PrescriptionUpload from '../pharma/prescriptionUpload';
 import WhyChooseUs from '../pharma/whychooseus';
-import Footer from '../pharma/Footer';
 import CartDrawer from './cartDrawer';
 import DeliveryForm from './delivery';
 import { useCartStore } from './cartStore';
+import Footer from './Footer';
+import ChatbotComponent from '../../patient/chatbot/ChatbotComponent';
+import VoiceAssistant from '../chatbot/VoiceAssistant';
+
 
 const Pharmacy = () => {
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -39,6 +42,8 @@ const Pharmacy = () => {
 
   return (
     <div className="min-h-screen bg-white">
+      <ChatbotComponent />
+      <VoiceAssistant />
       <Header onCartCheckout={() => setIsCartOpen(true)} />
       <HeroSection />
       <FeaturesBar />
@@ -62,6 +67,7 @@ const Pharmacy = () => {
 />
         </div>
       )}
+    
     </div>
   );
 };

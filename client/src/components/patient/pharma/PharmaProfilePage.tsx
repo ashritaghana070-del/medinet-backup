@@ -12,9 +12,9 @@ const PharmacyProfilePage = () => {
 
   // Sample data
   const user = {
-    name: "Rahul Sharma",
-    email: "rahul.sharma@example.com",
-    phone: "+91 98765 43210",
+    name: "Plaban Mohanty",
+    email: "rickymohanty2005@gmail.com",
+    phone: "8260808949",
     membership: "Gold Member",
     points: 1250,
     joinedDate: "15 Jan 2021"

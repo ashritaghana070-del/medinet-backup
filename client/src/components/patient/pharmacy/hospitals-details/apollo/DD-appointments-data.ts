@@ -2,9 +2,9 @@ import type { Appointment } from "./DD-appointment"
 
 // Constant patient details
 const constantPatientName = "Plaban Mohanty"
-const constantPhoneNumber = "9876543210"
-const constantEmail = "plaban.mohanty@example.com"
-const constantAge = "21"
+const constantPhoneNumber = "8260808949"
+const constantEmail = "rickymohanty2005@gmail.com"
+const constantAge = "20"
 const constantGender = "male"
 
 // Mock appointments data - in real app, this would come from a database

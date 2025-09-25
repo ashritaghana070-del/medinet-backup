@@ -81,33 +81,16 @@ const InsurancePage = () => {
             <div className="flex items-center space-x-6">
               {/* Navigation Links */}
               <Link
-                to="/"
+                to="/home"
                 className={`px-4 py-2 rounded-lg ${
-                  location.pathname === "/"
+                  location.pathname === "/home"
                     ? "bg-indigo-600 text-white shadow-md"
                     : "hover:bg-indigo-500/10 text-indigo-200 hover:text-black"
                 } transition-colors duration-200`}
               >
-                Home
+               Back To Home
               </Link>
-              <Link
-                to="/services"
-                className={`px-4 py-2 rounded-lg ${
-                  location.pathname === "/services"
-                    ? "bg-indigo-600 text-white shadow-md"
-                    : "hover:bg-indigo-500/10 text-indigo-200 hover:text-black"
-                } transition-colors duration-200`}
-              >
-                Services
-              </Link>
-
-              {/* User Icon */}
-              <Link to="/profile" className="flex items-center group">
-                <div className="w-9 h-9 bg-indigo-600 rounded-full flex items-center justify-center transition duration-200 group-hover:bg-indigo-700">
-                  <User className="w-5 h-5 text-white" />
-                </div>
-                <span className="sr-only">User Profile</span>
-              </Link>
+          
             </div>
           </div>
         </header>

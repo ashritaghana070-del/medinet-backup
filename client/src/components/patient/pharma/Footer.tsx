@@ -7,66 +7,153 @@ import { Link } from 'react-router-dom';
 function MedinetIcon() {
   return (
     <svg
-      className="h-16 w-16 transition-transform duration-300 hover:scale-110 hover:drop-shadow-lg"
+      className="h-20 w-20 transition-all duration-500 hover:scale-110 hover:drop-shadow-2xl cursor-pointer"
       viewBox="0 0 100 100"
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#22c55e" />
-          <stop offset="100%" stopColor="#3b82f6" />
+        {/* Primary gradient */}
+        <linearGradient id="modernHeartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#2563eb" /> {/* Welify blue */}
+          <stop offset="50%" stopColor="#0ea5e9" /> {/* MediNet teal */}
+          <stop offset="100%" stopColor="#10b981" /> {/* Health green */}
         </linearGradient>
-        <filter id="glow">
-          <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#3b82f6" />
+
+        {/* Glow filter */}
+        <filter id="modernGlow">
+          <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#0ea5e9" floodOpacity="0.6" />
+          <feDropShadow dx="0" dy="0" stdDeviation="8" floodColor="#10b981" floodOpacity="0.3" />
         </filter>
+
+        {/* Medical cross pattern */}
+        <pattern id="medicalPattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+          <rect width="20" height="20" fill="transparent" />
+          <path d="M10 5 L10 15 M5 10 L15 10" stroke="white" strokeWidth="1.5" strokeLinecap="round" opacity="0.1" />
+        </pattern>
       </defs>
 
-      {/* Heart Shape */}
+      {/* Background pattern */}
+      <rect width="100" height="100" fill="url(#medicalPattern)" opacity="0.25" />
+
+      {/* Heart shape */}
       <path
-        d="M50 90C20 65 5 45 20 25C30 10 50 15 50 30C50 15 70 10 80 25C95 45 80 65 50 90Z"
-        fill="url(#heartGradient)"
-        filter="url(#glow)"
-        className="transition-all duration-500 group-hover:brightness-125"
+        d="M50 88C22 65 8 47 22 28C32 13 48 18 50 32C52 18 68 13 78 28C92 47 78 65 50 88Z"
+        fill="url(#modernHeartGradient)"
+        filter="url(#modernGlow)"
+        className="heart-pulse"
+        stroke="#1e40af"
+        strokeWidth="0.6"
       />
 
-      {/* Circuit / Pulse Line with Pulse Animation */}
+      {/* ECG pulse line */}
       <path
-        d="M20 50 H35 L40 40 L50 60 L60 35 L65 45 H80"
+        d="M18 50 H32 Q35 50 35 47 L38 42 Q40 40 42 42 L48 58 Q50 60 52 58 L58 38 Q60 36 62 38 L65 43 Q68 46 71 46 H82"
         stroke="white"
-        strokeWidth="4"
+        strokeWidth="2.3"
         strokeLinecap="round"
         strokeLinejoin="round"
         fill="none"
-        className="pulse-line"
+        className="modern-pulse-line"
       />
 
-      {/* Circuit Nodes */}
-      <circle cx="35" cy="50" r="2" fill="white" />
-      <circle cx="65" cy="45" r="2" fill="white" />
-      <circle cx="80" cy="45" r="3" fill="white" />
-      
+      {/* Circuit nodes */}
+      <circle cx="32" cy="50" r="2.5" fill="url(#accentGradient)" className="node-pulse" />
+      <circle cx="65" cy="43" r="2.5" fill="url(#accentGradient)" className="node-pulse" />
+      <circle cx="82" cy="46" r="3" fill="url(#accentGradient)" className="node-pulse" />
+
+      {/* Pulse dots */}
+      <circle cx="40" cy="35" r="1.5" fill="#10b981" className="pulse-dot-1" />
+      <circle cx="45" cy="32" r="1.2" fill="#10b981" className="pulse-dot-2" />
+      <circle cx="50" cy="30" r="1" fill="#10b981" className="pulse-dot-3" />
+
+      {/* Floating particles - reduced red particle */}
+      <circle cx="25" cy="48" r="1.2" fill="#f59e0b" className="floating-particle-1" />
+      <circle cx="75" cy="52" r="1" fill="#0ea5e9" className="floating-particle-2" />
+      <circle cx="50" cy="25" r="0.4" fill="#ef4444" className="floating-particle-3" opacity="0.6" />
+
+      {/* Data flow */}
+      <path
+        d="M30 70 Q40 75 50 70 Q60 65 70 70"
+        stroke="#f59e0b"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        fill="none"
+        className="data-flow"
+      />
+
       <style>{`
-        .pulse-line {
-          stroke-dasharray: 200;
-          stroke-dashoffset: 200;
-          animation: pulseDraw 2s infinite ease-in-out forwards;
+        /* Heart breathing */
+        .heart-pulse {
+          animation: heartBreath 3s infinite ease-in-out;
+          transform-origin: center;
+        }
+        @keyframes heartBreath {
+          0%, 100% { transform: scale(1); opacity: 1; }
+          50% { transform: scale(1.04); opacity: 0.92; }
         }
 
-        @keyframes pulseDraw {
-          0% {
-            stroke-dashoffset: 200;
-          }
-          50% {
-            stroke-dashoffset: 0;
-          }
-          100% {
-            stroke-dashoffset: -200;
-          }
+        /* ECG flowing line */
+        .modern-pulse-line {
+          stroke-dasharray: 200;
+          stroke-dashoffset: 200;
+          animation: ecgFlow 2.8s infinite linear;
+          filter: drop-shadow(0 0 2px rgba(14,165,233,0.7));
+        }
+        @keyframes ecgFlow {
+          to { stroke-dashoffset: -200; }
+        }
+
+        /* Node glow */
+        .node-pulse {
+          animation: nodeGlow 2.5s infinite ease-in-out;
+          filter: drop-shadow(0 0 3px rgba(245,158,11,0.8));
+        }
+        @keyframes nodeGlow {
+          0%, 100% { r: 2.5; opacity: 0.7; }
+          50% { r: 3.2; opacity: 1; }
+        }
+
+        /* Pulse dots */
+        .pulse-dot-1 { animation: pulseDot 1.5s infinite ease-in-out 0s; }
+        .pulse-dot-2 { animation: pulseDot 1.5s infinite ease-in-out 0.3s; }
+        .pulse-dot-3 { animation: pulseDot 1.5s infinite ease-in-out 0.6s; }
+        @keyframes pulseDot {
+          0%, 100% { opacity: 0.3; transform: scale(1); }
+          50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        /* Floating particles drift - reduced red particle animation */
+        .floating-particle-1 { animation: drift1 6s infinite ease-in-out; }
+        .floating-particle-2 { animation: drift2 5s infinite ease-in-out; }
+        .floating-particle-3 { animation: drift3 5.5s infinite ease-in-out; }
+
+        @keyframes drift1 {
+          0%, 100% { transform: translate(0,0); opacity: 0.5; }
+          50% { transform: translate(-2px,-3px); opacity: 0.9; }
+        }
+        @keyframes drift2 {
+          0%, 100% { transform: translate(0,0); opacity: 0.4; }
+          50% { transform: translate(3px,2px); opacity: 0.85; }
+        }
+        @keyframes drift3 {
+          0%, 100% { transform: translate(0,0); opacity: 0.2; }
+          50% { transform: translate(-2px,2px); opacity: 0.4; }
+        }
+
+        /* Data flow */
+        .data-flow {
+          stroke-dasharray: 60;
+          stroke-dashoffset: 60;
+          animation: flowLine 3.5s infinite linear;
+        }
+        @keyframes flowLine {
+          to { stroke-dashoffset: 0; }
         }
       `}</style>
     </svg>
   );
 }
+
 
 
 const Footer = () => {

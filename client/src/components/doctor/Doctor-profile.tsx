@@ -278,73 +278,85 @@ const DoctorProfilePage = () => {
       <VoiceAssistant />
       
       {/* Header */}
-      <header className="bg-white shadow-sm relative z-10 border-b border-gray-200/70">
-        <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex justify-between items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-            className="flex items-center space-x-4"
-          >
-            <div className="h-12 w-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center shadow-md">
-              <span className="text-white font-semibold text-lg">
-                {doctorData.name ? doctorData.name.split(' ').map(n => n[0]).join('') : 'DR'}
-              </span>
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">Welcome back, Dr. {doctorData.name.split(' ')[0]}</h1>
-              <p className="text-sm text-gray-600">{doctorData.specialization}</p>
-            </div>
-          </motion.div>
-          
-          {/* Profile rating badge */}
-          <div className="hidden md:flex items-center space-x-2 bg-blue-50 px-3 py-2 rounded-lg">
-            <div className="flex items-center">
-              {renderStars(doctorData.rating)}
-            </div>
-            <div className="text-sm font-medium text-gray-700">
-              {doctorData.rating} <span className="text-gray-500 font-normal">({doctorData.reviews} reviews)</span>
-            </div>
+    <header className="bg-white shadow-sm relative z-10 border-b border-gray-200/70">
+      <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex justify-between items-center">
+        {/* Doctor avatar + info */}
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5 }}
+          className="flex items-center space-x-4"
+        >
+          <div className="h-12 w-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center shadow-md">
+            <span className="text-white font-semibold text-lg">
+              {doctorData.name
+                ? doctorData.name.split(" ").map((n) => n[0]).join("")
+                : "DR"}
+            </span>
           </div>
-          
-          <div className="flex items-center space-x-4">
-            <div className="relative">
-              <button
-                onClick={toggleMenu}
-                aria-haspopup="true"
-                aria-expanded={isMenuOpen}
-                className="flex items-center space-x-2 p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900 focus:outline-none transition-colors"
-              >
-                <span className="hidden sm:block">Menu</span>
-                <ChevronDownIcon className={`h-4 w-4 transition-transform ${isMenuOpen ? 'rotate-180' : ''}`} />
-              </button>
-              <AnimatePresence>
-                {isMenuOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                    transition={{ duration: 0.2 }}
-                    className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-50 border border-gray-100"
-                  >
-                    {menuItems.map((item) => (
-                      <button
-                        key={item.name}
-                        onClick={item.onClick || (() => {})}
-                        className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                      >
-                        {item.icon && <item.icon className="h-4 w-4 mr-2" />}
-                        {item.name}
-                      </button>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+          <div>
+            <h1 className="text-xl font-bold text-gray-900">
+              Welcome back, Dr. {doctorData.name.split(" ")[0]}
+            </h1>
+            <p className="text-sm text-gray-600">{doctorData.specialization}</p>
+          </div>
+        </motion.div>
+
+        {/* Right side controls */}
+        <div className="flex items-center space-x-4">
+          {/* Notification Icon */}
+          <button
+            onClick={() => navigate("/doctor-notify")}
+            className="relative p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900 focus:outline-none transition-colors"
+          >
+            <BellIcon className="h-5 w-5" />
+            {/* Optional badge for unread count */}
+            {/* <span className="absolute top-1 right-1 bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">3</span> */}
+          </button>
+
+          {/* Menu */}
+          <div className="relative">
+            <button
+              onClick={toggleMenu}
+              aria-haspopup="true"
+              aria-expanded={isMenuOpen}
+              className="flex items-center space-x-2 p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900 focus:outline-none transition-colors"
+            >
+              <span className="hidden sm:block">Menu</span>
+              <ChevronDownIcon
+                className={`h-4 w-4 transition-transform ${
+                  isMenuOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {/* Dropdown menu */}
+            <AnimatePresence>
+              {isMenuOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                  transition={{ duration: 0.2 }}
+                  className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-50 border border-gray-100"
+                >
+                  {menuItems.map((item) => (
+                    <button
+                      key={item.name}
+                      onClick={item.onClick || (() => {})}
+                      className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                    >
+                      {item.icon && <item.icon className="h-4 w-4 mr-2" />}
+                      {item.name}
+                    </button>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
-      </header>
-
+      </div>
+    </header>
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
         {/* Tabs Navigation */}

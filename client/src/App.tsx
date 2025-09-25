@@ -118,7 +118,7 @@ import DoctorProfile from "./components/doctor/Doctor-profile";
 import DoctorService from "./components/doctor/Doctor-service";
 import DoctorAbout from "./components/doctor/Doctor-about";
 import AppointmentsRecive from "./components/doctor/AppointmentsRecivepage";
-
+import DoctorNotifications from "./components/doctor/DoctorNotifications";
 import Doctorregister from "./components/doctor/Doctor-register";
 import DoctorAIChatbot from "./components/doctor/Doctor-chatbot";
 
@@ -340,6 +340,7 @@ const doctorRoutes: AppRoute[] = [
   { path: "/doctor-profile", element: <DoctorProfile /> },
   { path: "/doctor-services", element: <DoctorService /> },
   { path: "/doctor-about", element: <DoctorAbout /> },
+  { path: "/doctor-notify", element: <DoctorNotifications/> },
   {
     path: "/Appointments-Recive",
     element: <AppointmentsRecive doctorId="68c5aaff3e79a764e3a909c9" />,
