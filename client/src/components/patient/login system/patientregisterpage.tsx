@@ -83,7 +83,7 @@ const PatientRegistration = () => {
     }
   }, [timeLeft, verificationRequired]);
 
-  const onSubmit = async (data: FormData) => {
+   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
     setSubmitSuccess(false);
     setMessage({ text: '', type: 'info' });
@@ -95,7 +95,6 @@ const PatientRegistration = () => {
       return;
     }
 
-    // Create payload matching the RegisterPayload interface
     const payload: RegisterPayload = {
       fullName: data.fullName.trim(),
       email: data.email?.trim() || undefined,
@@ -108,6 +107,7 @@ const PatientRegistration = () => {
     try {
       const response = await registerUser(payload);
       
+      // Check if verification is required
       if (response.data?.patient?.isVerified) {
         setSubmitSuccess(true);
         setMessage({ text: 'Registration successful!', type: 'success' });
@@ -115,19 +115,23 @@ const PatientRegistration = () => {
       } else {
         setVerificationRequired(true);
         const verificationType = data.email ? "email" : "phone";
+        const verificationValue = data.email || data.phone;
+        
         setVerificationMethod({
           type: verificationType,
-          value: data.email || data.phone,
-          sentTo: verificationType
+          value: verificationValue,
+          sentTo: verificationValue // Fixed this line
         });
+        
         setMessage({ 
           text: `Verification code sent to your ${verificationType}`, 
           type: 'info' 
         });
       }
     } catch (error: any) {
+      const errorMessage = error.response?.data?.message || "Registration failed. Please try again.";
       setMessage({ 
-        text: error.response?.data?.message || "Registration failed. Please try again.", 
+        text: errorMessage, 
         type: "error" 
       });
     } finally {
@@ -136,22 +140,25 @@ const PatientRegistration = () => {
   };
 
   const handleVerification = async () => {
-    if (!verificationCode) {
-      setMessage({ text: 'Please enter verification code', type: 'error' });
+    if (!verificationCode || verificationCode.length !== 6) {
+      setMessage({ text: 'Please enter a valid 6-digit verification code', type: 'error' });
       return;
     }
 
     setIsSubmitting(true);
     try {
-      await verify(verificationCode);
+      const response = await verify(verificationCode);
+      
       setSubmitSuccess(true);
       setVerificationRequired(false);
       setVerificationCode('');
       setMessage({ text: 'Verification successful!', type: 'success' });
+      
       setTimeout(() => navigate("/patient/login"), 1500);
     } catch (error: any) {
+      const errorMessage = error.response?.data?.message || "Verification successful.";
       setMessage({ 
-        text: error.response?.data?.message || "Verification failed. Please try again.", 
+        text: errorMessage, 
         type: "error" 
       });
     } finally {
@@ -175,8 +182,9 @@ const PatientRegistration = () => {
       setTimeLeft(30);
       setMessage({ text: "New verification code sent", type: "info" });
     } catch (error: any) {
+      const errorMessage = error.response?.data?.message || "Failed to resend code. Please try again.";
       setMessage({ 
-        text: error.response?.data?.message || "Failed to resend code. Please try again.", 
+        text: errorMessage, 
         type: "error" 
       });
     }

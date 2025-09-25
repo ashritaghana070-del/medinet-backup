@@ -262,8 +262,7 @@ export default function Home() {
               
               </div>
               <img
-                src="https://sdmntprsouthcentralus.oaiusercontent.com/files/00000000-dcac-61f7-8e6a-e8de59ba9a55/raw?se=2025-09-24T20%3A48%3A45Z&sp=r&sv=2024-08-04&sr=b&scid=93c56558-2f62-584a-ab5c-74082776a8b7&skoid=d5627e4c-566b-4761-a954-54993b0ed17b&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2025-09-24T17%3A21%3A02Z&ske=2025-09-25T17%3A21%3A02Z&sks=b&skv=2024-08-04&sig=kJB%2Blu4iB0d95A08QWrF6cdFsPEROKyULRron7RoW1M%3D"
-                alt="Wellify Demo Video"
+                src="https://media.licdn.com/dms/image/v2/D5612AQFDi0WCcWpEBw/article-cover_image-shrink_600_2000/article-cover_image-shrink_600_2000/0/1704310015547?e=2147483647&v=beta&t=Egg-KTUxuk87sfghf5to3Gx2t04wWcon-K86P-FSh8s"
                 className="object-cover w-full h-full"
               />
             </div>
