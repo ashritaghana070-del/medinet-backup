@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
 import {
   Menu,
-BriefcaseMedical,
+  BriefcaseMedical,
   X,
-  
   UserCircle,
   LogIn,
   ShieldCheck,
@@ -30,8 +29,7 @@ BriefcaseMedical,
   Building2,
   ChevronDown,
   ChevronUp,
-  Wrench
-  
+  Wrench,
 } from "lucide-react";
 import { Button } from "../../ui/button";
 
@@ -44,7 +42,13 @@ function MedinetIcon() {
     >
       <defs>
         {/* Primary gradient */}
-        <linearGradient id="modernHeartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient
+          id="modernHeartGradient"
+          x1="0%"
+          y1="0%"
+          x2="100%"
+          y2="100%"
+        >
           <stop offset="0%" stopColor="#2563eb" /> {/* Welify blue */}
           <stop offset="50%" stopColor="#0ea5e9" /> {/* MediNet teal */}
           <stop offset="100%" stopColor="#10b981" /> {/* Health green */}
@@ -52,19 +56,49 @@ function MedinetIcon() {
 
         {/* Glow filter */}
         <filter id="modernGlow">
-          <feDropShadow dx="0" dy="2" stdDeviation="4" floodColor="#0ea5e9" floodOpacity="0.6" />
-          <feDropShadow dx="0" dy="0" stdDeviation="8" floodColor="#10b981" floodOpacity="0.3" />
+          <feDropShadow
+            dx="0"
+            dy="2"
+            stdDeviation="4"
+            floodColor="#0ea5e9"
+            floodOpacity="0.6"
+          />
+          <feDropShadow
+            dx="0"
+            dy="0"
+            stdDeviation="8"
+            floodColor="#10b981"
+            floodOpacity="0.3"
+          />
         </filter>
 
         {/* Medical cross pattern */}
-        <pattern id="medicalPattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+        <pattern
+          id="medicalPattern"
+          x="0"
+          y="0"
+          width="20"
+          height="20"
+          patternUnits="userSpaceOnUse"
+        >
           <rect width="20" height="20" fill="transparent" />
-          <path d="M10 5 L10 15 M5 10 L15 10" stroke="white" strokeWidth="1.5" strokeLinecap="round" opacity="0.1" />
+          <path
+            d="M10 5 L10 15 M5 10 L15 10"
+            stroke="white"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            opacity="0.1"
+          />
         </pattern>
       </defs>
 
       {/* Background pattern */}
-      <rect width="100" height="100" fill="url(#medicalPattern)" opacity="0.25" />
+      <rect
+        width="100"
+        height="100"
+        fill="url(#medicalPattern)"
+        opacity="0.25"
+      />
 
       {/* Heart shape */}
       <path
@@ -88,9 +122,27 @@ function MedinetIcon() {
       />
 
       {/* Circuit nodes */}
-      <circle cx="32" cy="50" r="2.5" fill="url(#accentGradient)" className="node-pulse" />
-      <circle cx="65" cy="43" r="2.5" fill="url(#accentGradient)" className="node-pulse" />
-      <circle cx="82" cy="46" r="3" fill="url(#accentGradient)" className="node-pulse" />
+      <circle
+        cx="32"
+        cy="50"
+        r="2.5"
+        fill="url(#accentGradient)"
+        className="node-pulse"
+      />
+      <circle
+        cx="65"
+        cy="43"
+        r="2.5"
+        fill="url(#accentGradient)"
+        className="node-pulse"
+      />
+      <circle
+        cx="82"
+        cy="46"
+        r="3"
+        fill="url(#accentGradient)"
+        className="node-pulse"
+      />
 
       {/* Pulse dots */}
       <circle cx="40" cy="35" r="1.5" fill="#10b981" className="pulse-dot-1" />
@@ -98,9 +150,28 @@ function MedinetIcon() {
       <circle cx="50" cy="30" r="1" fill="#10b981" className="pulse-dot-3" />
 
       {/* Floating particles - reduced red particle */}
-      <circle cx="25" cy="48" r="1.2" fill="#f59e0b" className="floating-particle-1" />
-      <circle cx="75" cy="52" r="1" fill="#0ea5e9" className="floating-particle-2" />
-      <circle cx="50" cy="25" r="0.4" fill="#ef4444" className="floating-particle-3" opacity="0.6" />
+      <circle
+        cx="25"
+        cy="48"
+        r="1.2"
+        fill="#f59e0b"
+        className="floating-particle-1"
+      />
+      <circle
+        cx="75"
+        cy="52"
+        r="1"
+        fill="#0ea5e9"
+        className="floating-particle-2"
+      />
+      <circle
+        cx="50"
+        cy="25"
+        r="0.4"
+        fill="#ef4444"
+        className="floating-particle-3"
+        opacity="0.6"
+      />
 
       {/* Data flow */}
       <path
@@ -185,10 +256,6 @@ function MedinetIcon() {
   );
 }
 
-
-
-
-
 interface DropdownItem {
   to: string;
   icon: React.ElementType;
@@ -241,9 +308,10 @@ const MobileDropdown: React.FC<MobileDropdownProps> = ({
 };
 
 const Navbar: React.FC = () => {
+  const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [localToken, setLocalToken] = useState("");
   const location = useLocation();
-
   useEffect(() => {
     if (isMenuOpen) {
       document.body.style.overflow = "hidden";
@@ -446,7 +514,6 @@ const Navbar: React.FC = () => {
                 <MobileDropdown
                   title="Health Tools"
                   items={[
-                   
                     {
                       to: "/emergency",
                       icon: AlertCircle,
@@ -462,17 +529,16 @@ const Navbar: React.FC = () => {
                       icon: Ruler,
                       text: "BMI Calculator",
                     },
-                    {
-                      to: "/pregnancy-due-date-calculator",
+                     {
+                      to: "/menstrual-cycle-calculator",
                       icon: Baby,
-                      text: "Pregnancy Calculator",
+                      text: "Menstrual Cycle Calculator",
                     },
                     {
                       to: "/Equipment-Rental-Page",
                       icon: BriefcaseMedical,
                       text: "EquipmentRental",
                     },
-                  
                   ]}
                   onClose={() => setIsMenuOpen(false)}
                 />
@@ -495,7 +561,7 @@ const Navbar: React.FC = () => {
                       icon: Calendar,
                       text: "Appointment Book ",
                     },
-                    
+
                     {
                       to: "/clinic-info",
                       icon: Building2,
@@ -506,8 +572,12 @@ const Navbar: React.FC = () => {
                       icon: Building,
                       text: "Hospitals",
                     },
-                    
-                    { to: "/blood-bank-success", icon: Droplets, text: "Blood Bank" },
+
+                    {
+                      to: "/blood-bank-success",
+                      icon: Droplets,
+                      text: "Blood Bank",
+                    },
                     {
                       to: "/surgery",
                       icon: Scissors,
@@ -542,20 +612,27 @@ const Navbar: React.FC = () => {
                       icon: ClipboardList,
                       text: "Diet Planner",
                     },
-                   
                   ]}
                   onClose={() => setIsMenuOpen(false)}
                 />
               </div>
-
-              <div className="pt-4 border-t">
-                <Link to="/login" onClick={() => setIsMenuOpen(false)}>
-                  <Button className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-wellify-600 to-accent-600 text-white hover:from-wellify-700 hover:to-accent-700 rounded-full shadow-md hover:shadow-lg transition-all duration-300">
+              {localStorage.getItem("token") ? (
+                <div className="pt-4 border-t">
+                  <Button className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-wellify-600 to-accent-600 text-white hover:from-wellify-700 hover:to-accent-700 rounded-full shadow-md hover:shadow-lg transition-all duration-300" onClick={()=>{localStorage.removeItem("token");navigate("/login" )}}>
                     <LogIn className="h-4 w-4" />
-                    Login
+                    logout
                   </Button>
-                </Link>
-              </div>
+                </div>
+              ) : (
+                <div className="pt-4 border-t">
+                  <Link to="/login" onClick={() => setIsMenuOpen(false)}>
+                    <Button className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-wellify-600 to-accent-600 text-white hover:from-wellify-700 hover:to-accent-700 rounded-full shadow-md hover:shadow-lg transition-all duration-300">
+                      <LogIn className="h-4 w-4" />
+                      Login
+                    </Button>
+                  </Link>
+                </div>
+              )}
             </motion.div>
           </motion.div>
         )}

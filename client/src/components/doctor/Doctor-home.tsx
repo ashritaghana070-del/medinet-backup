@@ -3,7 +3,6 @@ import { CheckCircle, Apple, Smartphone, Star, Users, Shield, Clock, Menu, X } f
 import { motion } from 'framer-motion';
 import Footer from '../doctor/Doctor-footer';
 import Navbar from '../doctor/doctor-navbar';
-import VoiceAssistant from '../patient/chatbot/VoiceAssistant';
 import AICounselingBot from '../doctor/Doctor-chatbot';
 // Interfaces for type safety
 interface Feature {
@@ -177,7 +176,7 @@ const HomePage: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <VoiceAssistant />
+     
       <AICounselingBot />
 
       {/* Hero Section */}

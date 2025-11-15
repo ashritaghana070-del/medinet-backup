@@ -1,8 +1,4 @@
 import React, { useState } from 'react';
-import Footer from '../doctor/Doctor-footer';
-import Navbar from '../doctor/doctor-navbar';
-import VoiceAssistant from '../patient/chatbot/VoiceAssistant';
-import AICounselingBot from '../doctor/Doctor-chatbot';
 
 // TypeScript interfaces
 interface User {
@@ -368,25 +364,25 @@ const DoctorCommunityRoom: React.FC = () => {
   };
 
   return (
-  
-
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      <VoiceAssistant />
-      <AICounselingBot />
       {/* Header */}
       <header className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
           <div className="flex items-center">
-            <div className="text-2xl font-bold text-blue-600">Doctor Community Room</div>
-           
+            <div className="text-2xl font-bold text-blue-600">MedConnect</div>
+            <div className="ml-6 text-gray-500">Doctor Community Room</div>
           </div>
           <div className="flex items-center space-x-4">
             <div className="relative">
-             
-             
+              <button className="px-4 py-2 bg-blue-100 text-blue-700 rounded-md text-sm font-medium">
+                Notifications <span className="bg-blue-600 text-white rounded-full px-2 py-1 text-xs ml-1">3</span>
+              </button>
+              <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></div>
             </div>
-           
+            <div className="flex items-center">
+              <div className="w-8 h-8 rounded-full bg-blue-200 flex items-center justify-center mr-2">👨‍⚕️</div>
+              <span className="text-sm font-medium">Dr. Smith</span>
+            </div>
           </div>
         </div>
       </header>
@@ -882,7 +878,6 @@ const DoctorCommunityRoom: React.FC = () => {
           </div>
         </div>
       </main>
-       <Footer />
     </div>
   );
 };

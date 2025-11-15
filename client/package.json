@@ -48,6 +48,7 @@
     "@tanstack/react-query": "^5.83.0",
     "@tensorflow-models/universal-sentence-encoder": "^1.3.3",
     "@tensorflow/tfjs": "^3.21.0",
+    "@types/react-instantsearch-dom": "^6.12.9",
     "axios": "^1.11.0",
     "chart.js": "^4.5.0",
     "class-variance-authority": "^0.7.1",
@@ -63,10 +64,13 @@
     "jwt-decode": "^4.0.0",
     "leaflet": "^1.9.4",
     "libsodium-wrappers": "^0.7.15",
+    "lodash.debounce": "^4.0.8",
     "lucide-react": "^0.542.0",
     "marked": "^16.3.0",
     "moment": "^2.30.1",
+    "next": "^15.3.4",
     "next-themes": "^0.3.0",
+    "process": "^0.11.10",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-big-calendar": "^1.19.4",
@@ -108,10 +112,6 @@
     "@types/node": "^22.5.5",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
-    "@types/react-instantsearch-dom": "^6.12.9",
-    "@types/uuid": "^10.0.0",
-    
-    "@types/qrcode": "^1.5.5",
     "@vitejs/plugin-react-swc": "^3.5.0",
     "autoprefixer": "^10.4.21",
     "eslint": "^9.9.0",
@@ -121,9 +121,7 @@
     "postcss": "^8.5.4",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.5.3",
-    "@typescript-eslint/eslint-plugin": "^8.0.1",
-    "@typescript-eslint/parser": "^8.0.1",
-    "vite": "^6.3.5",
-    "vite-plugin-compression": "^0.5.1"
+    "typescript-eslint": "^8.0.1",
+    "vite": "^6.3.5"
   }
 }

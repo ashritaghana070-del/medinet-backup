@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "../../../u
 import { Label } from "../../../ui/label";
 import { Loader2 } from "lucide-react";
 import axios from "axios";
+import { toast } from "sonner";
 
 interface FormData {
   fullName: string;
@@ -57,36 +58,34 @@ const EditProfile = () => {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
+    console.log("enter-04090=--->")
     e.preventDefault();
     if (!formData) return;
 
     setIsLoading(true);
     setError(null);
     setSuccess(null);
-
+console.log("enter---3")
     try {
-      const token = localStorage.getItem("token");
-      console.log(`[${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}] Updating profile with data:`, formData);
-      if (!token) {
-        throw new Error("No authentication token found");
-      }
+      // console.log("token---------------->")
+      // const token = JSON.parse(localStorage.getItem("token")) ;
+      // console.log("token---------------->",token)
+      // console.log(`[${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}] Updating profile with data:`, formData);
+      // if (!token) {
+      //   throw new Error("No authentication token found");
+      // }
 
       const response = await axios.put(
         "http://localhost:4000/api/patients/profile",
         formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+        
       );
-
-      console.log(`[${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}] Profile updated:`, response.data);
-      setSuccess("Profile updated successfully!");
-      await fetchProfile(); // Refresh profile data
-      setTimeout(() => navigate("/patient-profile"), 1500);
+      console.log("repsonse ---------------->",response.data)
+      toast.success("Profile updated successfully!");
+      navigate("/patient-profile");
+      
     } catch (err: any) {
-      console.error(`[${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}] Update profile error:`, err.response?.data || err.message);
+      // console.error(`[${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}] Update profile error:`, err.response?.data || err.message);
       setError(err.response?.data?.message || "Failed to update profile");
     } finally {
       setIsLoading(false);

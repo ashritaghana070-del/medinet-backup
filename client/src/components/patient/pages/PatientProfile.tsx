@@ -91,7 +91,9 @@ import QRCode from "react-qr-code";
 import { useProfile } from "../services/ProfileContext";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../../patient/Navbar";
+import axios from "axios";
 
+  
 interface SidebarNavItem {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -103,7 +105,7 @@ const sidebarNavItems: SidebarNavItem[] = [
   { label: "My Dashboard", icon: BarChart3, href: "/dashboard" },
   { label: "Appointment-Dashboard", icon: Building, href: "/Appointment-Management-panel" },
   { label: "Contact", icon: UserCog, href: "/contact" },
-  { label: "Health History", icon: BookOpen, href: "#health_history" },
+  { label: "Pharmacy History", icon: BookOpen, href: "/pharmaProfile-page" },
   { label: "Report Upload", icon: Upload, href: "/report-upload" },
   { label: "Current Conditions", icon: ShieldQuestion, href: "#current_conditions" },
   { label: "Medications", icon: Syringe, href: "#medications" },
@@ -119,6 +121,9 @@ const sidebarNavItems: SidebarNavItem[] = [
 ];
 
 const PatientProfilePage = () => {
+  
+  
+
   const { profileData, loading, error, fetchProfile } = useProfile();
   const navigate = useNavigate();
   const [mounted, setMounted] = useState(false);
@@ -156,7 +161,20 @@ const PatientProfilePage = () => {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   };
+const handleLogout = async () => {
+    try {
+      // Get refresh token from localStorage or cookie
+    
 
+      // Clear tokens from frontend storage
+      localStorage.removeItem("token");
+
+      navigate("/login"); // redirect to login page
+    } catch (error) {
+      console.error("Logout failed:", error);
+      navigate("/login"); // even if failed, force logout
+    }
+  };
   const handleShare = async () => {
     if (!profileData) return;
 
@@ -321,9 +339,13 @@ const PatientProfilePage = () => {
                       </a>
                     </DropdownMenuItem>
                      <DropdownMenuItem asChild>
-                      <a href="/login">
-                        <LogOut className="mr-2 h-4 w-4" /> Logout
-                      </a>
+                      <button
+      onClick={handleLogout}
+      className="flex items-center gap-2 text-red-600 hover:text-red-800"
+    >
+      <LogOut className="h-4 w-4" />
+      Logout
+    </button>
                     </DropdownMenuItem> 
 
 

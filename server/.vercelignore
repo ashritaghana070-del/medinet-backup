@@ -1,8 +1,0 @@
-node_modules
-src
-*.local
-.env.local
-.git
-.github
-README.md
-*.log

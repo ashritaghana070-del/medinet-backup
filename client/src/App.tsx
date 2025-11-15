@@ -28,8 +28,8 @@ import Mentalhealthhome from "./components/patient/mental-health/mentalhealth-se
 import PatientLogin from "./components/patient/login system/PatientLogin";
 import DoctorLogin from "./components/doctor/DoctorLogin";
 import SurgeryPage from "./components/patient/pages/surgerypage";
-import AI from "./components/patient/chatbot/ChatbotComponent";
-import VoiceAssistant from "./components/patient/chatbot/VoiceAssistant";
+// import AI from "./components/patient/chatbot/ChatbotComponent";
+
 import MyDashboard from "./components/patient/pages/mydashboard";
 import MedicalEquipmentRentalPage from "./components/patient/pages/medical-Equipment-rental-page";
 import BMICalculator from "./components/patient/pages/BMICalculator";
@@ -54,6 +54,7 @@ import SettingsPage from "./components/patient/store/setting-page";
 import CancerCarePage from "./components/patient/pages/cancer-care";
 import DiseaseInfo from "./components/patient/pages/disease-info";
 import HospitalInfo from "./components/patient/pharmacy/hospital-info";
+import HospitalDetail from './components/patient/pharmacy/HospitalDetail';
 import ClinicInfo from "./components/patient/pharmacy/clinic-info";
 import Findhealthcare from "./components/patient/pages/Find-Healthcare";
 import ChildrenHealth from "./components/patient/pharmacy/ChildrenHealthPage";
@@ -118,7 +119,7 @@ import DoctorProfile from "./components/doctor/Doctor-profile";
 import DoctorService from "./components/doctor/Doctor-service";
 import DoctorAbout from "./components/doctor/Doctor-about";
 import AppointmentsRecive from "./components/doctor/AppointmentsRecivepage";
-import DoctorNotifications from "./components/doctor/DoctorNotifications";
+
 import Doctorregister from "./components/doctor/Doctor-register";
 import DoctorAIChatbot from "./components/doctor/Doctor-chatbot";
 
@@ -232,7 +233,7 @@ const patientRoutes: AppRoute[] = [
   { path: "/surgery", element: <SurgeryPage /> },
 
   {
-    path: "/pregnancy-due-date-calculator",
+    path: "/menstrual-cycle-calculator",
     element: <PregnancyDueDateCalculator />,
   },
   { path: "/Equipment-Rental-Page", element: <MedicalEquipmentRentalPage/> },
@@ -258,7 +259,7 @@ const patientRoutes: AppRoute[] = [
   { path: "/find-healthcare", element: <Findhealthcare /> },
   { path: "/lab-test-booking", element: <LabTestBooking /> },
   { path: "/disease-info", element: <DiseaseInfo /> },
-  { path: "/hospital-info", element: <HospitalInfo /> },
+  
   { path: "/clinic-info", element: <ClinicInfo /> },
   { path: "/children-health", element: <ChildrenHealth /> },
   { path: "/men-health", element: <MenHealth /> },
@@ -323,10 +324,15 @@ const patientRoutes: AppRoute[] = [
 ];
 
 const hospitalandclinicRoutes: AppRoute[] = [
+  { path: "/hospital-info", element: <HospitalInfo /> },
+  { path: "/hospital/:slug" , element: <HospitalDetail />} ,
   { path: "/apollo-HOS", element: <AplloContent /> },
   { path: "/book-appointment/:doctorId", element: <AppointmentBookingPage /> },
   { path: "/DD-my-appointment", element: <DDmyappointment /> },
-  { path: "/DD-Dashboard", element: <DDDashboard /> },
+  { path: "/Apollo-Dashboard", element: <DDDashboard /> },
+  // { path: "/AIIMS-Dashboard", element: <AIIMSDashboard /> },
+  // { path: "/SCB-Dashboard", element: <SCBDashboard /> },
+
   { path: "/AR-Clinic", element: <ARMaternityClinic /> },
   { path: "/emergency-booking", element: <EmergencyBooking/> },
   
@@ -340,7 +346,6 @@ const doctorRoutes: AppRoute[] = [
   { path: "/doctor-profile", element: <DoctorProfile /> },
   { path: "/doctor-services", element: <DoctorService /> },
   { path: "/doctor-about", element: <DoctorAbout /> },
-  { path: "/doctor-notify", element: <DoctorNotifications/> },
   {
     path: "/Appointments-Recive",
     element: <AppointmentsRecive doctorId="68c5aaff3e79a764e3a909c9" />,
@@ -355,8 +360,8 @@ const socketRoutes: AppRoute[] = [
   { path: "/online-consultation", element: <OnlineConsultation /> },
   { path: "/doctor-finder", element: <DoctorFinder /> },
   { path: "/notifications", element: <NotificationPage /> },
-  { path: "/voice-assistant", element: <VoiceAssistant /> },
-  { path: "/chatbot", element: <AI />, protected: true },
+  
+  //  { path: "/chatbot", element: <AI />, protected: true },
 ];
 
 const allRoutes: AppRoute[] = [

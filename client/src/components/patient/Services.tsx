@@ -30,7 +30,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { AspectRatio } from "../../ui/aspect-ratio";
-import SymptomChecker from "./pages/SymptomChecker";
+
 import HealthcareSearchSection from "./pages/Find-Healthcare";
 
 const Services = () => {

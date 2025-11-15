@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { FiUser, FiPackage, FiClock, FiMapPin, FiCreditCard, FiHeart, FiSettings, FiLogOut } from 'react-icons/fi';
 import { BsCheckCircleFill, BsTruck } from 'react-icons/bs';
 import { MdMedicalServices, MdLocalPharmacy } from 'react-icons/md';
-import Header from '../pharma/header';
-import Footer from '../pharma/Footer';
+
 
 const PharmacyProfilePage = () => {
   const [activeTab, setActiveTab] = useState('orders');
@@ -12,9 +11,9 @@ const PharmacyProfilePage = () => {
 
   // Sample data
   const user = {
-    name: "Plaban Mohanty",
-    email: "rickymohanty2005@gmail.com",
-    phone: "8260808949",
+    name: "Rahul Sharma",
+    email: "rahul.sharma@example.com",
+    phone: "+91 98765 43210",
     membership: "Gold Member",
     points: 1250,
     joinedDate: "15 Jan 2021"
@@ -124,7 +123,7 @@ const PharmacyProfilePage = () => {
 
   return (
     <>
-      <Header onCartCheckout={() => {}} />
+      
       <div className="min-h-screen bg-gray-50">
         {/* Header */}
         
@@ -449,7 +448,7 @@ const PharmacyProfilePage = () => {
         </div>
       </div>
     </div>
-      <Footer/>
+ 
     </>
   );
 };

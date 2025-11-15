@@ -3,7 +3,6 @@ import { useState, useEffect, useRef } from 'react';
 import AnimatedCard from '../doctor/AnimatedCard';
 import Navbar from '../doctor/doctor-navbar';
 import Footer from '../doctor/Doctor-footer';
-import VoiceAssistant from '../patient/chatbot/VoiceAssistant';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../ui/card';
 import { Button } from '../../ui/button';
 import { Plus, Edit, Trash2, Star, Clock, Users, DollarSign, TrendingUp, Lightbulb, BarChart3, Calendar, Package, CreditCard, Video, FileText, Stethoscope, Mic, Filter, SortAsc, SortDesc } from 'lucide-react';
@@ -294,7 +293,7 @@ const ServicesPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-gray-50 to-gray-100">
-      <VoiceAssistant />
+ 
       <Navbar />
 
       {/* Hero Banner */}

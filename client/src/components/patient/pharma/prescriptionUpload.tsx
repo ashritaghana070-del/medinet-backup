@@ -1,4 +1,3 @@
-
 import React, { useState, useRef } from 'react';
 import { Card, CardContent } from '../../../ui/card';
 import { Button } from '../../../ui/button';
@@ -15,7 +14,13 @@ import {
   Phone,
   User,
   AlertCircle,
-  X
+  X,
+  MapPin,
+  Search,
+  Truck,
+  Store,
+  Home,
+  Navigation
 } from 'lucide-react';
 
 interface UploadedFile {
@@ -26,11 +31,75 @@ interface UploadedFile {
   file: File;
 }
 
+interface Pharmacy {
+  id: string;
+  name: string;
+  address: string;
+  distance: string;
+  rating: number;
+  deliveryTime: string;
+  open: boolean;
+  image: string;
+}
+
 const PrescriptionUpload = () => {
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [dragActive, setDragActive] = useState(false);
   const [step, setStep] = useState(1);
+  const [selectedPharmacy, setSelectedPharmacy] = useState<Pharmacy | null>(null);
+  const [deliveryOption, setDeliveryOption] = useState<'home' | 'pickup' | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [userLocation, setUserLocation] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Mock pharmacy data
+  const pharmacies: Pharmacy[] = [
+    {
+      id: '1',
+      name: 'Wellify Central Pharmacy',
+      address: '123 Main Street, Downtown',
+      distance: '0.8 km',
+      rating: 4.8,
+      deliveryTime: '30-45 min',
+      open: true,
+      image: '/api/placeholder/80/80'
+    },
+    {
+      id: '2',
+      name: 'MediCare Plus',
+      address: '456 Healthcare Ave, Medical District',
+      distance: '1.2 km',
+      rating: 4.6,
+      deliveryTime: '45-60 min',
+      open: true,
+      image: '/api/placeholder/80/80'
+    },
+    {
+      id: '3',
+      name: '24/7 Pharmacy',
+      address: '789 Emergency Lane',
+      distance: '2.1 km',
+      rating: 4.9,
+      deliveryTime: '60-75 min',
+      open: true,
+      image: '/api/placeholder/80/80'
+    },
+    {
+      id: '4',
+      name: 'Family Care Pharmacy',
+      address: '321 Community Road',
+      distance: '3.5 km',
+      rating: 4.7,
+      deliveryTime: '75-90 min',
+      open: false,
+      image: '/api/placeholder/80/80'
+    }
+  ];
+
+  const filteredPharmacies = pharmacies.filter(pharmacy =>
+    pharmacy.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    pharmacy.address.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -75,6 +144,12 @@ const PrescriptionUpload = () => {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
+  const handleLocationSelect = () => {
+    // In real implementation, this would use geolocation API
+    setUserLocation('Current Location');
+    setStep(2);
+  };
+
   return (
     <section className="py-16 bg-gradient-to-br from-blue-50 to-white relative overflow-hidden">
       {/* Background Elements */}
@@ -94,41 +169,186 @@ const PrescriptionUpload = () => {
           </h2>
           
           <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-            Our licensed pharmacists will review your prescription and prepare your medications for safe delivery
+            Choose your pharmacy, upload prescription, and get medicines delivered to your doorstep
           </p>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-12 items-start">
-          {/* Upload Form */}
+          {/* Main Process Card */}
           <Card className="bg-white/80 backdrop-blur-sm border border-gray-200 shadow-xl">
             <CardContent className="p-8">
+              {/* Progress Indicator */}
+              <div className="flex items-center space-x-4 mb-8">
+                {[1, 2, 3, 4].map((stepNumber) => (
+                  <React.Fragment key={stepNumber}>
+                    <div className="flex items-center space-x-2">
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm ${
+                        step >= stepNumber 
+                          ? 'bg-blue-600 text-white' 
+                          : 'bg-gray-200 text-gray-500'
+                      }`}>
+                        {stepNumber}
+                      </div>
+                      <span className={`font-medium hidden sm:block ${
+                        step >= stepNumber ? 'text-blue-600' : 'text-gray-500'
+                      }`}>
+                        {stepNumber === 1 && 'Location'}
+                        {stepNumber === 2 && 'Pharmacy'}
+                        {stepNumber === 3 && 'Upload'}
+                        {stepNumber === 4 && 'Delivery'}
+                      </span>
+                    </div>
+                    {stepNumber < 4 && <div className="flex-1 h-px bg-gray-200"></div>}
+                  </React.Fragment>
+                ))}
+              </div>
+
+              {/* Step 1: Location Selection */}
               {step === 1 && (
                 <div className="space-y-8">
-                  {/* Progress Indicator */}
-                  <div className="flex items-center space-x-4 mb-8">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
-                        1
-                      </div>
-                      <span className="font-medium text-blue-600">Upload</span>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-6">Choose Your Location</h3>
+
+                  <div className="space-y-6">
+                    {/* Current Location */}
+                    <div 
+                      className="border-2 border-dashed border-blue-300 rounded-2xl p-6 text-center cursor-pointer hover:bg-blue-50 transition-all"
+                      onClick={handleLocationSelect}
+                    >
+                      <Navigation className="h-12 w-12 text-blue-600 mx-auto mb-4" />
+                      <h4 className="text-xl font-semibold text-gray-900 mb-2">
+                        Use Current Location
+                      </h4>
+                      <p className="text-gray-600">
+                        We'll find pharmacies near you automatically
+                      </p>
                     </div>
-                    <div className="flex-1 h-px bg-gray-200"></div>
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-gray-500 font-semibold text-sm">
-                        2
+
+                    {/* Manual Location Input */}
+                    <div className="space-y-4">
+                      <Label htmlFor="manualLocation" className="text-lg">Or Enter Location Manually</Label>
+                      <div className="flex space-x-4">
+                        <Input
+                          id="manualLocation"
+                          placeholder="Enter your area, city, or zip code"
+                          value={userLocation}
+                          onChange={(e) => setUserLocation(e.target.value)}
+                          className="flex-1"
+                        />
+                        <Button 
+                          onClick={() => userLocation && setStep(2)}
+                          disabled={!userLocation}
+                          className="bg-blue-600 hover:bg-blue-700"
+                        >
+                          <MapPin className="h-4 w-4 mr-2" />
+                          Search
+                        </Button>
                       </div>
-                      <span className="font-medium text-gray-500">Details</span>
-                    </div>
-                    <div className="flex-1 h-px bg-gray-200"></div>
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-gray-500 font-semibold text-sm">
-                        3
-                      </div>
-                      <span className="font-medium text-gray-500">Review</span>
                     </div>
                   </div>
+                </div>
+              )}
 
-                  <h3 className="text-2xl font-bold text-gray-900 mb-6">Upload Prescription Files</h3>
+              {/* Step 2: Pharmacy Selection */}
+              {step === 2 && (
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-2xl font-bold text-gray-900">Choose Pharmacy</h3>
+                    <button 
+                      onClick={() => setStep(1)}
+                      className="text-blue-600 hover:text-blue-700 text-sm font-medium"
+                    >
+                      Change Location
+                    </button>
+                  </div>
+
+                  {/* Search Bar */}
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Input
+                      placeholder="Search pharmacies by name or address..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-10"
+                    />
+                  </div>
+
+                  {/* Pharmacy List */}
+                  <div className="space-y-4 max-h-96 overflow-y-auto">
+                    {filteredPharmacies.map((pharmacy) => (
+                      <div
+                        key={pharmacy.id}
+                        className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${
+                          selectedPharmacy?.id === pharmacy.id
+                            ? 'border-blue-500 bg-blue-50'
+                            : 'border-gray-200 hover:border-blue-300'
+                        } ${!pharmacy.open ? 'opacity-60' : ''}`}
+                        onClick={() => pharmacy.open && setSelectedPharmacy(pharmacy)}
+                      >
+                        <div className="flex items-center space-x-4">
+                          <img
+                            src={pharmacy.image}
+                            alt={pharmacy.name}
+                            className="w-16 h-16 rounded-lg object-cover"
+                          />
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between">
+                              <h4 className="font-semibold text-gray-900">{pharmacy.name}</h4>
+                              {!pharmacy.open && (
+                                <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs">
+                                  Closed
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-sm text-gray-600 mb-2">{pharmacy.address}</p>
+                            <div className="flex items-center space-x-4 text-sm text-gray-500">
+                              <span className="flex items-center">
+                                <MapPin className="h-3 w-3 mr-1" />
+                                {pharmacy.distance}
+                              </span>
+                              <span>⭐ {pharmacy.rating}</span>
+                              <span>🚚 {pharmacy.deliveryTime}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <Button
+                    onClick={() => setStep(3)}
+                    disabled={!selectedPharmacy}
+                    className="w-full bg-blue-600 hover:bg-blue-700 py-3 text-lg font-semibold"
+                  >
+                    Continue to Upload
+                  </Button>
+                </div>
+              )}
+
+              {/* Step 3: Prescription Upload */}
+              {step === 3 && (
+                <div className="space-y-8">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-2xl font-bold text-gray-900">Upload Prescription</h3>
+                    <button 
+                      onClick={() => setStep(2)}
+                      className="text-blue-600 hover:text-blue-700 text-sm font-medium"
+                    >
+                      Change Pharmacy
+                    </button>
+                  </div>
+
+                  {/* Selected Pharmacy Info */}
+                  {selectedPharmacy && (
+                    <div className="bg-blue-50 rounded-xl p-4">
+                      <div className="flex items-center space-x-3">
+                        <Store className="h-5 w-5 text-blue-600" />
+                        <div>
+                          <h5 className="font-semibold text-blue-800">{selectedPharmacy.name}</h5>
+                          <p className="text-sm text-blue-700">{selectedPharmacy.address}</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Drag & Drop Area */}
                   <div
@@ -214,119 +434,124 @@ const PrescriptionUpload = () => {
                     </div>
                   )}
 
-                  {/* Security Notice */}
-                  <div className="bg-green-50 border border-green-200 rounded-xl p-4">
-                    <div className="flex items-start space-x-3">
-                      <Shield className="h-5 w-5 text-green-600 mt-0.5" />
-                      <div>
-                        <h5 className="font-semibold text-green-800 mb-1">Secure & Confidential</h5>
-                        <p className="text-sm text-green-700">
-                          Your prescription data is encrypted and only accessible to licensed pharmacists
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <Button
-                    onClick={() => setStep(2)}
-                    disabled={uploadedFiles.length === 0}
-                    className="w-full bg-blue-600 hover:bg-blue-700 py-3 text-lg font-semibold"
-                  >
-                    Continue to Details
-                  </Button>
-                </div>
-              )}
-
-              {step === 2 && (
-                <div className="space-y-6">
-                  <h3 className="text-2xl font-bold text-gray-900 mb-6">Patient Information</h3>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <Label htmlFor="patientName">Patient Name *</Label>
-                      <Input id="patientName" placeholder="Enter patient name" className="mt-2" />
-                    </div>
-                    <div>
-                      <Label htmlFor="patientAge">Age</Label>
-                      <Input id="patientAge" type="number" placeholder="Enter age" className="mt-2" />
-                    </div>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="contactNumber">Contact Number *</Label>
-                    <Input id="contactNumber" placeholder="Enter contact number" className="mt-2" />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="doctorName">Doctor's Name</Label>
-                    <Input id="doctorName" placeholder="Enter prescribing doctor's name" className="mt-2" />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="specialInstructions">Special Instructions</Label>
-                    <Textarea 
-                      id="specialInstructions" 
-                      placeholder="Any special instructions or allergies"
-                      className="mt-2"
-                      rows={4}
-                    />
-                  </div>
-
                   <div className="flex space-x-4">
                     <Button
                       variant="outline"
-                      onClick={() => setStep(1)}
+                      onClick={() => setStep(2)}
                       className="flex-1"
                     >
                       Back
                     </Button>
                     <Button
-                      onClick={() => setStep(3)}
+                      onClick={() => setStep(4)}
+                      disabled={uploadedFiles.length === 0}
                       className="flex-1 bg-blue-600 hover:bg-blue-700"
                     >
-                      Submit Prescription
+                      Continue to Delivery
                     </Button>
                   </div>
                 </div>
               )}
 
-              {step === 3 && (
-                <div className="text-center space-y-6">
-                  <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-                    <CheckCircle className="h-10 w-10 text-green-600" />
-                  </div>
-                  
-                  <div>
-                    <h3 className="text-2xl font-bold text-gray-900 mb-4">Prescription Submitted!</h3>
-                    <p className="text-gray-600 mb-6">
-                      Your prescription has been received and is being reviewed by our licensed pharmacists
-                    </p>
-                  </div>
+              {/* Step 4: Delivery Options */}
+              {step === 4 && (
+                <div className="space-y-8">
+                  <h3 className="text-2xl font-bold text-gray-900 mb-6">Choose Delivery Option</h3>
 
-                  <div className="bg-blue-50 rounded-xl p-6">
-                    <h4 className="font-semibold text-blue-900 mb-3">What happens next?</h4>
-                    <div className="space-y-3 text-left">
-                      <div className="flex items-center space-x-3">
-                        <Clock className="h-5 w-5 text-blue-600" />
-                        <span className="text-blue-800">Pharmacist review (within 2 hours)</span>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Home Delivery */}
+                    <div
+                      className={`border-2 rounded-2xl p-6 cursor-pointer transition-all ${
+                        deliveryOption === 'home'
+                          ? 'border-blue-500 bg-blue-50'
+                          : 'border-gray-200 hover:border-blue-300'
+                      }`}
+                      onClick={() => setDeliveryOption('home')}
+                    >
+                      <div className="text-center">
+                        <Truck className="h-12 w-12 text-blue-600 mx-auto mb-4" />
+                        <h4 className="font-semibold text-gray-900 mb-2">Home Delivery</h4>
+                        <p className="text-gray-600 text-sm mb-4">
+                          Get medicines delivered to your doorstep
+                        </p>
+                        <div className="text-green-600 font-semibold">
+                          {selectedPharmacy?.deliveryTime} • $2.99
+                        </div>
                       </div>
-                      <div className="flex items-center space-x-3">
-                        <Phone className="h-5 w-5 text-blue-600" />
-                        <span className="text-blue-800">Confirmation call if needed</span>
-                      </div>
-                      <div className="flex items-center space-x-3">
-                        <CheckCircle className="h-5 w-5 text-blue-600" />
-                        <span className="text-blue-800">Order preparation & dispatch</span>
+                    </div>
+
+                    {/* Store Pickup */}
+                    <div
+                      className={`border-2 rounded-2xl p-6 cursor-pointer transition-all ${
+                        deliveryOption === 'pickup'
+                          ? 'border-blue-500 bg-blue-50'
+                          : 'border-gray-200 hover:border-blue-300'
+                      }`}
+                      onClick={() => setDeliveryOption('pickup')}
+                    >
+                      <div className="text-center">
+                        <Store className="h-12 w-12 text-green-600 mx-auto mb-4" />
+                        <h4 className="font-semibold text-gray-900 mb-2">Store Pickup</h4>
+                        <p className="text-gray-600 text-sm mb-4">
+                          Pick up from pharmacy personally
+                        </p>
+                        <div className="text-green-600 font-semibold">
+                          Ready in 30 min • Free
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  <Button
-                    onClick={() => setStep(1)}
-                    className="w-full bg-blue-600 hover:bg-blue-700"
-                  >
-                    Upload Another Prescription
-                  </Button>
+                  {/* Patient Information */}
+                  {deliveryOption && (
+                    <div className="space-y-6">
+                      <h4 className="font-semibold text-gray-900">Patient Information</h4>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                          <Label htmlFor="patientName">Patient Name *</Label>
+                          <Input id="patientName" placeholder="Enter patient name" className="mt-2" />
+                        </div>
+                        <div>
+                          <Label htmlFor="patientAge">Age</Label>
+                          <Input id="patientAge" type="number" placeholder="Enter age" className="mt-2" />
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="contactNumber">Contact Number *</Label>
+                        <Input id="contactNumber" placeholder="Enter contact number" className="mt-2" />
+                      </div>
+
+                      {deliveryOption === 'home' && (
+                        <div>
+                          <Label htmlFor="deliveryAddress">Delivery Address *</Label>
+                          <Textarea 
+                            id="deliveryAddress" 
+                            placeholder="Enter complete delivery address"
+                            className="mt-2"
+                            rows={3}
+                          />
+                        </div>
+                      )}
+
+                      <div>
+                        <Label htmlFor="specialInstructions">Special Instructions</Label>
+                        <Textarea 
+                          id="specialInstructions" 
+                          placeholder="Any special instructions or allergies"
+                          className="mt-2"
+                          rows={3}
+                        />
+                      </div>
+
+                      <Button
+                        className="w-full bg-blue-600 hover:bg-blue-700 py-3 text-lg font-semibold"
+                      >
+                        Submit Prescription
+                      </Button>
+                    </div>
+                  )}
                 </div>
               )}
             </CardContent>
@@ -334,6 +559,31 @@ const PrescriptionUpload = () => {
 
           {/* Information Panel */}
           <div className="space-y-8">
+            {/* Selected Pharmacy Summary */}
+            {selectedPharmacy && (
+              <Card className="bg-gradient-to-br from-green-50 to-blue-50 border border-green-200">
+                <CardContent className="p-6">
+                  <h3 className="font-semibold text-gray-900 mb-4">Selected Pharmacy</h3>
+                  <div className="flex items-center space-x-4">
+                    <img
+                      src={selectedPharmacy.image}
+                      alt={selectedPharmacy.name}
+                      className="w-16 h-16 rounded-lg object-cover"
+                    />
+                    <div>
+                      <h4 className="font-bold text-gray-900">{selectedPharmacy.name}</h4>
+                      <p className="text-sm text-gray-600">{selectedPharmacy.address}</p>
+                      <div className="flex items-center space-x-2 mt-1">
+                        <span className="text-sm text-gray-500">⭐ {selectedPharmacy.rating}</span>
+                        <span className="text-sm text-gray-500">•</span>
+                        <span className="text-sm text-gray-500">{selectedPharmacy.distance}</span>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Process Steps */}
             <Card className="bg-gradient-to-br from-blue-600 to-purple-700 text-white border-0">
               <CardContent className="p-8">
@@ -342,23 +592,28 @@ const PrescriptionUpload = () => {
                   {[
                     {
                       step: 1,
-                      title: 'Upload Prescription',
-                      description: 'Take a clear photo or upload a PDF of your prescription'
+                      title: 'Choose Location',
+                      description: 'Select your current location or enter manually'
                     },
                     {
                       step: 2,
-                      title: 'Pharmacist Review',
-                      description: 'Our licensed pharmacists verify and process your prescription'
+                      title: 'Select Pharmacy',
+                      description: 'Choose from nearby trusted pharmacies'
                     },
                     {
                       step: 3,
-                      title: 'Order Fulfillment',
-                      description: 'We prepare your medications and arrange for delivery'
+                      title: 'Upload Prescription',
+                      description: 'Upload clear photos or PDF of your prescription'
                     },
                     {
                       step: 4,
-                      title: 'Safe Delivery',
-                      description: 'Receive your medicines safely at your doorstep'
+                      title: 'Choose Delivery',
+                      description: 'Home delivery or personal pickup'
+                    },
+                    {
+                      step: 5,
+                      title: 'Receive Medicines',
+                      description: 'Get billed and receive your medications'
                     }
                   ].map((item) => (
                     <div key={item.step} className="flex items-start space-x-4">
@@ -391,21 +646,6 @@ const PrescriptionUpload = () => {
                     </ul>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* Contact Support */}
-            <Card className="bg-gray-50">
-              <CardContent className="p-6 text-center">
-                <User className="h-12 w-12 text-blue-600 mx-auto mb-4" />
-                <h4 className="font-semibold text-gray-900 mb-2">Need Help?</h4>
-                <p className="text-gray-600 mb-4">
-                  Our pharmacy team is here to assist you
-                </p>
-                <Button variant="outline" className="w-full">
-                  <Phone className="h-4 w-4 mr-2" />
-                  Call Support: +1-800-WELLIFY
-                </Button>
               </CardContent>
             </Card>
           </div>

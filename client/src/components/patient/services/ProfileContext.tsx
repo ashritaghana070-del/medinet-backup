@@ -62,7 +62,7 @@ export const ProfileProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setProfileData(response.data);
     } catch (err: any) {
       console.error(`[${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}] Fetch profile error:`, err.response?.data || err.message);
-      setError(err.response?.data?.message || "Failed to fetch profile data");
+      setError(err.response?.data?.message || "Failed to fetch profile");
     } finally {
       setLoading(false);
     }

@@ -2,7 +2,6 @@ import axios, { AxiosResponse } from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL + '/api/patients';
 
-
 // Attach token to every request
 axios.interceptors.request.use(
   (config) => {
@@ -50,7 +49,6 @@ axios.interceptors.response.use(
 );
 
 // Interfaces
-
 interface VerifyPayload {
   otp: string;
 }
@@ -68,6 +66,7 @@ interface RegisterPayload {
   dateOfBirth: string;
   gender: 'Male' | 'Female' | 'Non-binary' | 'Other' | 'Prefer not to say';
 }
+
 interface LoginPayload {
   identifier: string;
   password: string;
@@ -76,15 +75,24 @@ interface LoginPayload {
 interface ForgotPasswordPayload {
   email: string;
 }
+
 interface ResetPasswordPayload {
   token: string;
   newPassword: string;
 }
+
 interface AuthResponse {
   token?: string;
   refreshToken?: string;
-  patient?: { id: string; isVerified?: boolean };
+  patient?: { 
+    id: string; 
+    isVerified?: boolean;
+    verificationChannel?: 'email' | 'phone';
+    maskedValue?: string;
+  };
   message?: string;
+  verificationChannel?: 'email' | 'phone';
+  maskedValue?: string;
 }
 
 interface ProfileResponse {
@@ -98,6 +106,7 @@ interface ProfileResponse {
   createdAt: Date;
   updatedAt: Date;
 }
+
 // Enhanced error handler
 const handleApiError = (error: any): never => {
   if (axios.isAxiosError(error)) {
@@ -115,9 +124,11 @@ const handleApiError = (error: any): never => {
 };
 
 // API functions
-export const register = async (payload: RegisterPayload) => {
+export const register = async (payload: RegisterPayload): Promise<AxiosResponse<AuthResponse>> => {
   try {
+    console.log("Register payload:", payload);
     const { fullName, email, phone, password, dateOfBirth, gender } = payload;
+    console.log("sullname:", fullName);
     return await axios.post(`${API_URL}/register`, {
       fullName,
       email,
@@ -131,17 +142,14 @@ export const register = async (payload: RegisterPayload) => {
   }
 };
 
-
-export const verify = async (
-  otp: string
-): Promise<AxiosResponse<AuthResponse>> => {
+export const verify = async (otp: string): Promise<AxiosResponse<AuthResponse>> => {
   try {
+    console.log("enter------------1")
     return await axios.post(`${API_URL}/verify-otp`, { otp });
   } catch (error) {
     return handleApiError(error);
   }
 };
-
 
 export const resendVerification = async (
   payload: ResendVerificationPayload
@@ -153,7 +161,7 @@ export const resendVerification = async (
   }
 };
 
-export const login = async (payload: LoginPayload) => {
+export const login = async (payload: LoginPayload): Promise<AxiosResponse<AuthResponse>> => {
   try {
     const response = await axios.post(`${API_URL}/login`, payload);
     return response;
@@ -183,9 +191,7 @@ export const resetPassword = async (
   }
 };
 
-export const getProfile = async (): Promise<
-  AxiosResponse<ProfileResponse>
-> => {
+export const getProfile = async (): Promise<AxiosResponse<ProfileResponse>> => {
   try {
     return await axios.get(`${API_URL}/profile`);
   } catch (error) {
@@ -202,10 +208,6 @@ export const refreshToken = async (
     return handleApiError(error);
   }
 };
-
-
-
-// logout  refresh token in MongoDB 
 
 export const logout = async (): Promise<AxiosResponse<{ message: string }>> => {
   try {
@@ -229,7 +231,6 @@ export const logout = async (): Promise<AxiosResponse<{ message: string }>> => {
 
     localStorage.removeItem('token');
     localStorage.removeItem('refreshToken');
-  
     delete axios.defaults.headers.common['Authorization'];
     
     return response;

@@ -3,8 +3,8 @@ import React from 'react';
 import Navbar from '../../patient/Navbar';
 import Footer from './Footer';
 import { Toaster } from "../../../ui/toaster";
-import ChatbotComponent from '../../patient/chatbot/ChatbotComponent';
-import VoiceAssistant from '../chatbot/VoiceAssistant';
+//  import ChatbotComponent from '../../patient/chatbot/ChatbotComponent';
+
 
 type LayoutProps = {
   children: React.ReactNode;
@@ -16,8 +16,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       <Navbar />
       <main className="flex-grow">{children}</main>
       <Footer />
-      <ChatbotComponent />
-      <VoiceAssistant />
+      {/* <ChatbotComponent /> */}
+     
         <Toaster />
     </div>
   );
