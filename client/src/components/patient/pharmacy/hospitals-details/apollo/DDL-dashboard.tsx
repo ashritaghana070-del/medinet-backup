@@ -15,36 +15,7 @@ const Dashboard = () => {
   const navigate = useNavigate();
 
   const patientStats = [
-    {
-      title: "Upcoming Appointments",
-      value: "3",
-      change: "+1 this week",
-      icon: CalendarCheck,
-      color: "bg-blue-500",
-      onClick: () => navigate("/DD-my-appointment"),
-    },
-    {
-      title: "Medical Records",
-      value: "24",
-      change: "Last updated 2 days ago",
-      icon: FileText,
-      color: "bg-green-500",
-      onClick: () => navigate("/medical-records"),
-    },
-    {
-      title: "Pending Consultations",
-      value: "1",
-      change: "Waiting for doctor",
-      icon: Clock,
-      color: "bg-yellow-500",
-    },
-    {
-      title: "Completed Visits",
-      value: "21",
-      change: "All time",
-      icon: CheckCircle2,
-      color: "bg-purple-500",
-    },
+   
   ];
 
   const recentDoctors = [
@@ -172,7 +143,7 @@ const Dashboard = () => {
             Patient ID: PT2024001
           </span>
           <span className="bg-white/20 px-3 py-1 rounded-full">
-            AIIMS Bhubaneswar
+            APOLLO Bhubaneswar
           </span>
         </div>
       </div>
@@ -206,41 +177,10 @@ const Dashboard = () => {
         })}
       </div>
 
-      {/* Upcoming Appointments */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-5 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-            <Stethoscope  className="w-5 h-5 mr-2 text-blue-600" />
-            Doctor Available
-          </h3>
-        </div>
-        <div className="p-4 space-y-3">
-          {recentDoctors.map((doctor) => (
-            <div
-              key={doctor.id}
-              className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border"
-            >
-              <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                  <Stethoscope className="w-4 h-4 text-blue-600" />
-                </div>
-                <div>
-                  <p className="font-medium text-gray-900">{doctor.name}</p>
-                  <p className="text-xs text-gray-600">
-                    {doctor.specialization}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {doctor.available ? "Available" : "Unavailable"}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
 
-      {/* Health Metrics */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+  {/* Health Metrics */}
+
+       <div className="bg-white rounded-xl shadow-sm border border-gray-200">
         <div className="p-5 border-b border-gray-200">
           <h3 className="text-lg font-semibold text-gray-900">
             Health Metrics
@@ -278,6 +218,41 @@ const Dashboard = () => {
           ))}
         </div>
       </div>
+
+      {/* Upcoming Appointments */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div className="p-5 border-b border-gray-200">
+          <h3 className="text-lg font-semibold text-gray-900 flex items-center">
+            <Stethoscope  className="w-5 h-5 mr-2 text-blue-600" />
+            Doctor Available
+          </h3>
+        </div>
+        <div className="p-4 space-y-3">
+          {recentDoctors.map((doctor) => (
+            <div
+              key={doctor.id}
+              className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border"
+            >
+              <div className="flex items-center space-x-3">
+                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                  <Stethoscope className="w-4 h-4 text-blue-600" />
+                </div>
+                <div>
+                  <p className="font-medium text-gray-900">{doctor.name}</p>
+                  <p className="text-xs text-gray-600">
+                    {doctor.specialization}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {doctor.available ? "Available" : "Unavailable"}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+     
     </div>
   );
 };

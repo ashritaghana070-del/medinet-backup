@@ -124,20 +124,14 @@ const HospitalDetail = () => {
             </button>
             
             <div className="flex items-center gap-4">
-              <Link
-                to="/my-appointments"
-                className="flex items-center gap-2 text-gray-600 hover:text-gray-900 font-medium transition-colors"
-              >
-                <Calendar className="h-4 w-4" />
-                <span>My Appointments</span>
-              </Link>
+            
               
               <Link 
                 to={getDashboardRoute()}
                 className="flex items-center gap-2 text-gray-600 hover:text-gray-900 font-medium transition-colors"
               >
-                <Shield className="h-4 w-4" />
-                <span>Dashboard</span>
+                <Calendar className="h-4 w-4" />
+                <span>Appointment</span>
               </Link>
             </div>
           </div>
@@ -353,26 +347,8 @@ const HospitalDetail = () => {
 
           {/* Sidebar */}
           <div className="space-y-6">
-            {/* Quick Actions */}
-            <div className="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl p-6 text-white">
-              <h3 className="text-lg font-semibold mb-4">Quick Actions</h3>
-              <div className="space-y-3">
-                <button className="w-full bg-white text-indigo-600 py-3 rounded-xl font-semibold hover:bg-gray-100 transition-colors">
-                  Book Appointment
-                </button>
-                <button className="w-full bg-green-500 text-white py-3 rounded-xl font-semibold hover:bg-green-600 transition-colors">
-                  Emergency Call
-                </button>
-                <button
-                  onClick={openGoogleMaps}
-                  className="w-full bg-white text-indigo-600 py-3 rounded-xl font-semibold hover:bg-gray-100 transition-colors flex items-center justify-center gap-2"
-                >
-                  <Navigation className="h-4 w-4" />
-                  Get Directions
-                </button>
-              </div>
-            </div>
-
+          
+            
             {/* Hospital Stats */}
             <div className="bg-white rounded-2xl shadow-lg p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Hospital Info</h3>

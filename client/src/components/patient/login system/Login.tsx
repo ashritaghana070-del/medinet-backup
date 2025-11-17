@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -6,7 +5,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../..
 import { Button } from '../../../ui/button';
 import { 
   User, 
-  UserRound, 
   Heart, 
   Stethoscope, 
   Shield, 
@@ -20,14 +18,17 @@ import {
   Thermometer,
   Bandage,
   AlertCircle,
-  Ambulance
+  Ambulance,
+  ArrowRight,
+  Smartphone,
+  Calendar
 } from 'lucide-react';
 
 const Login = () => {
   const navigate = useNavigate();
   const [particles, setParticles] = useState([]);
   const canvasRef = useRef(null);
-  const requestRef = useRef<number | undefined>(undefined);
+  const requestRef = useRef();
 
   // Create floating particles for background effect
   useEffect(() => {
@@ -38,8 +39,8 @@ const Login = () => {
     for (let i = 0; i < 30; i++) {
       newParticles.push({
         id: i,
-        x: Math.random() * 100,
-        y: Math.random() * 100,
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
         size: Math.random() * 5 + 2,
         speed: Math.random() * 0.5 + 0.2,
         direction: Math.random() * Math.PI * 2,
@@ -57,7 +58,6 @@ const Login = () => {
     if (!canvas) return;
     
     const ctx = canvas.getContext('2d');
-    let animationFrameId;
     
     const resizeCanvas = () => {
       canvas.width = window.innerWidth;
@@ -87,26 +87,27 @@ const Login = () => {
           ctx.fill();
           break;
         case 'heart':
-          ctx.moveTo(particle.x, particle.y);
+          const size = particle.size;
+          ctx.moveTo(particle.x, particle.y + size/4);
           ctx.bezierCurveTo(
-            particle.x, particle.y - particle.size/2,
-            particle.x - particle.size, particle.y - particle.size/2,
-            particle.x - particle.size, particle.y
+            particle.x, particle.y - size/2,
+            particle.x - size, particle.y - size/2,
+            particle.x - size, particle.y + size/4
           );
           ctx.bezierCurveTo(
-            particle.x - particle.size, particle.y + particle.size/2,
-            particle.x, particle.y + particle.size,
-            particle.x, particle.y + particle.size
+            particle.x - size, particle.y + size,
+            particle.x, particle.y + size * 1.5,
+            particle.x, particle.y + size * 1.5
           );
           ctx.bezierCurveTo(
-            particle.x, particle.y + particle.size,
-            particle.x + particle.size, particle.y + particle.size/2,
-            particle.x + particle.size, particle.y
+            particle.x, particle.y + size * 1.5,
+            particle.x + size, particle.y + size,
+            particle.x + size, particle.y + size/4
           );
           ctx.bezierCurveTo(
-            particle.x + particle.size, particle.y - particle.size/2,
-            particle.x, particle.y - particle.size/2,
-            particle.x, particle.y
+            particle.x + size, particle.y - size/2,
+            particle.x, particle.y - size/2,
+            particle.x, particle.y + size/4
           );
           ctx.fill();
           break;
@@ -197,11 +198,6 @@ const Login = () => {
     tap: { scale: 0.98 }
   };
 
-  const iconVariants = {
-    rest: { rotate: 0 },
-    hover: { rotate: 10 }
-  };
-
   // Pulse animation for medical icons
   const pulseIcon = {
     rest: { scale: 1 },
@@ -252,6 +248,10 @@ const Login = () => {
         ease: "linear"
       }
     }
+  };
+
+  const handlePatientLogin = () => {
+    navigate('/patient/login');
   };
 
   return (
@@ -411,12 +411,12 @@ const Login = () => {
 
       <div className="container mx-auto px-4 py-24 relative z-10">
         <motion.div
-          className="max-w-md mx-auto"
+          className="max-w-2xl mx-auto"
           initial="hidden"
           animate="visible"
           variants={containerVariants}
         >
-          <motion.div variants={itemVariants} className="flex justify-center mb-6">
+          <motion.div variants={itemVariants} className="flex justify-center mb-8">
             <motion.div
               animate={{
                 scale: [1, 1.05, 1],
@@ -427,9 +427,9 @@ const Login = () => {
                 repeat: Infinity,
                 ease: "easeInOut"
               }}
-              className="p-3 bg-white/10 backdrop-blur-sm rounded-full"
+              className="p-4 bg-white/10 backdrop-blur-sm rounded-full"
             >
-              <Shield className="h-10 w-10 text-blue-400" fill="currentColor" />
+              <Shield className="h-16 w-16 text-blue-400" />
             </motion.div>
           </motion.div>
 
@@ -448,20 +448,21 @@ const Login = () => {
             />
             
             <div className="relative">
-              <CardHeader className="text-center pb-6">
+              <CardHeader className="text-center pb-8">
                 <motion.div variants={itemVariants}>
-                  <CardTitle className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-teal-600 bg-clip-text text-transparent">
-                    Medinet+
+                  <CardTitle className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-teal-600 bg-clip-text text-transparent">
+                    Welcome to Medinet+
                   </CardTitle>
                 </motion.div>
                 <motion.div variants={itemVariants}>
-                  <CardDescription className="text-gray-600 mt-2 text-base">
-                    Secure Healthcare Portal
+                  <CardDescription className="text-gray-600 mt-4 text-lg">
+                    Your Trusted Digital Healthcare Partner
                   </CardDescription>
                 </motion.div>
               </CardHeader>
-              
-              <CardContent className="space-y-5 pb-8">
+
+              <CardContent className="space-y-8">
+                {/* Main Patient Login Button */}
                 <motion.div variants={itemVariants}>
                   <motion.div
                     variants={buttonVariants}
@@ -470,54 +471,67 @@ const Login = () => {
                     whileTap="tap"
                   >
                     <Button 
-                      onClick={() => navigate('/patient/login')}
-                      className="w-full flex items-center justify-center py-6 bg-blue-600 hover:bg-blue-700 text-white text-lg font-medium relative overflow-hidden group"
+                      className="w-full bg-gradient-to-r from-blue-600 to-teal-600 hover:from-blue-700 hover:to-teal-700 text-white py-8 text-xl font-bold shadow-2xl"
+                      onClick={handlePatientLogin}
+                      size="lg"
                     >
-                      <motion.span 
-                        className="absolute inset-0 bg-gradient-to-r from-transparent to-white/20 -skew-x-12 -translate-x-full group-hover:translate-x-200"
-                        transition={{ duration: 0.6 }}
-                      />
-                      <motion.div variants={iconVariants}>
-                        <User className="mr-3 h-6 w-6" />
+                      <motion.div
+                        variants={floatingIcon}
+                        initial="rest"
+                        whileHover="float"
+                        className="mr-3"
+                      >
+                        <User className="h-6 w-6" />
                       </motion.div>
-                      Patient Portal
+                      Access Patient Portal
+                      <motion.div
+                        variants={floatingIcon}
+                        initial="rest"
+                        whileHover="float"
+                        className="ml-3"
+                      >
+                        <ArrowRight className="h-6 w-6" />
+                      </motion.div>
                     </Button>
                   </motion.div>
                 </motion.div>
-                
-                <motion.div variants={itemVariants}>
-                  <motion.div
-                    variants={buttonVariants}
-                    initial="rest"
-                    whileHover="hover"
-                    whileTap="tap"
-                  >
-                    <Button 
-                      onClick={() => navigate('/doctor/login')}
-                      className="w-full flex items-center justify-center py-6 bg-teal-600 hover:bg-teal-700 text-white text-lg font-medium relative overflow-hidden group"
+
+                {/* Features Grid */}
+                <motion.div 
+                  variants={itemVariants}
+                  className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6"
+                >
+                  {[
+                    { icon: Smartphone, text: "24/7 Doctor Consultations" },
+                    { icon: Calendar, text: "Easy Appointments" },
+                    { icon: Stethoscope, text: "100+ Specialties" }
+                  ].map((feature, index) => (
+                    <motion.div
+                      key={index}
+                      className="flex flex-col items-center text-center p-4 bg-blue-50 rounded-lg"
+                      whileHover={{ scale: 1.05 }}
+                      transition={{ type: "spring", stiffness: 300 }}
                     >
-                      <motion.span 
-                        className="absolute inset-0 bg-gradient-to-r from-transparent to-white/20 -skew-x-12 -translate-x-full group-hover:translate-x-200"
-                        transition={{ duration: 0.6 }}
-                      />
-                      <motion.div variants={iconVariants}>
-                        <UserRound className="mr-3 h-6 w-6" />
-                      </motion.div>
-                      Medical Professional
-                    </Button>
-                  </motion.div>
+                      <feature.icon className="h-8 w-8 text-blue-600 mb-2" />
+                      <span className="text-sm text-gray-700 font-medium">{feature.text}</span>
+                    </motion.div>
+                  ))}
                 </motion.div>
+
+                {/* Additional Info */}
+           
               </CardContent>
             </div>
           </Card>
 
           <motion.div 
-            className="text-center mt-8 text-white/80 text-sm"
+            className="text-center mt-8 text-white/80 space-y-2"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1 }}
           >
-            <p>HIPAA-compliant secure access to healthcare services</p>
+            <p className="text-lg font-semibold">HIPAA-compliant Secure Healthcare Platform</p>
+           
           </motion.div>
         </motion.div>
       </div>

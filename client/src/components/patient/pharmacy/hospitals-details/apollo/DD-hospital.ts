@@ -7,8 +7,15 @@ export interface HospitalInfo {
   description: string
   services: string[]
   image: string
+  additionalInfo?: {
+    established: string
+    accreditation: string
+    beds: string
+    specialties: string
+    doctors: string
+    opdCapacity: string
+  }
 }
-
 export interface Appointment {
   id: string
   doctorId: number

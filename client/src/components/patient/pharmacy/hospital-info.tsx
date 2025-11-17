@@ -43,7 +43,7 @@ hospitals.forEach(hospital => {
 
 
 // States and Departments data
-const states = ["All States", "Odisha", "Delhi", "Telangana", "Tamil Nadu", "Maharashtra", "Karnataka"];
+const states = ["All States", "Odisha", "Delhi", "Telangana", "Tamil Nadu", "Maharashtra", "Karnataka", "Andhra Pradesh", "West Bengal", "Uttar Pradesh"];
 const departments = ["All Departments", "Cardiology", "Neurology", "Orthopedics", "Oncology", "Emergency", "Pediatrics", "Transplant", "Multi-specialty"];
 const hospitalTypes = ["All Types", "Government", "Private"];
 
@@ -83,14 +83,8 @@ const HospitalInfo = () => {
   ];
 
   const healthIcons = [
-    { Icon: Heart, label: "Cardiology" },
-    { Icon: Activity, label: "Diagnostics" },
-    { Icon: Stethoscope, label: "Consultation" },
-    { Icon: Pill, label: "Pharmacy" },
-    { Icon: Shield, label: "Insurance" },
-    { Icon: Users, label: "Family Care" },
-    { Icon: Calendar, label: "Scheduling" },
-    { Icon: Award, label: "Excellence" }
+  
+   
   ];
 
   useEffect(() => {
@@ -515,7 +509,7 @@ const HospitalInfo = () => {
               )}
             </div>
 
-                       {/* Search Bar */}
+                 {/* Search Bar */}
                        <div className="relative max-w-md transform hover:scale-105 transition-transform duration-300">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
               <input
@@ -574,21 +568,7 @@ const HospitalInfo = () => {
             </div>
 
             {/* Category Filter */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Specialty</label>
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-              >
-                <option value="All">All Specialties</option>
-                <option value="Multi-specialty">Multi-specialty</option>
-                <option value="Cardiology">Cardiology</option>
-                <option value="Neurology">Neurology</option>
-                <option value="Orthopedics">Orthopedics</option>
-                <option value="Cancer Care">Cancer Care</option>
-              </select>
-            </div>
+           
           </div>
         </div>
 

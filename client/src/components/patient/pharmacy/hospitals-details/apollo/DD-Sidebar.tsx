@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom"; 
 
-type ActiveSection = "dashboard" | "doctors" | "consultations" | "services" | "contact" | "home";
+type ActiveSection = "dashboard" | "doctors" | "consultations" | "services" | "contact" | "myAppointments" | "home";
 
 interface SidebarProps {
   activeSection: ActiveSection;
@@ -24,6 +24,7 @@ const Sidebar = ({ activeSection, onSectionChange }: SidebarProps) => {
 
   const menuItems = [
     { id: "home", label: "Home", icon: Home },
+    { id: "myAppointments", label: "My Appointments", icon: Calendar },
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { id: "doctors", label: "Doctors", icon: Users },
     { id: "consultations", label: "Consultations", icon: Video },
@@ -44,7 +45,7 @@ const Sidebar = ({ activeSection, onSectionChange }: SidebarProps) => {
               <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
                 <Stethoscope className="w-5 h-5 text-white" />
               </div>
-              <span className="text-xl font-bold text-gray-900">AIIMS Bhubaneswar</span>
+              <span className="text-xl font-bold text-gray-900">APOLLO Hospital Bhubaneswar</span>
             </div>
           )}
           <button
@@ -66,8 +67,21 @@ const Sidebar = ({ activeSection, onSectionChange }: SidebarProps) => {
 
             return (
               <div key={item.id}>
-                {item.id === "home" ? (
-                  <Link to="/apollo-HOS" className="block">
+                {item.id === "myAppointments" ? (
+                  <Link to="/DD-my-appointment" className="block">
+                    <div
+                      className={`w-full flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors cursor-pointer ${
+                        isActive
+                          ? "bg-indigo-50 text-indigo-600 border-r-2 border-indigo-600"
+                          : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                      }`}
+                    >
+                      <Icon className="w-5 h-5" />
+                      {!isCollapsed && <span className="font-medium">{item.label}</span>}
+                    </div>
+                  </Link>
+                ) : item.id === "home" ? (
+                  <Link to="/hospital-info" className="block">
                     <div
                       className={`w-full flex items-center space-x-3 px-3 py-2 rounded-lg transition-colors cursor-pointer ${
                         isActive

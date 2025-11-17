@@ -111,16 +111,27 @@ const BMICalculator = () => {
     }
   };
 
-  const calculateIdealWeight = (heightInMeters) => {
+  const calculateIdealWeight = (heightInMeters: number) => {
     // Using Devine formula for ideal weight
     const minBMI = 18.5;
     const maxBMI = 24.9;
-    const minWeight = (minBMI * heightInMeters * heightInMeters).toFixed(1);
-    const maxWeight = (maxBMI * heightInMeters * heightInMeters).toFixed(1);
-    
+
+    // compute numeric weights (kg)
+    const minWeightKg = minBMI * heightInMeters * heightInMeters;
+    const maxWeightKg = maxBMI * heightInMeters * heightInMeters;
+
+    // convert/round to one decimal and ensure numeric type for state
+    const minWeight = unitSystem === 'metric'
+      ? parseFloat(minWeightKg.toFixed(1))
+      : parseFloat((minWeightKg * 2.20462).toFixed(1));
+
+    const maxWeight = unitSystem === 'metric'
+      ? parseFloat(maxWeightKg.toFixed(1))
+      : parseFloat((maxWeightKg * 2.20462).toFixed(1));
+
     setIdealWeight({
-      min: unitSystem === 'metric' ? minWeight : (minWeight * 2.20462).toFixed(1),
-      max: unitSystem === 'metric' ? maxWeight : (maxWeight * 2.20462).toFixed(1)
+      min: minWeight,
+      max: maxWeight
     });
   };
 
@@ -145,21 +156,23 @@ const BMICalculator = () => {
   };
 
   const getWeightToLose = () => {
-    if (!bmi || bmi < 25) return 0;
-    const currentWeight = parseFloat(weight);
+    // Ensure numeric comparison with bmi and return a number instead of a string
+    if (!bmi || Number(bmi) < 25) return 0;
+    const currentWeight = parseFloat(weight) || 0;
     const targetBMI = 24.9;
-    const heightInMeters = unitSystem === 'metric' ? parseFloat(height) / 100 : parseFloat(height) * 0.0254;
+    const heightInMeters = unitSystem === 'metric' ? (parseFloat(height) || 0) / 100 : (parseFloat(height) || 0) * 0.0254;
     const targetWeight = targetBMI * heightInMeters * heightInMeters;
-    return (currentWeight - targetWeight).toFixed(1);
+    return parseFloat((currentWeight - targetWeight).toFixed(1));
   };
 
   const getWeightToGain = () => {
-    if (!bmi || bmi >= 18.5) return 0;
-    const currentWeight = parseFloat(weight);
+    // Ensure numeric comparison with bmi and return a number instead of a string
+    if (!bmi || Number(bmi) >= 18.5) return 0;
+    const currentWeight = parseFloat(weight) || 0;
     const targetBMI = 18.5;
-    const heightInMeters = unitSystem === 'metric' ? parseFloat(height) / 100 : parseFloat(height) * 0.0254;
+    const heightInMeters = unitSystem === 'metric' ? (parseFloat(height) || 0) / 100 : (parseFloat(height) || 0) * 0.0254;
     const targetWeight = targetBMI * heightInMeters * heightInMeters;
-    return (targetWeight - currentWeight).toFixed(1);
+    return parseFloat((targetWeight - currentWeight).toFixed(1));
   };
 
   return (

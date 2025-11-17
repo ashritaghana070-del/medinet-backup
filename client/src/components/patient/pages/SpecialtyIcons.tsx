@@ -9,8 +9,6 @@ import {
   Droplet as DropletIcon 
 } from 'lucide-react';
 
-// This component exports custom specialty icons that aren't directly available in lucide-react
-// Each component follows the same interface as lucide-react icons for consistency
 
 export const Brain = (props: React.SVGProps<SVGSVGElement>) => (
   <BrainIcon {...props} />

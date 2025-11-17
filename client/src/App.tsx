@@ -22,11 +22,9 @@ import HealthTips from "./components/patient/pharmacy/HealthTips";
 import AppointmentBooking from "./components/patient/pages/AppointmentBooking";
 import ReportUpload from "./components/patient/pages/ReportUpload";
 import OnlineConsultation from "./components/patient/pages/OnlineConsultation";
-import DoctorPortal from "./components/doctor/DoctorPortal";
 import LabTestBooking from "./components/patient/pages/LabTestBooking";
 import Mentalhealthhome from "./components/patient/mental-health/mentalhealth-section-sidebar";
 import PatientLogin from "./components/patient/login system/PatientLogin";
-import DoctorLogin from "./components/doctor/DoctorLogin";
 import SurgeryPage from "./components/patient/pages/surgerypage";
 // import AI from "./components/patient/chatbot/ChatbotComponent";
 
@@ -48,7 +46,7 @@ import DietPlanner from "./components/patient/pages/diet-planner";
 import InsurancePortal from "./components/patient/pages/insurancepage";
 import NursingFacilityPage from "./components/patient/pages/nurshing";
 import PricingPage from "./components/patient/store/payment";
-import BillingPage from "./components/patient/store/bilingpage";
+import BillingPage from "./components/patient/Insurance/billing.tsx";
 import NotificationPage from "./components/patient/pages/NotificationPage";
 import SettingsPage from "./components/patient/store/setting-page";
 import CancerCarePage from "./components/patient/pages/cancer-care";
@@ -71,7 +69,7 @@ import Chronicdeseaselearnmore from "./components/patient/pages/ChronicDisease-M
 import Specilaziedtreatmentleartnmore from "./components/patient/pages/SpecializedTreatment-learn-more";
 import Preventivecarelearnmore from "./components/patient/pages/PreventiveCare-morelearn";
 import Specialties from "./components/patient/pharmacy/specalist-department/DD-Specialties";
-import HomevisitBooking from "./components/patient/pages/HomeVisitBooking";
+
 import BloodBankIndex from "./components/patient/pharmacy/blood-bank/bloodbankindex";
 import MedicineFinder from "./components/patient/pharma/medicine-finder";
 import PharmaCustomercare from "./components/patient/pharma/pharma-pages/pharma-Customer-Service";
@@ -82,7 +80,6 @@ import FirstAidStore from "./components/patient/pharma/pharma-pages/first-aid-pa
 import AllergyColdStore from "./components/patient/pharma/pharma-pages/AllergyColdStore-page";
 import PersonVisitBooking from "./components/patient/pages/person-visit-booking";
 import Currentcondition from "./components/patient/pages/current-condition";
-import PrescriptionScanner from "./components/patient/pharma/pharma-pages/Prescription-Scanner";
 import AppointmentManagement from "./components/patient/pages/Appointment-managment-page";
 import ReportManagementPage from "./components/patient/pages/Report-management";
 
@@ -112,16 +109,8 @@ import BookingSuccess from "./components/patient/pharmacy/specalist-department/B
 import AplloContent from "./components/patient/pharmacy/hospitals-details/apollo/apollo";
 import ARMaternityClinic from "./components/patient/pharmacy/hospitals-details/care/A.R.Maternity-Clinic";
 
-// Doctor Pages
-import DoctorForgotPassword from "./components/doctor/DoctorForgotPassword";
-import DoctorLanding from "./components/doctor/Doctor-home";
-import DoctorProfile from "./components/doctor/Doctor-profile";
-import DoctorService from "./components/doctor/Doctor-service";
-import DoctorAbout from "./components/doctor/Doctor-about";
-import AppointmentsRecive from "./components/doctor/AppointmentsRecivepage";
 
-import Doctorregister from "./components/doctor/Doctor-register";
-import DoctorAIChatbot from "./components/doctor/Doctor-chatbot";
+
 
 // Extra Links
 import DDmyappointment from "./components/patient/pharmacy/hospitals-details/apollo/DD-MyAppointments";
@@ -251,7 +240,6 @@ const patientRoutes: AppRoute[] = [
   { path: "/emergency", element: <Emergency /> },
   { path: "/contact", element: <Contact /> },
   { path: "/pharmacy-new", element: <Pharma /> },
-  { path: "/Prescription-Scanner-RTX", element: <PrescriptionScanner /> },
   { path: "/health-blogs", element: <HealthBlogs /> },
   { path: "/health-tips", element: <HealthTips /> },
   { path: "/appointment-booking", element: <AppointmentBooking /> },
@@ -281,7 +269,6 @@ const patientRoutes: AppRoute[] = [
   },
   { path: "/Preventive-care-learn-more", element: <Preventivecarelearnmore /> },
   { path: "/pharmaProfile-page", element: <PharmacyProfilePage /> },
-  { path: "/Home-visit-Booking", element: <HomevisitBooking /> },
   { path: "/blood-bank-success", element: <BloodBankIndex /> },
   { path: "/Medicine-Finder-nav", element: <MedicineFinder /> },
   { path: "/Pharma-Customercare-support", element: <PharmaCustomercare /> },
@@ -326,7 +313,7 @@ const patientRoutes: AppRoute[] = [
 const hospitalandclinicRoutes: AppRoute[] = [
   { path: "/hospital-info", element: <HospitalInfo /> },
   { path: "/hospital/:slug" , element: <HospitalDetail />} ,
-  { path: "/apollo-HOS", element: <AplloContent /> },
+
   { path: "/book-appointment/:doctorId", element: <AppointmentBookingPage /> },
   { path: "/DD-my-appointment", element: <DDmyappointment /> },
   { path: "/Apollo-Dashboard", element: <DDDashboard /> },
@@ -339,22 +326,6 @@ const hospitalandclinicRoutes: AppRoute[] = [
 
 ];
 
-const doctorRoutes: AppRoute[] = [
-  { path: "/doctor/login", element: <DoctorLogin /> },
-  { path: "/doctor-forgot-password", element: <DoctorForgotPassword /> },
-  { path: "/doctor-landing", element: <DoctorLanding /> },
-  { path: "/doctor-profile", element: <DoctorProfile /> },
-  { path: "/doctor-services", element: <DoctorService /> },
-  { path: "/doctor-about", element: <DoctorAbout /> },
-  {
-    path: "/Appointments-Recive",
-    element: <AppointmentsRecive doctorId="68c5aaff3e79a764e3a909c9" />,
-  },
-
-  { path: "/doctor-register", element: <Doctorregister /> },
-  { path: "/doctor-chatbot", element: <DoctorAIChatbot /> },
-  { path: "/doctor-portal", element: <DoctorPortal />, protected: true },
-];
 
 const socketRoutes: AppRoute[] = [
   { path: "/online-consultation", element: <OnlineConsultation /> },
@@ -366,7 +337,6 @@ const socketRoutes: AppRoute[] = [
 
 const allRoutes: AppRoute[] = [
   ...patientRoutes,
-  ...doctorRoutes,
   ...hospitalandclinicRoutes,
   ...socketRoutes,
   { path: "*", element: <NotFound /> },

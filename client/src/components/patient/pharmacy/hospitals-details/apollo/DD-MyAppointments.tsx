@@ -11,7 +11,7 @@ export default function MyAppointmentsPage() {
   
   // Set constant patient details
   const constantPatientName = "Plaban Mohanty"
-  const constantHospitalName = "AIIMS Bhubaneswar"
+  const constantHospitalName = "APOLLO Bhubaneswar"
   const constantPhoneNumber = "+91-9876543210"
   const constantEmail = "plaban.mohanty@example.com"
   const constantGender = "Male"
@@ -91,7 +91,7 @@ export default function MyAppointmentsPage() {
       <div className="max-w-6xl mx-auto">
         {/* Back Button */}
         <button
-          onClick={() => navigate("/apollo-HOS")}
+          onClick={() => navigate("/Apollo-Dashboard")}
           className="flex items-center space-x-2 text-blue-600 font-medium mb-6 hover:text-blue-800 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />

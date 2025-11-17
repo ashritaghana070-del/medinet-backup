@@ -11,6 +11,7 @@ export interface Doctor {
   education: string
   bio: string
   qualifications: string[]
+  specialization: string[]
 }
 
 export interface AppointmentFormData {

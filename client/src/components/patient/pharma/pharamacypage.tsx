@@ -6,7 +6,6 @@ import ShopByCategory from '../pharma/shopbyCategory';
 import FilterSort from '../pharma/filterSort';
 import ProductGrid from '../pharma/productGrid';
 import SpecialOffers from '../pharma/specialOffer';
-import PrescriptionUpload from '../pharma/prescriptionUpload';
 import WhyChooseUs from '../pharma/whychooseus';
 import Footer from '../../patient/pages/Footer.tsx';
 import CartDrawer from './cartDrawer';
@@ -48,7 +47,6 @@ const Pharmacy = () => {
       <FilterSort />
       <ProductGrid />
       <SpecialOffers />
-      <PrescriptionUpload />
       <WhyChooseUs />
       <Footer />
       <CartDrawer

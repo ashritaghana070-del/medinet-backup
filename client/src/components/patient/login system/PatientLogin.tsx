@@ -88,7 +88,7 @@ const Login = () => {
     try {
       await verify(verificationCode);
       setMessage({ text: "Verification successful! Redirecting...", type: "success" });
-      setTimeout(() => navigate("/patient-profile"), 1500);
+      setTimeout(() => navigate("/services"), 1500);
     } catch (error: any) {
       console.error(`[${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}] Verification error:`, error.response?.data || error.message);
       setMessage({ text: error.response?.data?.message || "Verification failed. Please try again.", type: "error" });

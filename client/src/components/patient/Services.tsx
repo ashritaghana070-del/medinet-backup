@@ -1,11 +1,8 @@
-import React, { useState } from "react";
-
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Layout } from "./pages/Layout";
 import { Button } from "../../ui/button";
 import { Card, CardContent } from "../../ui/card";
-import { Input } from "../../ui/input";
-import { Badge } from "../../ui/badge";
 import SearchSection from "./search-system/SearchSection";
 import Specialties from "../../components/patient/pharmacy/specalist-department/DD-Specialties.tsx";
 import {
@@ -26,26 +23,88 @@ import {
   MessageSquare,
   Activity,
   Star,
- 
   Stethoscope,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
-import { AspectRatio } from "../../ui/aspect-ratio";
 
-import HealthcareSearchSection from "./pages/Find-Healthcare";
 
-const Services = () => {
+const HealthCarousel = () => {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [questionType, setQuestionType] = useState("information");
+
+  const categories = [
+    {
+      title: "Children's Health",
+      description: "Specialized pediatric care for your little ones",
+      image:
+        "https://images.unsplash.com/photo-1516627145497-ae6968895b74?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
+      link: "/children-health",
+      gradient: "from-blue-500/80 to-purple-600/80",
+    },
+    {
+      title: "Women's Health",
+      description: "Comprehensive care tailored for women",
+      image:
+        "https://emi.parkview.com/media/Image/Dashboard_835_womens_heart_health_3_23.jpg",
+      link: "/women-health",
+      gradient: "from-pink-500/80 to-rose-600/80",
+    },
+    {
+      title: "Men's Health",
+      description: "Advanced solutions for men's wellness",
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsvheSX7X_qYQjvWpCdAJBZWgpRFBIKL9zwA&s",
+      link: "/men-health",
+      gradient: "from-cyan-500/80 to-blue-700/80",
+    },
+    {
+      title: "Senior's Health",
+      description: "Caring support for our elderly community",
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_Sog-GLsCfFbF-6FY5aowTc9H3leN_jYn_A&s",
+      link: "/senior-health",
+      gradient: "from-amber-500/80 to-orange-600/80",
+    },
+  ];
+
+  useEffect(() => {
+    if (!isAutoPlaying) return;
+
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % categories.length);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [isAutoPlaying, categories.length]);
+
+  const goToSlide = (index) => {
+    setCurrentSlide(index);
+    setIsAutoPlaying(false);
+  };
+
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % categories.length);
+    setIsAutoPlaying(false);
+  };
+
+  const prevSlide = () => {
+    setCurrentSlide(
+      (prev) => (prev - 1 + categories.length) % categories.length
+    );
+    setIsAutoPlaying(false);
+  };
+
   return (
     <Layout>
       <div className="flex flex-col relative min-h-screen font-sans">
         {/* Search Section */}
-
         <section>
           <SearchSection />
         </section>
 
         {/* Modern Healthcare Hero Section */}
-
         <section className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <div className="absolute top-10 left-10 w-64 h-64 rounded-full bg-indigo-200/30 blur-[100px] animate-float-slow"></div>
@@ -139,42 +198,41 @@ const Services = () => {
             </div>
           </div>
 
-          {/* Animation keyframes (add to your global CSS) */}
+          {/* Animation keyframes */}
           <style>{`
-    @keyframes float-slow {
-      0%, 100% { transform: translateY(0) translateX(0); }
-      50% { transform: translateY(-20px) translateX(10px); }
-    }
-    @keyframes float-medium {
-      0%, 100% { transform: translateY(0) translateX(0); }
-      50% { transform: translateY(15px) translateX(-15px); }
-    }
-    @keyframes float-fast {
-      0%, 100% { transform: translateY(0) translateX(0); }
-      50% { transform: translateY(-10px) translateX(20px); }
-    }
-    @keyframes text-shimmer {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    @keyframes pulse-slow {
-      0%, 100% { opacity: 0.7; }
-      50% { opacity: 0.9; }
-    }
-    .animate-float-slow { animation: float-slow 15s ease-in-out infinite; }
-    .animate-float-medium { animation: float-medium 12s ease-in-out infinite; }
-    .animate-float-fast { animation: float-fast 10s ease-in-out infinite; }
-    .animate-text-shimmer { 
-      background-size: 200% auto;
-      animation: text-shimmer 8s ease infinite; 
-    }
-    .animate-pulse-slow { animation: pulse-slow 4s ease infinite; }
-  `}</style>
+            @keyframes float-slow {
+              0%, 100% { transform: translateY(0) translateX(0); }
+              50% { transform: translateY(-20px) translateX(10px); }
+            }
+            @keyframes float-medium {
+              0%, 100% { transform: translateY(0) translateX(0); }
+              50% { transform: translateY(15px) translateX(-15px); }
+            }
+            @keyframes float-fast {
+              0%, 100% { transform: translateY(0) translateX(0); }
+              50% { transform: translateY(-10px) translateX(20px); }
+            }
+            @keyframes text-shimmer {
+              0% { background-position: 0% 50%; }
+              50% { background-position: 100% 50%; }
+              100% { background-position: 0% 50%; }
+            }
+            @keyframes pulse-slow {
+              0%, 100% { opacity: 0.7; }
+              50% { opacity: 0.9; }
+            }
+            .animate-float-slow { animation: float-slow 15s ease-in-out infinite; }
+            .animate-float-medium { animation: float-medium 12s ease-in-out infinite; }
+            .animate-float-fast { animation: float-fast 10s ease-in-out infinite; }
+            .animate-text-shimmer { 
+              background-size: 200% auto;
+              animation: text-shimmer 8s ease infinite; 
+            }
+            .animate-pulse-slow { animation: pulse-slow 4s ease infinite; }
+          `}</style>
         </section>
 
         {/* Health Priorities Section */}
-
         <section className="min-h-screen bg-gradient-to-br from-white via-blue-50 to-indigo-100 relative overflow-hidden py-16">
           <div className="absolute inset-0 overflow-hidden">
             <div className="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-blue-100/50 to-transparent"></div>
@@ -234,7 +292,7 @@ const Services = () => {
               ].map((item, idx) => (
                 <Link to={item.link} key={idx} className="no-underline group">
                   <Card
-                    className={`hover:shadow-xl transition-all h-full animate-color-change-2x-alternate ${
+                    className={`hover:shadow-xl transition-all h-full ${
                       item.bgColor
                     } border ${item.borderColor} hover:border-${
                       item.iconColor.split("-")[1]
@@ -267,16 +325,15 @@ const Services = () => {
         </section>
 
         {/* Specialists Section */}
-
         <section>
           <Specialties />
         </section>
 
         {/* Patient Categories */}
-        <section className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 overflow-hidden mt-10">
+        <section className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 py-16">
           <div className="container mx-auto px-4">
             <div className="text-center max-w-3xl mx-auto mb-12">
-              <h2 className="text-3xl font-bold mb-4">
+              <h2 className="text-4xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                 Personalized Care for Every Age
               </h2>
               <p className="text-lg text-gray-600">
@@ -284,78 +341,141 @@ const Services = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[
-                {
-                  title: "Children's Health",
-                  image:
-                    "https://images.unsplash.com/photo-1516627145497-ae6968895b74?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1024&q=80",
-                  link: "/children-health",
-                },
-                {
-                  title: "Women's Health",
-                  image:
-                    "https://emi.parkview.com/media/Image/Dashboard_835_womens_heart_health_3_23.jpg",
-                  link: "/women-health",
-                },
-                {
-                  title: "Men's Health",
-                  image:
-                    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsvheSX7X_qYQjvWpCdAJBZWgpRFBIKL9zwA&s",
-                  link: "/men-health",
-                },
-                {
-                  title: "Senior's Health",
-                  image:
-                    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_Sog-GLsCfFbF-6FY5aowTc9H3leN_jYn_A&s",
-                  link: "/senior-health",
-                },
-              ].map((category, idx) => (
-                <Link to={category.link} key={idx} className="no-underline">
-                  <Card className="hover:shadow-lg transition-shadow overflow-hidden animate-[rotate-in-center_0.6s_cubic-bezier(0.250,0.460,0.450,0.940)_both]">
-                    <AspectRatio ratio={16 / 9}>
-                      <img
-                        src={category.image}
-                        alt={category.title}
-                        className="object-cover w-full h-full"
-                      />
-                    </AspectRatio>
-                    <CardContent className="p-4 text-center">
-                      <h3 className="font-semibold text-lg">
+            {/* Carousel Container */}
+            <div className="relative max-w-6xl mx-auto">
+              {/* Main Carousel */}
+              <div className="relative h-[500px] rounded-2xl overflow-hidden shadow-2xl">
+                {categories.map((category, idx) => (
+                  <div
+                    key={idx}
+                    className={`absolute inset-0 transition-all duration-700 ease-in-out ${
+                      idx === currentSlide
+                        ? "opacity-100 translate-x-0 z-10"
+                        : idx < currentSlide
+                        ? "opacity-0 -translate-x-full z-0"
+                        : "opacity-0 translate-x-full z-0"
+                    }`}
+                  >
+                    {/* Background Image */}
+                    <img
+                      src={category.image}
+                      alt={category.title}
+                      className="w-full h-full object-cover"
+                    />
+
+                    {/* Gradient Overlay */}
+                    <div
+                      className={`absolute inset-0 bg-gradient-to-r ${category.gradient}`}
+                    />
+
+                    {/* Content */}
+                    <div className="absolute inset-0 flex flex-col justify-center items-center text-white p-8">
+                      <div className="text-center max-w-2xl transform transition-all duration-700 delay-300">
+                        <h3 className="text-5xl font-bold mb-4">
+                          {category.title}
+                        </h3>
+                        <p className="text-xl mb-8">{category.description}</p>
+                        <button
+                          onClick={() => (window.location.href = category.link)}
+                          className="bg-white text-gray-900 px-8 py-3 rounded-full font-semibold text-lg hover:bg-opacity-90 transition-all transform hover:scale-105 shadow-lg"
+                        >
+                          Learn More
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Navigation Arrows */}
+              <button
+                onClick={prevSlide}
+                className="absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-white/30 backdrop-blur-sm p-3 rounded-full hover:bg-white/50 transition-all group"
+                aria-label="Previous slide"
+              >
+                <ChevronLeft className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
+              </button>
+
+              <button
+                onClick={nextSlide}
+                className="absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-white/30 backdrop-blur-sm p-3 rounded-full hover:bg-white/50 transition-all group"
+                aria-label="Next slide"
+              >
+                <ChevronRight className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
+              </button>
+
+              {/* Dot Indicators */}
+              <div className="flex justify-center gap-3 mt-8">
+                {categories.map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => goToSlide(idx)}
+                    className={`transition-all duration-300 rounded-full ${
+                      idx === currentSlide
+                        ? "w-12 h-3 bg-blue-600"
+                        : "w-3 h-3 bg-gray-300 hover:bg-gray-400"
+                    }`}
+                    aria-label={`Go to slide ${idx + 1}`}
+                  />
+                ))}
+              </div>
+
+              {/* Thumbnail Preview */}
+              <div className="grid grid-cols-4 gap-4 mt-8">
+                {categories.map((category, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => goToSlide(idx)}
+                    className={`relative rounded-lg overflow-hidden transition-all duration-300 ${
+                      idx === currentSlide
+                        ? "ring-4 ring-blue-600 scale-105"
+                        : "opacity-60 hover:opacity-100"
+                    }`}
+                  >
+                    <img
+                      src={category.image}
+                      alt={category.title}
+                      className="w-full h-24 object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-2">
+                      <span className="text-white text-sm font-semibold truncate">
                         {category.title}
-                      </h3>
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
         {/* Mental Health Services */}
-        <section className="py-20 bg-gradient-to-br from-[#f0f7ff] to-[#cde2fc]">
-          <div className="container mx-auto px-8 py-16">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <div className="order-2 lg:order-1">
-                <div className="relative">
-                  <img
-                    src="https://img.freepik.com/premium-vector/mental-health-concept-illustration_86047-982.jpg?semt=ais_hybrid&w=740&q=80"
-                    alt="Mental health support"
-                    className="rounded-xl shadow-lg object-cover w-full h-auto"
-                  />
-                </div>
+        <section className="py-24 bg-gradient-to-br from-blue-50 via-blue-100 to-blue-200">
+          <div className="container mx-auto px-6 lg:px-12">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+              {/* Image Section */}
+              <div className="order-2 lg:order-1 relative group">
+                <div className="absolute -inset-2 bg-blue-300 opacity-40 blur-2xl rounded-3xl group-hover:opacity-60 transition" />
+                <img
+                  src="https://img.freepik.com/premium-vector/mental-health-concept-illustration_86047-982.jpg?semt=ais_hybrid&w=740&q=80"
+                  alt="Mental health support"
+                  className="relative rounded-3xl shadow-xl object-cover w-full h-auto transform group-hover:scale-[1.02] transition duration-300"
+                />
               </div>
-              <div className="order-1 lg:order-2">
-                <h2 className="text-3xl font-bold mb-6">
-                  Mental Health Support
+
+              {/* Content Section */}
+              <div className="order-1 lg:order-2 space-y-6">
+                <h2 className="text-4xl font-extrabold tracking-tight text-gray-900 leading-snug">
+                  Comprehensive Mental Health Support
                 </h2>
-                <p className="text-lg text-gray-600 mb-8">
+                <p className="text-lg text-gray-700">
                   Your emotional well-being matters. Medinet offers
-                  compassionate, confidential care from licensed professionals —
-                  tailored to your needs and available from the comfort of your
-                  space.
+                  compassionate and confidential care from licensed
+                  professionals — tailored to your needs and accessible from
+                  anywhere.
                 </p>
-                <div className="space-y-4 mb-8">
+
+                <div className="space-y-3">
                   {[
                     "Individual therapy and counseling sessions",
                     "Anxiety and depression management",
@@ -363,150 +483,44 @@ const Services = () => {
                     "Teletherapy options for remote support",
                   ].map((item, idx) => (
                     <div key={idx} className="flex items-start">
-                      <CheckCircle className="h-5 w-5 text-wellify-600 mt-0.5 mr-2 flex-shrink-0" />
-                      <span>{item}</span>
+                      <svg
+                        className="h-5 w-5 text-blue-600 mt-1 mr-3"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M5 13l4 4L19 7"
+                        />
+                      </svg>
+                      <span className="text-gray-800">{item}</span>
                     </div>
                   ))}
                 </div>
-                <Link to="/mental-health">
-                  <Button className="bg-wellify-600 hover:bg-wellify-700 text-white">
-                    <Heart className="mr-2 h-5 w-5" />
+
+                <a href="/mental-health">
+                  <button className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-lg transition font-medium">
+                    <svg
+                      className="h-5 w-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 21l-7.682-7.682a4.5 4.5 0 010-6.364z"
+                      />
+                    </svg>
                     Schedule a Consultation
-                  </Button>
-                </Link>
+                  </button>
+                </a>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* Find Healthcare Nearby */}
-        <section>
-          <HealthcareSearchSection />
-        </section>
-
-        {/* Ask a question section */}
-        <section
-          className="py-16 bg-gradient-to-r from-blue-200 to-blue-400 text-gray-900"
-          aria-label="Ask a Health Question Form"
-        >
-          <div className="container mx-auto px-4 max-w-4xl">
-            <h2 className="text-3xl font-bold mb-6 text-center">
-              Ask a Health Question
-            </h2>
-            <p className="text-lg mb-8 text-center opacity-90">
-              Get expert medical advice while maintaining complete privacy
-            </p>
-
-            <form
-              className="bg-white/10 backdrop-blur-sm rounded-lg p-6 md:p-8"
-              method="POST"
-              action="/submit-question"
-            >
-              <div className="mb-6">
-                <label
-                  htmlFor="question"
-                  className="block text-lg font-medium mb-2"
-                >
-                  What is your question?
-                </label>
-                <textarea
-                  id="question"
-                  name="question"
-                  className="w-full px-4 py-3 rounded-lg text-gray-800"
-                  rows={4}
-                  placeholder="e.g. I am 25 year old male and have backache for last 2 months..."
-                  required
-                  aria-describedby="question-quality"
-                ></textarea>
-                <div
-                  id="question-quality"
-                  className="text-sm text-white/70 mt-1"
-                >
-                  Question Quality: Low
-                </div>
-              </div>
-
-              <fieldset className="mb-6">
-                <legend className="block text-lg font-medium mb-3">
-                  I am looking for
-                </legend>
-                <div className="flex items-center space-x-6">
-                  <label className="flex items-center">
-                    <input
-                      type="radio"
-                      name="questionType"
-                      value="information"
-                      className="h-5 w-5 text-blue-500"
-                      checked={questionType === "information"}
-                      onChange={() => setQuestionType("information")}
-                      required
-                    />
-                    <span className="ml-2">Just information</span>
-                  </label>
-                  <label className="flex items-center">
-                    <input
-                      type="radio"
-                      name="questionType"
-                      value="treatment"
-                      className="h-5 w-5 text-blue-500"
-                      checked={questionType === "treatment"}
-                      onChange={() => setQuestionType("treatment")}
-                    />
-                    <span className="ml-2">Treatment details</span>
-                  </label>
-                </div>
-              </fieldset>
-
-              <div className="mb-6">
-                <label
-                  htmlFor="email"
-                  className="block text-lg font-medium mb-2"
-                >
-                  Where should we send secure notifications?
-                </label>
-                <div className="space-y-4">
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    className="w-full px-4 py-3 rounded-lg text-gray-800"
-                    placeholder="Your email address"
-                    required
-                  />
-                  <div className="flex">
-                    <select
-                      name="phoneCountryCode"
-                      className="px-4 py-3 rounded-l-lg text-gray-800 border-r border-gray-300 bg-gray-100"
-                      aria-label="Country code"
-                      defaultValue="+91"
-                    >
-                      <option value="+91">+91</option>
-                      <option value="+1">+1</option>
-                      <option value="+44">+44</option>
-                    </select>
-                    <input
-                      type="tel"
-                      name="phoneNumber"
-                      className="flex-1 px-4 py-3 rounded-r-lg text-gray-800"
-                      placeholder="Your mobile number"
-                      pattern="[0-9]{10,15}"
-                      aria-label="Mobile number"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full bg-white text-blue-600 hover:bg-gray-100 font-bold py-3 px-6 rounded-lg text-lg transition duration-200"
-              >
-                Ask FREE Question Securely
-              </button>
-
-              <p className="text-sm text-white/80 mt-4 text-center">
-                Complete privacy and anonymity guaranteed • Quick responses
-              </p>
-            </form>
           </div>
         </section>
       </div>
@@ -514,4 +528,4 @@ const Services = () => {
   );
 };
 
-export default Services;
+export default HealthCarousel;

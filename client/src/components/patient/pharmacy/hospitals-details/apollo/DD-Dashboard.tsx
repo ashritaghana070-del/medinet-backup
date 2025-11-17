@@ -1,15 +1,14 @@
 import { useState } from "react";
-import apollo from "./apollo";
 import Sidebar from "./DD-Sidebar";
 import Dashboard from "./DDL-dashboard";
 import DoctorList from "./DoctorList";
-import Appointments from "./DD- Appointments.tsx";
+import Appointments from "./DD- Appointments";
 import Services from "./DD-Services";
 import Contact from "./DD- Contact";
 import { doctors } from "./doctors-data";
 import { useNavigate } from "react-router-dom";
 
-type ActiveSection = "dashboard" | "doctors" | "consultations" | "services" | "contact" | "home";
+type ActiveSection = "dashboard" | "doctors" | "consultations" | "services" | "contact" | "myAppointments" | "home";
 
 export default function DashboardPage() {
   const [activeSection, setActiveSection] = useState<ActiveSection>("dashboard");
@@ -31,8 +30,10 @@ export default function DashboardPage() {
         return <Services />;
       case "contact":
         return <Contact />;
+      case "myAppointments":
+        return <div>My Appointments Component</div>; // Add your MyAppointments component here
       case "home":
-        navigate("/apollo-HOS"); 
+        navigate("/Apollo-Dashboard");
         return null;
       default:
         return <Dashboard />;
@@ -51,6 +52,8 @@ export default function DashboardPage() {
         return "Our Services";
       case "contact":
         return "Contact Us";
+      case "myAppointments":
+        return "My Appointments";
       case "home":
         return "Home";
       default:
@@ -61,7 +64,7 @@ export default function DashboardPage() {
   const getSectionDescription = (): string => {
     switch (activeSection) {
       case "dashboard":
-        return "Welcome to AIIMS Bhubaneswar - Your health is our priority";
+        return "Welcome to APOLLO Hospital - Your health is our priority";
       case "doctors":
         return "Meet our team of experienced and qualified doctors";
       case "consultations":
@@ -70,10 +73,12 @@ export default function DashboardPage() {
         return "Comprehensive healthcare services and facilities";
       case "contact":
         return "Get in touch with us for any inquiries or support";
+      case "myAppointments":
+        return "View and manage your medical appointments";
       case "home":
-        return "Welcome to our healthcare platform";
+        return "Return to main dashboard";
       default:
-        return "Welcome to AIIMS Bhubaneswar";
+        return "Welcome to APOLLO Hospital";
     }
   };
 
