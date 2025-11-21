@@ -1,4 +1,3 @@
-
 import { useState } from "react"
 import { Card, CardContent } from "../../../ui/card"
 import { Button } from "../../../ui/button"
@@ -15,7 +14,27 @@ import {
 } from "../../../ui/dialog"
 import { Textarea } from "../../../ui/textarea"
 import { Label } from "../../../ui/label"
-import { Calendar, Clock, Video, Phone, MessageSquare, Play, Download, FileText, Plus, CheckCircle } from "lucide-react"
+import { 
+  Calendar, 
+  Clock, 
+  Video, 
+  Phone, 
+  MessageSquare, 
+  Play, 
+  Download, 
+  FileText, 
+  Plus, 
+  CheckCircle,
+  Sparkles,
+  Zap,
+  BookOpen,
+  BarChart3,
+  Share2,
+  Edit3,
+  User,
+  MapPin,
+  Star
+} from "lucide-react"
 
 interface Session {
   id: string
@@ -27,6 +46,8 @@ interface Session {
   status: "upcoming" | "completed" | "cancelled"
   notes?: string
   recording?: string
+  therapistTitle?: string
+  therapistSpecialty?: string[]
 }
 
 const mockSessions: Session[] = [
@@ -34,6 +55,8 @@ const mockSessions: Session[] = [
     id: "1",
     therapistName: "Dr. Sarah Johnson",
     therapistImage: "/placeholder.svg?height=40&width=40",
+    therapistTitle: "Licensed Clinical Psychologist",
+    therapistSpecialty: ["Anxiety", "CBT", "Trauma"],
     date: new Date(Date.now() + 24 * 60 * 60 * 1000), // Tomorrow
     duration: 50,
     type: "video",
@@ -43,6 +66,8 @@ const mockSessions: Session[] = [
     id: "2",
     therapistName: "Dr. Michael Chen",
     therapistImage: "/placeholder.svg?height=40&width=40",
+    therapistTitle: "Licensed Marriage & Family Therapist",
+    therapistSpecialty: ["Relationships", "Communication"],
     date: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000), // 3 days from now
     duration: 50,
     type: "phone",
@@ -52,22 +77,26 @@ const mockSessions: Session[] = [
     id: "3",
     therapistName: "Dr. Sarah Johnson",
     therapistImage: "/placeholder.svg?height=40&width=40",
+    therapistTitle: "Licensed Clinical Psychologist",
+    therapistSpecialty: ["Anxiety", "CBT", "Trauma"],
     date: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // Last week
     duration: 50,
     type: "video",
     status: "completed",
-    notes: "Discussed coping strategies for anxiety. Made good progress on breathing techniques.",
+    notes: "Discussed coping strategies for anxiety. Made good progress on breathing techniques. Client showed improved awareness of triggers and demonstrated effective use of grounding exercises during the session.",
     recording: "session-recording-1.mp4",
   },
   {
     id: "4",
     therapistName: "Dr. Emily Rodriguez",
     therapistImage: "/placeholder.svg?height=40&width=40",
+    therapistTitle: "Licensed Clinical Social Worker",
+    therapistSpecialty: ["Trauma", "EMDR", "Mindfulness"],
     date: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000), // 2 weeks ago
     duration: 50,
     type: "video",
     status: "completed",
-    notes: "Worked on trauma processing using EMDR techniques. Client showed resilience.",
+    notes: "Worked on trauma processing using EMDR techniques. Client showed remarkable resilience and made significant breakthroughs in understanding past experiences. Progress noted in emotional regulation.",
     recording: "session-recording-2.mp4",
   },
 ]
@@ -75,6 +104,7 @@ const mockSessions: Session[] = [
 export default function Sessions() {
   const [selectedSession, setSelectedSession] = useState<Session | null>(null)
   const [sessionNotes, setSessionNotes] = useState("")
+  const [activeTab, setActiveTab] = useState("upcoming")
 
   const upcomingSessions = mockSessions.filter((s) => s.status === "upcoming")
   const pastSessions = mockSessions.filter((s) => s.status === "completed")
@@ -85,7 +115,9 @@ export default function Sessions() {
     const hours = Math.floor(diff / (1000 * 60 * 60))
     const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
 
-    if (hours < 24) {
+    if (hours < 1) {
+      return `${minutes}m`
+    } else if (hours < 24) {
       return `${hours}h ${minutes}m`
     } else {
       const days = Math.floor(hours / 24)
@@ -96,96 +128,248 @@ export default function Sessions() {
   const getSessionIcon = (type: Session["type"]) => {
     switch (type) {
       case "video":
-        return <Video className="h-4 w-4" />
+        return <Video className="h-4 w-4 text-blue-600" />
       case "phone":
-        return <Phone className="h-4 w-4" />
+        return <Phone className="h-4 w-4 text-green-600" />
       case "chat":
-        return <MessageSquare className="h-4 w-4" />
+        return <MessageSquare className="h-4 w-4 text-purple-600" />
+    }
+  }
+
+  const getSessionTypeColor = (type: Session["type"]) => {
+    switch (type) {
+      case "video":
+        return "bg-blue-100 text-blue-700 border-blue-200"
+      case "phone":
+        return "bg-green-100 text-green-700 border-green-200"
+      case "chat":
+        return "bg-purple-100 text-purple-700 border-purple-200"
+    }
+  }
+
+  const getStatusColor = (status: Session["status"]) => {
+    switch (status) {
+      case "upcoming":
+        return "bg-blue-100 text-blue-700 border-blue-200"
+      case "completed":
+        return "bg-green-100 text-green-700 border-green-200"
+      case "cancelled":
+        return "bg-red-100 text-red-700 border-red-200"
     }
   }
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
-          <Calendar className="h-8 w-8 text-blue-600" />
-          My Sessions
-        </h1>
-        <p className="text-gray-600">Manage your therapy appointments and session history</p>
+    <div className="p-6 max-w-7xl mx-auto space-y-8">
+      {/* Header Section */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="p-3 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl shadow-lg">
+                <Calendar className="h-8 w-8 text-white" />
+              </div>
+              <div>
+                <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-blue-700 bg-clip-text text-transparent">
+                  My Sessions
+                </h1>
+                <p className="text-gray-600 text-lg mt-1">Manage your therapy appointments and track your progress</p>
+              </div>
+            </div>
+          </div>
+          <div className="hidden md:flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-50 to-blue-50 rounded-2xl border border-blue-200">
+            <Sparkles className="h-5 w-5 text-blue-600" />
+            <span className="text-sm font-medium text-blue-800">Next session in {getTimeUntilSession(upcomingSessions[0]?.date || new Date())}</span>
+          </div>
+        </div>
       </div>
 
-      <Tabs defaultValue="upcoming" className="space-y-6">
+      {/* Stats Overview */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <Card className="bg-gradient-to-br from-blue-50 to-cyan-50 border-blue-200">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-blue-800">Upcoming</p>
+                <p className="text-3xl font-bold text-blue-900 mt-1">{upcomingSessions.length}</p>
+              </div>
+              <div className="p-3 bg-blue-100 rounded-xl">
+                <Calendar className="h-6 w-6 text-blue-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-green-200">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-green-800">Completed</p>
+                <p className="text-3xl font-bold text-green-900 mt-1">{pastSessions.length}</p>
+              </div>
+              <div className="p-3 bg-green-100 rounded-xl">
+                <CheckCircle className="h-6 w-6 text-green-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-purple-50 to-violet-50 border-purple-200">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-purple-800">Total Hours</p>
+                <p className="text-3xl font-bold text-purple-900 mt-1">
+                  {Math.round((upcomingSessions.length + pastSessions.length) * 50 / 60)}
+                </p>
+              </div>
+              <div className="p-3 bg-purple-100 rounded-xl">
+                <Clock className="h-6 w-6 text-purple-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-orange-50 to-amber-50 border-orange-200">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-orange-800">Consistency</p>
+                <p className="text-3xl font-bold text-orange-900 mt-1">92%</p>
+              </div>
+              <div className="p-3 bg-orange-100 rounded-xl">
+                <BarChart3 className="h-6 w-6 text-orange-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
         <div className="flex items-center justify-between">
-          <TabsList>
-            <TabsTrigger value="upcoming">Upcoming Sessions</TabsTrigger>
-            <TabsTrigger value="past">Past Sessions</TabsTrigger>
+          <TabsList className="grid w-full md:w-auto grid-cols-2 p-2 bg-gray-100/80 rounded-2xl border">
+            <TabsTrigger 
+              value="upcoming" 
+              className="rounded-xl data-[state=active]:bg-white data-[state=active]:shadow-lg data-[state=active]:text-blue-700 transition-all"
+            >
+              Upcoming Sessions
+            </TabsTrigger>
+            <TabsTrigger 
+              value="past" 
+              className="rounded-xl data-[state=active]:bg-white data-[state=active]:shadow-lg data-[state=active]:text-green-700 transition-all"
+            >
+              Past Sessions
+            </TabsTrigger>
           </TabsList>
-          <Button>
-            <Plus className="h-4 w-4 mr-2" />
+          <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+            <Plus className="h-5 w-5 mr-2" />
             Schedule New Session
           </Button>
         </div>
 
-        <TabsContent value="upcoming" className="space-y-4">
+        <TabsContent value="upcoming" className="space-y-6">
           {upcomingSessions.length === 0 ? (
-            <Card>
-              <CardContent className="text-center py-8">
-                <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No Upcoming Sessions</h3>
-                <p className="text-gray-600 mb-4">
+            <Card className="text-center py-16 bg-gradient-to-br from-gray-50 to-blue-50/30 border-2 border-dashed border-gray-300">
+              <CardContent className="space-y-6">
+                <div className="p-4 bg-blue-100 rounded-full w-16 h-16 mx-auto flex items-center justify-center">
+                  <Calendar className="h-8 w-8 text-blue-600" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900">No Upcoming Sessions</h3>
+                <p className="text-gray-600 max-w-md mx-auto text-lg">
                   Schedule your next therapy session to continue your mental health journey
                 </p>
-                <Button>Schedule Session</Button>
+                <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold rounded-xl px-8 py-3">
+                  <Plus className="h-5 w-5 mr-2" />
+                  Schedule Your First Session
+                </Button>
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {upcomingSessions.map((session) => (
-                <Card key={session.id} className="hover:shadow-md transition-shadow">
+                <Card 
+                  key={session.id} 
+                  className="group hover:shadow-2xl transition-all duration-300 border-2 border-gray-100 hover:border-blue-200 bg-gradient-to-br from-white to-blue-50/20 cursor-pointer transform hover:-translate-y-1"
+                >
                   <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center gap-4">
-                        <Avatar className="h-12 w-12">
+                        <Avatar className="h-14 w-14 border-4 border-white shadow-lg">
                           <AvatarImage src={session.therapistImage || "/placeholder.svg"} />
-                          <AvatarFallback>
+                          <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white font-semibold">
                             {session.therapistName
                               .split(" ")
                               .map((n) => n[0])
                               .join("")}
                           </AvatarFallback>
                         </Avatar>
-
                         <div>
-                          <h3 className="text-lg font-semibold text-gray-900">{session.therapistName}</h3>
-                          <div className="flex items-center gap-4 text-sm text-gray-600">
-                            <div className="flex items-center gap-1">
-                              <Calendar className="h-4 w-4" />
-                              {session.date.toLocaleDateString()}
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Clock className="h-4 w-4" />
-                              {session.date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                            </div>
-                            <div className="flex items-center gap-1">
-                              {getSessionIcon(session.type)}
-                              <span className="capitalize">{session.type}</span>
-                            </div>
-                          </div>
+                          <h3 className="text-xl font-bold text-gray-900 group-hover:text-blue-700 transition-colors">
+                            {session.therapistName}
+                          </h3>
+                          <p className="text-sm text-gray-600">{session.therapistTitle}</p>
+                        </div>
+                      </div>
+                      <Badge className={`${getStatusColor(session.status)} font-semibold`}>
+                        {session.status === "upcoming" ? "Upcoming" : session.status}
+                      </Badge>
+                    </div>
+
+                    {/* Session Details */}
+                    <div className="space-y-3 mb-4">
+                      <div className="flex items-center gap-4 text-sm text-gray-600">
+                        <div className="flex items-center gap-2">
+                          <Calendar className="h-4 w-4 text-blue-600" />
+                          <span className="font-medium">{session.date.toLocaleDateString('en-US', { 
+                            weekday: 'long', 
+                            year: 'numeric', 
+                            month: 'long', 
+                            day: 'numeric' 
+                          })}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Clock className="h-4 w-4 text-green-600" />
+                          <span className="font-medium">
+                            {session.date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          </span>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <div className="text-right">
-                          <div className="text-sm font-medium text-gray-900">
-                            Starts in {getTimeUntilSession(session.date)}
+                        <Badge className={getSessionTypeColor(session.type)}>
+                          <div className="flex items-center gap-1">
+                            {getSessionIcon(session.type)}
+                            <span className="capitalize">{session.type}</span>
                           </div>
-                          <div className="text-xs text-gray-500">{session.duration} minutes</div>
+                        </Badge>
+                        <div className="flex items-center gap-1 text-sm text-gray-600">
+                          <Clock className="h-4 w-4" />
+                          {session.duration} minutes
                         </div>
-                        <Button>
-                          <Play className="h-4 w-4 mr-2" />
-                          Join Session
-                        </Button>
                       </div>
+
+                      {session.therapistSpecialty && (
+                        <div className="flex flex-wrap gap-1">
+                          {session.therapistSpecialty.map((specialty, index) => (
+                            <Badge key={index} variant="outline" className="text-xs bg-white">
+                              {specialty}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Countdown and Action */}
+                    <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                      <div className="flex items-center gap-2">
+                        <Zap className="h-4 w-4 text-orange-500" />
+                        <span className="text-sm font-semibold text-gray-700">
+                          Starts in <span className="text-blue-600">{getTimeUntilSession(session.date)}</span>
+                        </span>
+                      </div>
+                      <Button className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                        <Play className="h-4 w-4 mr-2" />
+                        Join Session
+                      </Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -194,109 +378,162 @@ export default function Sessions() {
           )}
         </TabsContent>
 
-        <TabsContent value="past" className="space-y-4">
+        <TabsContent value="past" className="space-y-6">
           {pastSessions.length === 0 ? (
-            <Card>
-              <CardContent className="text-center py-8">
-                <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No Past Sessions</h3>
-                <p className="text-gray-600">Your completed sessions will appear here</p>
+            <Card className="text-center py-16 bg-gradient-to-br from-gray-50 to-green-50/30 border-2 border-dashed border-gray-300">
+              <CardContent className="space-y-6">
+                <div className="p-4 bg-green-100 rounded-full w-16 h-16 mx-auto flex items-center justify-center">
+                  <FileText className="h-8 w-8 text-green-600" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900">No Past Sessions</h3>
+                <p className="text-gray-600 max-w-md mx-auto text-lg">
+                  Your completed therapy sessions will appear here with detailed notes and recordings
+                </p>
               </CardContent>
             </Card>
           ) : (
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-6">
               {pastSessions.map((session) => (
-                <Card key={session.id} className="hover:shadow-md transition-shadow">
+                <Card 
+                  key={session.id} 
+                  className="group hover:shadow-2xl transition-all duration-300 border-2 border-gray-100 hover:border-green-200 bg-gradient-to-br from-white to-green-50/20 cursor-pointer transform hover:-translate-y-1"
+                >
                   <CardContent className="p-6">
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-4">
-                        <Avatar className="h-12 w-12">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-center gap-4">
+                        <Avatar className="h-14 w-14 border-4 border-white shadow-lg">
                           <AvatarImage src={session.therapistImage || "/placeholder.svg"} />
-                          <AvatarFallback>
+                          <AvatarFallback className="bg-gradient-to-br from-green-500 to-emerald-600 text-white font-semibold">
                             {session.therapistName
                               .split(" ")
                               .map((n) => n[0])
                               .join("")}
                           </AvatarFallback>
                         </Avatar>
-
-                        <div className="flex-1">
-                          <h3 className="text-lg font-semibold text-gray-900">{session.therapistName}</h3>
-                          <div className="flex items-center gap-4 text-sm text-gray-600 mb-2">
-                            <div className="flex items-center gap-1">
-                              <Calendar className="h-4 w-4" />
-                              {session.date.toLocaleDateString()}
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Clock className="h-4 w-4" />
-                              {session.duration} minutes
-                            </div>
-                            <div className="flex items-center gap-1">
-                              {getSessionIcon(session.type)}
-                              <span className="capitalize">{session.type}</span>
-                            </div>
-                            <Badge variant="secondary" className="flex items-center gap-1">
-                              <CheckCircle className="h-3 w-3" />
-                              Completed
-                            </Badge>
-                          </div>
-
-                          {session.notes && (
-                            <div className="mt-3 p-3 bg-gray-50 rounded-lg">
-                              <p className="text-sm text-gray-700">{session.notes}</p>
-                            </div>
-                          )}
+                        <div>
+                          <h3 className="text-xl font-bold text-gray-900">{session.therapistName}</h3>
+                          <p className="text-sm text-gray-600">{session.therapistTitle}</p>
                         </div>
                       </div>
+                      <Badge className="bg-green-100 text-green-700 border-green-200 font-semibold flex items-center gap-1">
+                        <CheckCircle className="h-3 w-3" />
+                        Completed
+                      </Badge>
+                    </div>
 
-                      <div className="flex gap-2">
+                    {/* Session Details */}
+                    <div className="flex items-center gap-6 text-sm text-gray-600 mb-4">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="h-4 w-4 text-blue-600" />
+                        <span className="font-medium">{session.date.toLocaleDateString()}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-green-600" />
+                        <span className="font-medium">{session.duration} minutes</span>
+                      </div>
+                      <Badge className={getSessionTypeColor(session.type)}>
+                        <div className="flex items-center gap-1">
+                          {getSessionIcon(session.type)}
+                          <span className="capitalize">{session.type}</span>
+                        </div>
+                      </Badge>
+                    </div>
+
+                    {/* Therapist Notes */}
+                    {session.notes && (
+                      <div className="mb-4 p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl border border-blue-200">
+                        <div className="flex items-center gap-2 mb-2">
+                          <BookOpen className="h-4 w-4 text-blue-600" />
+                          <h4 className="font-semibold text-blue-900">Therapist Notes</h4>
+                        </div>
+                        <p className="text-sm text-blue-800 leading-relaxed">{session.notes}</p>
+                      </div>
+                    )}
+
+                    {/* Actions */}
+                    <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                      <div className="flex items-center gap-2">
                         {session.recording && (
-                          <Button variant="outline" size="sm">
+                          <Button variant="outline" size="sm" className="rounded-lg border-2">
                             <Download className="h-4 w-4 mr-2" />
-                            Recording
+                            Download Recording
                           </Button>
                         )}
-                        <Dialog>
-                          <DialogTrigger asChild>
-                            <Button variant="outline" size="sm" onClick={() => setSelectedSession(session)}>
-                              <FileText className="h-4 w-4 mr-2" />
-                              Notes
-                            </Button>
-                          </DialogTrigger>
-                          <DialogContent>
-                            <DialogHeader>
-                              <DialogTitle>Session Notes</DialogTitle>
-                              <DialogDescription>
-                                Session with {session.therapistName} on {session.date.toLocaleDateString()}
-                              </DialogDescription>
-                            </DialogHeader>
-                            <div className="space-y-4">
-                              <div>
-                                <Label htmlFor="therapist-notes">Therapist Notes</Label>
-                                <Textarea
-                                  id="therapist-notes"
-                                  value={session.notes || ""}
-                                  readOnly
-                                  className="mt-2"
-                                  rows={4}
-                                />
-                              </div>
-                              <div>
-                                <Label htmlFor="personal-notes">Your Personal Notes</Label>
-                                <Textarea
-                                  id="personal-notes"
-                                  placeholder="Add your own reflections about this session..."
-                                  value={sessionNotes}
-                                  onChange={(e) => setSessionNotes(e.target.value)}
-                                  className="mt-2"
-                                  rows={4}
-                                />
-                              </div>
-                              <Button className="w-full">Save Notes</Button>
-                            </div>
-                          </DialogContent>
-                        </Dialog>
+                        <Button variant="outline" size="sm" className="rounded-lg border-2">
+                          <Share2 className="h-4 w-4 mr-2" />
+                          Share Notes
+                        </Button>
                       </div>
+                      
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            onClick={() => setSelectedSession(session)}
+                            className="rounded-lg border-2 hover:border-blue-300 hover:bg-blue-50"
+                          >
+                            <Edit3 className="h-4 w-4 mr-2" />
+                            Add Your Notes
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl rounded-2xl">
+                          <DialogHeader className="space-y-3">
+                            <div className="flex items-center gap-4">
+                              <Avatar className="h-12 w-12 border-2 border-blue-100">
+                                <AvatarImage src={session.therapistImage || "/placeholder.svg"} />
+                                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+                                  {session.therapistName.split(" ").map((n) => n[0]).join("")}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <DialogTitle className="text-2xl">Session Notes</DialogTitle>
+                                <DialogDescription className="text-base">
+                                  Session with {session.therapistName} on {session.date.toLocaleDateString()}
+                                </DialogDescription>
+                              </div>
+                            </div>
+                          </DialogHeader>
+                          
+                          <div className="space-y-6">
+                            <div>
+                              <Label htmlFor="therapist-notes" className="text-lg font-semibold flex items-center gap-2 mb-3">
+                                <User className="h-5 w-5 text-blue-600" />
+                                Therapist's Notes
+                              </Label>
+                              <Textarea
+                                id="therapist-notes"
+                                value={session.notes || ""}
+                                readOnly
+                                className="mt-2 rounded-xl border-2 bg-gray-50 min-h-32"
+                              />
+                            </div>
+                            
+                            <div>
+                              <Label htmlFor="personal-notes" className="text-lg font-semibold flex items-center gap-2 mb-3">
+                                <Edit3 className="h-5 w-5 text-green-600" />
+                                Your Personal Reflections
+                              </Label>
+                              <Textarea
+                                id="personal-notes"
+                                placeholder="Add your thoughts, insights, and reflections about this session. What did you learn? How are you feeling?"
+                                value={sessionNotes}
+                                onChange={(e) => setSessionNotes(e.target.value)}
+                                className="mt-2 rounded-xl border-2 min-h-32 focus:border-green-500"
+                                rows={6}
+                              />
+                            </div>
+                            
+                            <Button 
+                              className="w-full h-12 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                              size="lg"
+                            >
+                              <CheckCircle className="h-5 w-5 mr-2" />
+                              Save Your Notes
+                            </Button>
+                          </div>
+                        </DialogContent>
+                      </Dialog>
                     </div>
                   </CardContent>
                 </Card>

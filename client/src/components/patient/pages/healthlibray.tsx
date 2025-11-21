@@ -1,12 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Layout } from "./Layout";
-import { Search, Heart, Activity, Apple, Brain, Dumbbell, Star, Bookmark, Share2, Clock, Users, ChevronDown, ChevronUp, Zap, Shield, AlertTriangle, TrendingUp, Eye, Calendar } from 'lucide-react';
+import { Search, Heart, Activity, Apple, Brain, Dumbbell, Star, Bookmark, Share2, Clock, Users, ChevronDown, ChevronUp, Zap, Shield, AlertTriangle, TrendingUp, Eye, Calendar, X, ArrowRight, ExternalLink, Download, Printer, Plus, Minus } from 'lucide-react';
 
 const HealthLibrary = () => {
   const [activeSection, setActiveSection] = useState('conditions');
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedCard, setExpandedCard] = useState<number | null>(null);
   const [savedItems, setSavedItems] = useState<number[]>([]);
+  const [selectedItem, setSelectedItem] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('overview');
 
   // Comprehensive health data with extensive information
   const healthData = {
@@ -72,7 +75,19 @@ const HealthLibrary = () => {
           annualDeaths: '4.2M',
           riskAge: '45+ years',
           preventionRate: '80%'
-        }
+        },
+        sources: [
+          'World Health Organization (WHO)',
+          'American Diabetes Association',
+          'Centers for Disease Control and Prevention'
+        ],
+        emergencySigns: [
+          'Blood sugar over 240 mg/dL with symptoms',
+          'Confusion or difficulty waking up',
+          'Severe dehydration',
+          'Rapid breathing',
+          'Fruity-smelling breath'
+        ]
       },
       {
         id: 2,
@@ -136,7 +151,19 @@ const HealthLibrary = () => {
           controlledCases: '42%',
           riskAge: '18+ years',
           preventionRate: '75%'
-        }
+        },
+        sources: [
+          'American Heart Association',
+          'World Health Organization',
+          'National Institutes of Health'
+        ],
+        emergencySigns: [
+          'Blood pressure over 180/120 mmHg',
+          'Severe headache',
+          'Chest pain',
+          'Difficulty breathing',
+          'Numbness or weakness'
+        ]
       },
       {
         id: 3,
@@ -200,71 +227,19 @@ const HealthLibrary = () => {
           childCases: '6.2M',
           annualDeaths: '461,000',
           controlRate: '50%'
-        }
-      },
-      {
-        id: 4,
-        title: 'Coronary Artery Disease',
-        definition: 'The buildup of plaque in the coronary arteries that supply blood to the heart muscle.',
-        causes: [
-          'Atherosclerosis (plaque buildup)',
-          'High cholesterol levels',
-          'High blood pressure',
-          'Smoking and tobacco use',
-          'Diabetes mellitus',
-          'Sedentary lifestyle'
+        },
+        sources: [
+          'Global Initiative for Asthma',
+          'American Lung Association',
+          'National Heart, Lung, and Blood Institute'
         ],
-        symptoms: [
-          'Chest pain or discomfort (angina)',
-          'Shortness of breath',
-          'Fatigue with exertion',
-          'Heart palpitations',
-          'Pain radiating to arms, neck, or jaw',
-          'Nausea or dizziness'
-        ],
-        treatments: [
-          'Lifestyle modifications (diet, exercise)',
-          'Cholesterol-lowering medications (statins)',
-          'Antiplatelet therapy (Aspirin)',
-          'Beta-blockers and ACE inhibitors',
-          'Coronary angioplasty and stenting',
-          'Coronary artery bypass surgery'
-        ],
-        prevention: [
-          'Maintain healthy cholesterol levels',
-          'Control blood pressure',
-          'Avoid tobacco products',
-          'Regular physical activity',
-          'Healthy diet (Mediterranean diet)',
-          'Manage stress and maintain healthy weight'
-        ],
-        severity: 'Chronic',
-        riskFactors: [
-          'Age (men >45, women >55)',
-          'Family history of heart disease',
-          'High LDL cholesterol',
-          'Smoking history',
-          'Diabetes',
-          'Obesity and metabolic syndrome'
-        ],
-        complications: [
-          'Heart attack (myocardial infarction)',
-          'Heart failure',
-          'Arrhythmias',
-          'Sudden cardiac death',
-          'Stroke',
-          'Peripheral artery disease'
-        ],
-        icon: '❤️',
-        color: 'from-rose-500 to-pink-500',
-        prevalence: '110 million people worldwide',
-        trending: true,
-        stats: {
-          globalCases: '110M',
-          annualDeaths: '9.4M',
-          riskAge: '45+ years',
-          preventionRate: '80%'
-        }
+        emergencySigns: [
+          'Rapid worsening of shortness of breath',
+          'No improvement after using rescue inhaler',
+          'Difficulty speaking due to breathlessness',
+          'Lips or fingernails turning blue',
+          'Severe chest pain'
+        ]
       }
     ],
     wellness: [
@@ -310,6 +285,14 @@ const HealthLibrary = () => {
           'Friday: Strength training (45 mins)',
           'Saturday: Outdoor activity (60 mins)',
           'Sunday: Rest or light stretching'
+        ],
+        equipment: [
+          'Comfortable athletic shoes',
+          'Water bottle',
+          'Exercise mat',
+          'Resistance bands',
+          'Dumbbells (optional)',
+          'Fitness tracker (optional)'
         ]
       },
       {
@@ -354,83 +337,6 @@ const HealthLibrary = () => {
           'Support groups',
           'Self-help books and podcasts'
         ]
-      },
-      {
-        id: 3,
-        title: 'Optimal Sleep Hygiene',
-        description: 'Evidence-based practices for achieving restorative and consistent sleep',
-        benefits: [
-          'Enhances memory consolidation and learning',
-          'Supports immune system function',
-          'Regulates hormones and metabolism',
-          'Improves mood and emotional regulation',
-          'Promotes cellular repair and growth',
-          'Reduces risk of chronic diseases',
-          'Improves athletic performance and recovery'
-        ],
-        tips: [
-          'Maintain consistent sleep-wake schedule (±30 mins)',
-          'Create dark, quiet, and cool sleep environment (65-68°F)',
-          'Avoid screens 1-2 hours before bedtime',
-          'Limit caffeine after 2 PM and avoid heavy meals before bed',
-          'Establish relaxing pre-sleep routine (reading, warm bath)',
-          'Use bed only for sleep and intimacy',
-          'Get morning sunlight exposure to regulate circadian rhythm'
-        ],
-        icon: '💤',
-        color: 'from-indigo-500 to-blue-500',
-        duration: '7-9 hours nightly',
-        difficulty: 'Beginner',
-        stages: [
-          'Stage 1: Light sleep (5-10% of night)',
-          'Stage 2: Deeper sleep (45-55% of night)',
-          'Stage 3: Deep sleep (15-25% of night)',
-          'REM sleep: Dreaming (20-25% of night)'
-        ],
-        supplements: [
-          'Melatonin (short-term use for jet lag)',
-          'Magnesium glycinate',
-          'L-theanine',
-          'Valerian root',
-          'Chamomile tea'
-        ]
-      },
-      {
-        id: 4,
-        title: 'Hydration Optimization',
-        description: 'Strategic approach to maintaining optimal fluid balance for health',
-        benefits: [
-          'Supports kidney function and waste removal',
-          'Maintains blood volume and pressure',
-          'Regulates body temperature',
-          'Lubricates joints and tissues',
-          'Supports cognitive function and focus',
-          'Improves skin health and appearance',
-          'Enhances physical performance'
-        ],
-        tips: [
-          'Drink 2-3 liters of water daily (individual needs vary)',
-          'Carry reusable water bottle throughout day',
-          'Drink water before feeling thirsty',
-          'Monitor urine color (pale yellow indicates good hydration)',
-          'Increase intake during exercise and hot weather',
-          'Include water-rich foods (cucumber, watermelon)',
-          'Limit diuretics like caffeine and alcohol'
-        ],
-        icon: '💧',
-        color: 'from-cyan-500 to-blue-500',
-        duration: 'Throughout day',
-        difficulty: 'Beginner',
-        signs: {
-          adequate: 'Clear or pale yellow urine, moist mouth',
-          dehydration: 'Dark urine, dry mouth, headache, fatigue'
-        },
-        electrolytes: [
-          'Sodium: Maintains fluid balance',
-          'Potassium: Muscle and nerve function',
-          'Magnesium: Energy production',
-          'Calcium: Muscle contraction'
-        ]
       }
     ],
     nutrition: [
@@ -473,49 +379,6 @@ const HealthLibrary = () => {
           'PREDIMED study: 30% reduction in cardiovascular events',
           'Nurses Health Study: Reduced cognitive decline',
           'Lyon Diet Heart Study: 70% reduction in cardiac deaths'
-        ]
-      },
-      {
-        id: 2,
-        title: 'Anti-Inflammatory Eating',
-        description: 'Dietary approach focused on reducing chronic inflammation in the body',
-        tips: [
-          'Increase omega-3 fatty acids (fatty fish, flaxseeds)',
-          'Include colorful fruits and vegetables (antioxidants)',
-          'Choose whole grains over refined carbohydrates',
-          'Use herbs and spices (turmeric, ginger, garlic)',
-          'Limit processed foods and added sugars',
-          'Include fermented foods for gut health',
-          'Stay hydrated with water and herbal teas'
-        ],
-        recommendedFoods: [
-          'Fatty fish: Salmon, mackerel, sardines',
-          'Berries: Blueberries, strawberries, raspberries',
-          'Leafy greens: Spinach, kale, collards',
-          'Nuts and seeds: Walnuts, chia seeds, flaxseeds',
-          'Olive oil and avocados',
-          'Turmeric, ginger, and green tea',
-          'Dark chocolate (70%+ cocoa)'
-        ],
-        benefits: [
-          'Reduces risk of chronic diseases',
-          'Improves joint health and mobility',
-          'Supports immune system function',
-          'Enhances skin health and appearance',
-          'Reduces pain and stiffness',
-          'Improves gut health and digestion',
-          'Supports mental health and mood'
-        ],
-        icon: '🌿',
-        color: 'from-yellow-500 to-amber-500',
-        calories: '1800-2200 daily',
-        trending: true,
-        avoid: [
-          'Processed meats and fried foods',
-          'Sugar-sweetened beverages',
-          'Refined carbohydrates',
-          'Trans fats and processed oils',
-          'Excessive alcohol consumption'
         ]
       }
     ],
@@ -620,6 +483,19 @@ const HealthLibrary = () => {
     );
   };
 
+  const openModal = (item: any) => {
+    setSelectedItem(item);
+    setIsModalOpen(true);
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setSelectedItem(null);
+    setActiveTab('overview');
+    document.body.style.overflow = 'unset';
+  };
+
   const filteredData = (data: any[]) => {
     if (!searchTerm) return data;
     return data.filter(item => 
@@ -643,6 +519,381 @@ const HealthLibrary = () => {
     nutrition: 'from-green-500 to-emerald-500',
     fitness: 'from-orange-500 to-amber-500',
     mental: 'from-blue-500 to-cyan-500'
+  };
+
+  // Modal Component
+  const Modal = ({ item, onClose }: { item: any, onClose: () => void }) => {
+    if (!item) return null;
+
+    const modalTabs = [
+      { id: 'overview', label: 'Overview', icon: '📋' },
+      { id: 'symptoms', label: 'Symptoms', icon: '🩺' },
+      { id: 'treatment', label: 'Treatment', icon: '💊' },
+      { id: 'prevention', label: 'Prevention', icon: '🛡️' },
+      { id: 'resources', label: 'Resources', icon: '📚' }
+    ];
+
+    const renderTabContent = () => {
+      switch (activeTab) {
+        case 'overview':
+          return (
+            <div className="space-y-6">
+              <div className="grid md:grid-cols-2 gap-6">
+                {item.stats && (
+                  <div className="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-2xl p-6">
+                    <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                      <TrendingUp className="h-5 w-5" />
+                      Key Statistics
+                    </h3>
+                    <div className="grid grid-cols-2 gap-4">
+                      {Object.entries(item.stats).map(([key, value]) => (
+                        <div key={key} className="text-center">
+                          <div className="text-2xl font-black text-gray-900">{String(value)}</div>
+                          <div className="text-xs text-gray-600 capitalize mt-1">
+                            {key.replace(/([A-Z])/g, ' $1')}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                <div className="bg-gradient-to-br from-green-50 to-emerald-100 rounded-2xl p-6">
+                  <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <Shield className="h-5 w-5" />
+                    Quick Facts
+                  </h3>
+                  <div className="space-y-3">
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Severity:</span>
+                      <span className="font-semibold">{item.severity}</span>
+                    </div>
+                    {item.duration && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Duration:</span>
+                        <span className="font-semibold">{item.duration}</span>
+                      </div>
+                    )}
+                    {item.difficulty && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Difficulty:</span>
+                        <span className="font-semibold">{item.difficulty}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {item.definition && (
+                <div className="bg-white rounded-2xl p-6 border border-gray-200">
+                  <h3 className="font-bold text-gray-800 mb-3">Definition</h3>
+                  <p className="text-gray-700 leading-relaxed">{item.definition}</p>
+                </div>
+              )}
+
+              {item.riskFactors && (
+                <div className="bg-white rounded-2xl p-6 border border-gray-200">
+                  <h3 className="font-bold text-gray-800 mb-3 flex items-center gap-2">
+                    <AlertTriangle className="h-5 w-5 text-orange-500" />
+                    Risk Factors
+                  </h3>
+                  <div className="grid md:grid-cols-2 gap-2">
+                    {item.riskFactors.map((factor: string, i: number) => (
+                      <div key={i} className="flex items-center gap-2 text-gray-700">
+                        <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                        {factor}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+
+        case 'symptoms':
+          return (
+            <div className="space-y-6">
+              {item.symptoms && (
+                <div className="bg-white rounded-2xl p-6 border border-gray-200">
+                  <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <Activity className="h-5 w-5 text-red-500" />
+                    Common Symptoms
+                  </h3>
+                  <div className="grid md:grid-cols-2 gap-3">
+                    {item.symptoms.map((symptom: string, i: number) => (
+                      <div key={i} className="flex items-center gap-3 p-3 bg-red-50 rounded-xl">
+                        <div className="flex-shrink-0 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                          {i + 1}
+                        </div>
+                        <span className="text-gray-700">{symptom}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {item.emergencySigns && (
+                <div className="bg-red-50 border border-red-200 rounded-2xl p-6">
+                  <h3 className="font-bold text-red-800 mb-4 flex items-center gap-2">
+                    <AlertTriangle className="h-5 w-5" />
+                    Emergency Warning Signs
+                  </h3>
+                  <div className="space-y-2">
+                    {item.emergencySigns.map((sign: string, i: number) => (
+                      <div key={i} className="flex items-center gap-3 text-red-700">
+                        <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                        {sign}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 p-4 bg-white rounded-xl border border-red-300">
+                    <p className="text-red-700 font-semibold text-sm">
+                      🚨 If you experience any of these symptoms, seek immediate medical attention.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+
+        case 'treatment':
+          return (
+            <div className="space-y-6">
+              {item.treatments && (
+                <div className="bg-white rounded-2xl p-6 border border-gray-200">
+                  <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <Shield className="h-5 w-5 text-green-500" />
+                    Treatment Options
+                  </h3>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {item.treatments.map((treatment: string, i: number) => (
+                      <div key={i} className="bg-green-50 border border-green-200 rounded-xl p-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                            {i + 1}
+                          </div>
+                          <span className="text-gray-700 font-medium">{treatment}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {item.copingStrategies && (
+                <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6">
+                  <h3 className="font-bold text-gray-800 mb-4">Coping Strategies</h3>
+                  <div className="grid gap-3">
+                    {item.copingStrategies.map((strategy: string, i: number) => (
+                      <div key={i} className="flex items-center gap-3 p-3 bg-white rounded-xl">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                        <span className="text-gray-700">{strategy}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+
+        case 'prevention':
+          return (
+            <div className="space-y-6">
+              {item.prevention && (
+                <div className="bg-white rounded-2xl p-6 border border-gray-200">
+                  <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <Star className="h-5 w-5 text-yellow-500" />
+                    Prevention Strategies
+                  </h3>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {item.prevention.map((strategy: string, i: number) => (
+                      <div key={i} className="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-yellow-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
+                            {i + 1}
+                          </div>
+                          <span className="text-gray-700">{strategy}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {item.tips && (
+                <div className="bg-purple-50 border border-purple-200 rounded-2xl p-6">
+                  <h3 className="font-bold text-gray-800 mb-4">Practical Tips</h3>
+                  <div className="grid gap-3">
+                    {item.tips.map((tip: string, i: number) => (
+                      <div key={i} className="flex items-center gap-3 p-3 bg-white rounded-xl">
+                        <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                        <span className="text-gray-700">{tip}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+
+        case 'resources':
+          return (
+            <div className="space-y-6">
+              {item.sources && (
+                <div className="bg-white rounded-2xl p-6 border border-gray-200">
+                  <h3 className="font-bold text-gray-800 mb-4">Trusted Sources</h3>
+                  <div className="space-y-3">
+                    {item.sources.map((source: string, i: number) => (
+                      <div key={i} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                        <span className="text-gray-700">{source}</span>
+                        <ExternalLink className="h-4 w-4 text-gray-400" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="bg-gradient-to-br from-blue-500 to-purple-600 text-white rounded-2xl p-6">
+                  <h3 className="font-bold mb-3">Download Resources</h3>
+                  <p className="text-blue-100 mb-4">Get printable guides and action plans</p>
+                  <button className="bg-white text-blue-600 px-4 py-2 rounded-xl font-semibold flex items-center gap-2 hover:bg-blue-50 transition-colors">
+                    <Download className="h-4 w-4" />
+                    Download PDF
+                  </button>
+                </div>
+
+                <div className="bg-gradient-to-br from-green-500 to-emerald-600 text-white rounded-2xl p-6">
+                  <h3 className="font-bold mb-3">Emergency Contacts</h3>
+                  <p className="text-green-100 mb-4">Immediate help when you need it</p>
+                  <button className="bg-white text-green-600 px-4 py-2 rounded-xl font-semibold flex items-center gap-2 hover:bg-green-50 transition-colors">
+                    <Phone className="h-4 w-4" />
+                    View Contacts
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+
+        default:
+          return null;
+      }
+    };
+
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div className="bg-white rounded-3xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden transform transition-all duration-300 scale-100">
+          {/* Modal Header */}
+          <div className={`bg-gradient-to-r ${item.color} p-8 text-white relative overflow-hidden`}>
+            <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-32"></div>
+            <div className="relative">
+              <div className="flex items-start justify-between mb-6">
+                <div className="flex items-center gap-4">
+                  <div className="text-4xl bg-white/20 p-3 rounded-2xl backdrop-blur-sm">
+                    {item.icon}
+                  </div>
+                  <div>
+                    <h2 className="text-3xl font-black mb-2">{item.title}</h2>
+                    <p className="text-white/90 text-lg max-w-2xl">
+                      {item.definition || item.description}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={onClose}
+                  className="bg-white/20 hover:bg-white/30 p-3 rounded-2xl transition-all duration-300 backdrop-blur-sm"
+                >
+                  <X className="h-6 w-6" />
+                </button>
+              </div>
+
+              {/* Stats Bar */}
+              <div className="flex items-center gap-6 text-white/80">
+                {item.prevalence && (
+                  <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-2 rounded-xl">
+                    <Users className="h-4 w-4" />
+                    <span className="text-sm font-medium">{item.prevalence}</span>
+                  </div>
+                )}
+                {item.duration && (
+                  <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-2 rounded-xl">
+                    <Clock className="h-4 w-4" />
+                    <span className="text-sm font-medium">{item.duration}</span>
+                  </div>
+                )}
+                {item.trending && (
+                  <div className="flex items-center gap-2 bg-yellow-500/80 backdrop-blur-sm px-3 py-2 rounded-xl">
+                    <Zap className="h-4 w-4" />
+                    <span className="text-sm font-medium">Trending</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Modal Tabs */}
+          <div className="border-b border-gray-200 bg-white">
+            <div className="px-8">
+              <div className="flex space-x-8 overflow-x-auto">
+                {modalTabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex items-center gap-2 py-4 px-1 font-medium border-b-2 transition-all duration-300 whitespace-nowrap ${
+                      activeTab === tab.id
+                        ? 'border-blue-500 text-blue-600'
+                        : 'border-transparent text-gray-500 hover:text-gray-700'
+                    }`}
+                  >
+                    <span className="text-lg">{tab.icon}</span>
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Modal Content */}
+          <div className="p-8 max-h-[calc(90vh-280px)] overflow-y-auto">
+            {renderTabContent()}
+          </div>
+
+          {/* Modal Footer */}
+          <div className="border-t border-gray-200 bg-gray-50 px-8 py-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <button 
+                  onClick={() => toggleSaveItem(item.id)}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-300 ${
+                    savedItems.includes(item.id)
+                      ? 'bg-yellow-500 text-white'
+                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  }`}
+                >
+                  <Bookmark 
+                    className="h-4 w-4" 
+                    fill={savedItems.includes(item.id) ? "currentColor" : "none"} 
+                  />
+                  {savedItems.includes(item.id) ? 'Saved' : 'Save'}
+                </button>
+                <button className="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition-colors">
+                  <Share2 className="h-4 w-4" />
+                  Share
+                </button>
+                <button className="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition-colors">
+                  <Printer className="h-4 w-4" />
+                  Print
+                </button>
+              </div>
+              <button className="bg-gradient-to-r from-blue-600 to-emerald-600 text-white px-6 py-3 rounded-xl font-semibold hover:shadow-lg transition-all duration-300 flex items-center gap-2">
+                Add to Health Plan
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   };
 
   const renderSection = () => {
@@ -696,7 +947,7 @@ const HealthLibrary = () => {
                       <div className="text-3xl">{item.icon}</div>
                       <div>
                         <h3 className="text-xl font-black">{item.title}</h3>
-                        <p className="text-white/80 text-sm mt-1">
+                        <p className="text-white/80 text-sm mt-1 line-clamp-2">
                           {item.definition || item.description}
                         </p>
                       </div>
@@ -841,56 +1092,6 @@ const HealthLibrary = () => {
                       </div>
                     )}
 
-                    {/* Benefits & Research */}
-                    {item.benefits && (
-                      <div className="space-y-3">
-                        <h4 className="font-bold text-gray-800">🎯 Key Benefits & Outcomes</h4>
-                        <ul className="space-y-2">
-                          {item.benefits.map((benefit: string, i: number) => (
-                            <li key={i} className="flex items-center gap-3 text-gray-600 p-3 bg-blue-50 rounded-xl">
-                              <div className="flex-shrink-0 w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-bold">
-                                {i + 1}
-                              </div>
-                              {benefit}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {/* Schedule & Programming */}
-                    {item.schedule && (
-                      <div className="space-y-3">
-                        <h4 className="font-bold text-gray-800 flex items-center gap-2">
-                          <Calendar className="h-4 w-4 text-purple-500" />
-                          Weekly Schedule
-                        </h4>
-                        <div className="grid gap-2">
-                          {item.schedule.map((day: string, i: number) => (
-                            <div key={i} className="flex items-center gap-3 p-2 bg-purple-50 rounded-lg">
-                              <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                              <span className="text-gray-700">{day}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Complications & Warnings */}
-                    {item.complications && (
-                      <div className="space-y-3">
-                        <h4 className="font-bold text-red-600">⚠️ Potential Complications</h4>
-                        <ul className="space-y-2">
-                          {item.complications.map((complication: string, i: number) => (
-                            <li key={i} className="flex items-center gap-2 text-gray-600">
-                              <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                              {complication}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
                     {/* Action Buttons */}
                     <div className="flex items-center justify-between pt-4 border-t border-gray-200">
                       <button 
@@ -905,8 +1106,12 @@ const HealthLibrary = () => {
                           <Share2 className="h-4 w-4" />
                           Share
                         </button>
-                        <button className="bg-gradient-to-r from-blue-600 to-emerald-600 text-white px-4 py-2 rounded-xl font-medium hover:shadow-lg transition-all duration-300">
-                          Save to Health Plan
+                        <button 
+                          onClick={() => openModal(item)}
+                          className="bg-gradient-to-r from-blue-600 to-emerald-600 text-white px-4 py-2 rounded-xl font-medium hover:shadow-lg transition-all duration-300 flex items-center gap-2"
+                        >
+                          <Eye className="h-4 w-4" />
+                          Full Details
                         </button>
                       </div>
                     </div>
@@ -929,13 +1134,22 @@ const HealthLibrary = () => {
                       ))}
                     </div>
 
-                    <button 
-                      onClick={() => toggleExpand(item.id)}
-                      className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 rounded-xl font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2 group"
-                    >
-                      Learn More
-                      <ChevronDown className="h-4 w-4 group-hover:translate-y-0.5 transition-transform" />
-                    </button>
+                    <div className="flex gap-3">
+                      <button 
+                        onClick={() => toggleExpand(item.id)}
+                        className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 rounded-xl font-medium transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2 group"
+                      >
+                        Quick View
+                        <ChevronDown className="h-4 w-4 group-hover:translate-y-0.5 transition-transform" />
+                      </button>
+                      <button 
+                        onClick={() => openModal(item)}
+                        className="bg-gradient-to-r from-blue-600 to-emerald-600 text-white px-6 py-3 rounded-xl font-medium hover:shadow-lg transition-all duration-300 hover:scale-105 flex items-center gap-2 group"
+                      >
+                        Learn More
+                        <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -945,6 +1159,21 @@ const HealthLibrary = () => {
       </div>
     );
   };
+
+  // Add Phone icon component
+  const Phone = (props: any) => (
+    <svg
+      {...props}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+    </svg>
+  );
 
   return (
     <Layout>
@@ -1093,6 +1322,11 @@ const HealthLibrary = () => {
             </div>
           </div>
         </main>
+
+        {/* Modal */}
+        {isModalOpen && selectedItem && (
+          <Modal item={selectedItem} onClose={closeModal} />
+        )}
       </div>
     </Layout>
   );

@@ -99,7 +99,7 @@ const PatientRegistration = () => {
       setShowSuccessPopup(true);
       setTimeout(() => {
         setShowSuccessPopup(false);
-        navigate('/patient-login');
+        navigate('/patient/login');
       }, 3000);
       
     } catch (err: any) {

@@ -141,12 +141,10 @@ const ServiceProviderAdminSchema = new mongoose.Schema({
 // Pre-save middleware
 ServiceProviderAdminSchema.pre('save', async function (next) {
   try {
-    // Generate unique token if missing
+  
     if (!this.uniqueToken) {
       this.uniqueToken = nanoid(8);
     }
-
-    // Hash password if modified
     if (this.isModified('password')) {
       const salt = await bcrypt.genSalt(10);
       this.password = await bcrypt.hash(this.password, salt);

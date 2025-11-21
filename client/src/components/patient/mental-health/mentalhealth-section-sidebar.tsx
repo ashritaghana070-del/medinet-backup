@@ -56,6 +56,18 @@ import type { Variants } from 'framer-motion';
 import { useToast } from "../../../hooks/use-toast";
 import { format, parseISO, differenceInDays, eachDayOfInterval, subDays } from "date-fns";
 
+// Recharts imports
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Dot
+} from 'recharts';
+
 // Enhanced interfaces
 interface MenuItem {
   title: string;
@@ -112,7 +124,38 @@ interface MoodStore {
 }
 
 export const useMoodStore = create<MoodStore>((set) => ({
-  moodEntries: [],
+  moodEntries: [
+    // Sample data with varied moods to show a realistic trend
+    ...Array.from({ length: 15 }, (_, i) => {
+      const daysAgo = 14 - i;
+      const baseMood = 3;
+      const variation = Math.sin(i * 0.5) * 1.5; // Create a wave pattern
+      const mood = Math.max(1, Math.min(5, Math.round(baseMood + variation)));
+      
+      const moodData = [
+        { mood: 1, emoji: '😢', label: 'Very Sad' },
+        { mood: 2, emoji: '😔', label: 'Sad' },
+        { mood: 3, emoji: '😐', label: 'Neutral' },
+        { mood: 4, emoji: '😊', label: 'Happy' },
+        { mood: 5, emoji: '😄', label: 'Very Happy' }
+      ];
+      
+      const moodInfo = moodData.find(m => m.mood === mood) || moodData[2];
+      
+      return {
+        id: (i + 1).toString(),
+        mood: mood,
+        emoji: moodInfo.emoji,
+        label: moodInfo.label,
+        timestamp: subDays(new Date(), daysAgo),
+        notes: i % 3 === 0 ? 'Feeling okay today' : i % 4 === 0 ? 'Had a great workout!' : i % 5 === 0 ? 'Productive day at work' : undefined,
+        tags: ['Work', 'Productive', 'Exercise', 'Social', 'Learning'],
+        energyLevel: Math.max(1, Math.min(5, mood + Math.round(Math.random() * 2 - 1))),
+        stressLevel: Math.max(1, Math.min(5, 6 - mood + Math.round(Math.random() * 2 - 1))),
+        date: subDays(new Date(), daysAgo).toISOString()
+      };
+    })
+  ],
   addMoodEntry: (entry) => 
     set((state) => ({
       moodEntries: [...state.moodEntries, { ...entry, id: Date.now().toString() }]
@@ -131,11 +174,11 @@ export const useMoodStore = create<MoodStore>((set) => ({
 
 // Mood types and emojis
 export const moodEmojis = [
-  { value: 1, emoji: '😢', label: 'Very Sad', gradient: 'from-blue-400 to-indigo-500' },
-  { value: 2, emoji: '😔', label: 'Sad', gradient: 'from-purple-400 to-blue-500' },
-  { value: 3, emoji: '😐', label: 'Neutral', gradient: 'from-amber-400 to-orange-500' },
-  { value: 4, emoji: '😊', label: 'Happy', gradient: 'from-green-400 to-emerald-500' },
-  { value: 5, emoji: '😄', label: 'Very Happy', gradient: 'from-yellow-400 to-amber-500' },
+  { value: 1, emoji: '😢', label: 'Very Sad', gradient: 'from-blue-400 to-indigo-500', color: '#3b82f6' },
+  { value: 2, emoji: '😔', label: 'Sad', gradient: 'from-purple-400 to-blue-500', color: '#8b5cf6' },
+  { value: 3, emoji: '😐', label: 'Neutral', gradient: 'from-amber-400 to-orange-500', color: '#f59e0b' },
+  { value: 4, emoji: '😊', label: 'Happy', gradient: 'from-green-400 to-emerald-500', color: '#10b981' },
+  { value: 5, emoji: '😄', label: 'Very Happy', gradient: 'from-yellow-400 to-amber-500', color: '#fbbf24' },
 ];
 
 // Theme Context
@@ -231,19 +274,6 @@ const floatingAnimation = {
   }
 };
 
-const pulseGlow = {
-  scale: [1, 1.05, 1],
-  boxShadow: [
-    "0 0 0 0 rgba(99, 102, 241, 0.4)",
-    "0 0 0 10px rgba(99, 102, 241, 0)",
-    "0 0 0 0 rgba(99, 102, 241, 0)"
-  ],
-  transition: {
-    duration: 3,
-    repeat: Infinity
-  }
-};
-
 // Enhanced Therapy Tools with Categories
 const enhancedTherapyTools: TherapyTool[] = [
   {
@@ -308,7 +338,7 @@ const enhancedTherapyTools: TherapyTool[] = [
   },
 ];
 
-// Enhanced Mood Tracker Component with Beautiful Design
+// Enhanced Mood Tracker Component
 const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
   const [selectedMood, setSelectedMood] = useState<number | null>(null);
   const [currentStep, setCurrentStep] = useState<'mood' | 'details' | 'completion'>('mood');
@@ -383,7 +413,7 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
   };
 
   return (
-    <div className={`w-full max-w-6xl mx-auto ${className}`}>
+    <div className={`w-full max-w-4xl mx-auto ${className}`}>
       <AnimatePresence>
         {showCelebration && (
           <motion.div
@@ -405,7 +435,7 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                   rotate: [0, 10, -10, 0]
                 }}
                 transition={{ duration: 2 }}
-                className="text-8xl mb-6"
+                className="text-6xl mb-4"
               >
                 🎉
               </motion.div>
@@ -413,7 +443,7 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="text-3xl font-bold text-white bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 px-8 py-4 rounded-3xl shadow-2xl mb-4"
+                className="text-2xl font-bold text-white bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 px-6 py-3 rounded-2xl shadow-xl mb-3"
               >
                 Mood Recorded Successfully!
               </motion.h3>
@@ -421,7 +451,7 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.5 }}
-                className="text-white/90 text-lg"
+                className="text-white/90"
               >
                 Thank you for checking in with yourself today
               </motion.p>
@@ -434,7 +464,7 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
         initial="hidden"
         animate="visible"
         variants={fadeInUp}
-        className="bg-gradient-to-br from-white via-blue-50/30 to-purple-50/30 rounded-3xl shadow-2xl overflow-hidden border border-white/60 backdrop-blur-sm"
+        className="bg-gradient-to-br from-white via-blue-50/30 to-purple-50/30 rounded-2xl shadow-xl overflow-hidden border border-white/60 backdrop-blur-sm"
       >
         {/* Header with Animated Background */}
         <div className="relative overflow-hidden">
@@ -442,30 +472,11 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/10 to-transparent"></div>
           </div>
           
-          {/* Floating Elements */}
-          <motion.div 
-            className="absolute top-4 left-8 text-white/20"
-            animate={{ y: [0, -10, 0] }}
-            transition={floatingAnimation.transition}
-          >
-            <Cloud size={40} />
-          </motion.div>
-          <motion.div 
-            className="absolute bottom-4 right-8 text-white/20"
-            animate={{ y: [0, -10, 0] }}
-            transition={{ 
-              ...floatingAnimation.transition, 
-              delay: 2 
-            }}
-          >
-            <Sparkle size={32} />
-          </motion.div>
-          
-          <div className="relative z-10 p-8 text-white">
-            <div className="flex items-center justify-between mb-4">
+          <div className="relative z-10 p-6 text-white">
+            <div className="flex items-center justify-between mb-3">
               <div>
                 <motion.h2 
-                  className="text-3xl font-bold font-sans mb-2"
+                  className="text-2xl font-bold font-sans mb-1"
                   initial={{ opacity: 0, y: -20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
@@ -473,7 +484,7 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                   How are you feeling?
                 </motion.h2>
                 <motion.p 
-                  className="text-indigo-100 text-lg"
+                  className="text-indigo-100"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.3 }}
@@ -485,19 +496,19 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                 animate={{ rotate: [0, 10, -5, 0] }}
                 transition={{ duration: 4, repeat: Infinity }}
               >
-                <Sparkles className="h-8 w-8 text-yellow-300" />
+                <Sparkles className="h-6 w-6 text-yellow-300" />
               </motion.div>
             </div>
           </div>
         </div>
 
         {/* Progress Steps */}
-        <div className="px-8 pt-6">
-          <div className="flex items-center justify-between mb-8">
+        <div className="px-6 pt-4">
+          <div className="flex items-center justify-between mb-6">
             {['mood', 'details', 'completion'].map((step, index) => (
               <div key={step} className="flex items-center flex-1">
                 <motion.div
-                  className={`w-12 h-12 rounded-full flex items-center justify-center font-semibold text-sm border-2 backdrop-blur-sm ${
+                  className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm border-2 backdrop-blur-sm ${
                     currentStep === step
                       ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white border-transparent shadow-lg'
                       : index < ['mood', 'details', 'completion'].indexOf(currentStep)
@@ -508,14 +519,14 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                   transition={{ type: "spring", stiffness: 400 }}
                 >
                   {index < ['mood', 'details', 'completion'].indexOf(currentStep) ? (
-                    <CheckCircle className="h-6 w-6" />
+                    <CheckCircle className="h-5 w-5" />
                   ) : (
                     index + 1
                   )}
                 </motion.div>
                 {index < 2 && (
                   <div
-                    className={`flex-1 h-1 mx-4 rounded-full ${
+                    className={`flex-1 h-1 mx-3 rounded-full ${
                       index < ['mood', 'details', 'completion'].indexOf(currentStep)
                         ? 'bg-gradient-to-r from-green-400 to-emerald-500'
                         : 'bg-gray-200'
@@ -528,7 +539,7 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
         </div>
 
         {/* Content */}
-        <div className="p-8">
+        <div className="p-6">
           <AnimatePresence mode="wait">
             {currentStep === 'mood' && (
               <motion.div
@@ -539,7 +550,7 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                 className="text-center"
               >
                 <motion.h3 
-                  className="text-2xl font-bold text-gray-800 mb-8"
+                  className="text-xl font-bold text-gray-800 mb-6"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
@@ -547,31 +558,31 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                   Select your current mood
                 </motion.h3>
                 
-                <div className="grid grid-cols-5 gap-4 mb-8">
+                <div className="grid grid-cols-5 gap-3 mb-6">
                   {moodOptions.map((mood) => (
                     <motion.button
                       key={mood.level}
                       whileHover={{ 
-                        scale: 1.1, 
-                        y: -5,
+                        scale: 1.05, 
+                        y: -3,
                         transition: { type: "spring", stiffness: 400 }
                       }}
                       whileTap={{ scale: 0.95 }}
                       onClick={() => handleMoodSelect(mood.level)}
-                      className={`p-6 rounded-2xl transition-all backdrop-blur-sm border-2 ${
+                      className={`p-4 rounded-xl transition-all backdrop-blur-sm border-2 ${
                         selectedMood === mood.level
-                          ? `bg-gradient-to-br ${mood.gradient} text-white shadow-2xl scale-110 border-transparent`
+                          ? `bg-gradient-to-br ${mood.gradient} text-white shadow-xl scale-105 border-transparent`
                           : `${mood.bgColor} text-gray-700 shadow-lg hover:shadow-xl border-white/50`
                       }`}
                     >
                       <motion.div
                         animate={selectedMood === mood.level ? { scale: [1, 1.2, 1] } : {}}
                         transition={{ duration: 0.5 }}
-                        className="text-4xl mb-3"
+                        className="text-3xl mb-2"
                       >
                         {mood.emoji}
                       </motion.div>
-                      <div className="text-sm font-medium">{mood.label}</div>
+                      <div className="text-xs font-medium">{mood.label}</div>
                     </motion.button>
                   ))}
                 </div>
@@ -595,7 +606,7 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                 exit={{ opacity: 0, x: -20 }}
               >
                 <motion.h3 
-                  className="text-2xl font-bold text-gray-800 mb-6"
+                  className="text-xl font-bold text-gray-800 mb-4"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                 >
@@ -606,12 +617,12 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                 <motion.div
                   initial={{ scale: 0.8 }}
                   animate={{ scale: 1 }}
-                  className="flex items-center justify-center mb-8"
+                  className="flex items-center justify-center mb-6"
                 >
-                  <div className={`bg-gradient-to-br ${moodOptions.find(m => m.level === selectedMood)?.gradient} text-white px-8 py-4 rounded-2xl shadow-xl backdrop-blur-sm`}>
-                    <div className="flex items-center gap-4">
+                  <div className={`bg-gradient-to-br ${moodOptions.find(m => m.level === selectedMood)?.gradient} text-white px-6 py-3 rounded-xl shadow-lg backdrop-blur-sm`}>
+                    <div className="flex items-center gap-3">
                       <motion.span 
-                        className="text-4xl"
+                        className="text-3xl"
                         animate={{ 
                           scale: [1, 1.2, 1],
                           rotate: [0, 5, -5, 0]
@@ -621,30 +632,30 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                         {moodOptions.find(m => m.level === selectedMood)?.emoji}
                       </motion.span>
                       <div>
-                        <div className="text-2xl font-bold">
+                        <div className="text-lg font-bold">
                           {moodOptions.find(m => m.level === selectedMood)?.label}
                         </div>
-                        <div className="text-white/80 text-sm">Current Selection</div>
+                        <div className="text-white/80 text-xs">Current Selection</div>
                       </div>
                     </div>
                   </div>
                 </motion.div>
 
                 {/* Energy and Stress Levels */}
-                <div className="grid md:grid-cols-2 gap-6 mb-8">
-                  <div className="bg-white/60 backdrop-blur-sm rounded-2xl p-6 border border-white/50 shadow-lg">
-                    <label className="block text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                      <Zap className="h-5 w-5 text-yellow-500" />
+                <div className="grid md:grid-cols-2 gap-4 mb-6">
+                  <div className="bg-white/60 backdrop-blur-sm rounded-xl p-4 border border-white/50 shadow-lg">
+                    <label className="block font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                      <Zap className="h-4 w-4 text-yellow-500" />
                       Energy Level
                     </label>
-                    <div className="flex gap-2">
+                    <div className="flex gap-1">
                       {[1, 2, 3, 4, 5].map((level) => (
                         <motion.button
                           key={level}
                           whileHover={{ scale: 1.05 }}
                           whileTap={{ scale: 0.95 }}
                           onClick={() => setEnergyLevel(level)}
-                          className={`flex-1 py-3 rounded-xl text-sm font-medium transition-all backdrop-blur-sm ${
+                          className={`flex-1 py-2 rounded-lg text-xs font-medium transition-all backdrop-blur-sm ${
                             energyLevel >= level
                               ? 'bg-gradient-to-br from-yellow-400 to-amber-500 text-white shadow-md'
                               : 'bg-white/80 text-gray-600 hover:bg-white shadow-sm border border-white/50'
@@ -656,19 +667,19 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                     </div>
                   </div>
 
-                  <div className="bg-white/60 backdrop-blur-sm rounded-2xl p-6 border border-white/50 shadow-lg">
-                    <label className="block text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                      <Waves className="h-5 w-5 text-blue-500" />
+                  <div className="bg-white/60 backdrop-blur-sm rounded-xl p-4 border border-white/50 shadow-lg">
+                    <label className="block font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                      <Waves className="h-4 w-4 text-blue-500" />
                       Stress Level
                     </label>
-                    <div className="flex gap-2">
+                    <div className="flex gap-1">
                       {[1, 2, 3, 4, 5].map((level) => (
                         <motion.button
                           key={level}
                           whileHover={{ scale: 1.05 }}
                           whileTap={{ scale: 0.95 }}
                           onClick={() => setStressLevel(level)}
-                          className={`flex-1 py-3 rounded-xl text-sm font-medium transition-all backdrop-blur-sm ${
+                          className={`flex-1 py-2 rounded-lg text-xs font-medium transition-all backdrop-blur-sm ${
                             stressLevel >= level
                               ? 'bg-gradient-to-br from-blue-400 to-cyan-500 text-white shadow-md'
                               : 'bg-white/80 text-gray-600 hover:bg-white shadow-sm border border-white/50'
@@ -682,12 +693,12 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                 </div>
 
                 {/* Tags */}
-                <div className="mb-8">
-                  <label className="block text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                    <Palette className="h-5 w-5 text-purple-500" />
+                <div className="mb-6">
+                  <label className="block font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                    <Palette className="h-4 w-4 text-purple-500" />
                     What influenced your mood today?
                   </label>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex flex-wrap gap-2">
                     {tagOptions.map((tag) => (
                       <motion.button
                         key={tag}
@@ -700,7 +711,7 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                               : [...prev, tag]
                           );
                         }}
-                        className={`px-4 py-2 rounded-xl text-sm font-medium transition-all backdrop-blur-sm border ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all backdrop-blur-sm border ${
                           selectedTags.includes(tag)
                             ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md border-transparent'
                             : 'bg-white/80 text-gray-700 hover:bg-white shadow-sm border-white/50'
@@ -713,26 +724,26 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                 </div>
 
                 {/* Notes */}
-                <div className="mb-8">
-                  <label className="block text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                    <FileText className="h-5 w-5 text-green-500" />
+                <div className="mb-6">
+                  <label className="block font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                    <FileText className="h-4 w-4 text-green-500" />
                     Additional notes (optional)
                   </label>
                   <textarea
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="How was your day? What made you feel this way? Share anything that's on your mind..."
-                    className="w-full h-32 px-4 py-3 rounded-2xl border border-white/50 bg-white/60 backdrop-blur-sm focus:border-indigo-300 focus:ring-2 focus:ring-indigo-200 resize-none transition-all placeholder-gray-500"
+                    className="w-full h-24 px-3 py-2 rounded-xl border border-white/50 bg-white/60 backdrop-blur-sm focus:border-indigo-300 focus:ring-2 focus:ring-indigo-200 resize-none transition-all placeholder-gray-500 text-sm"
                   />
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex gap-4">
+                <div className="flex gap-3">
                   <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => setCurrentStep('mood')}
-                    className="flex-1 py-4 px-6 bg-white/80 text-gray-700 rounded-2xl font-semibold hover:bg-white transition-all backdrop-blur-sm border border-white/50 shadow-lg"
+                    className="flex-1 py-3 px-4 bg-white/80 text-gray-700 rounded-xl font-semibold hover:bg-white transition-all backdrop-blur-sm border border-white/50 shadow-lg text-sm"
                   >
                     Back
                   </motion.button>
@@ -741,17 +752,17 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                     whileTap={{ scale: 0.98 }}
                     onClick={handleSubmit}
                     disabled={isSubmitting}
-                    className="flex-1 py-4 px-6 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-2xl font-semibold shadow-xl hover:shadow-2xl disabled:opacity-50 transition-all backdrop-blur-sm"
+                    className="flex-1 py-3 px-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl font-semibold shadow-xl hover:shadow-2xl disabled:opacity-50 transition-all backdrop-blur-sm text-sm"
                   >
                     {isSubmitting ? (
-                      <div className="flex items-center justify-center gap-3">
+                      <div className="flex items-center justify-center gap-2">
                         <motion.div
                           animate={{ rotate: 360 }}
                           transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                         >
-                          <Sparkles className="h-5 w-5" />
+                          <Sparkles className="h-4 w-4" />
                         </motion.div>
-                        Recording Your Mood...
+                        Recording...
                       </div>
                     ) : (
                       'Complete Entry ✨'
@@ -766,19 +777,19 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                 key="completion"
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="text-center py-8"
+                className="text-center py-6"
               >
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ type: 'spring', stiffness: 200, delay: 0.2 }}
-                  className="w-24 h-24 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-2xl"
+                  className="w-20 h-20 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-xl"
                 >
-                  <CheckCircle className="h-12 w-12 text-white" />
+                  <CheckCircle className="h-10 w-10 text-white" />
                 </motion.div>
                 
                 <motion.h3 
-                  className="text-3xl font-bold text-gray-800 mb-4"
+                  className="text-2xl font-bold text-gray-800 mb-3"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
@@ -786,7 +797,7 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                   Mood Recorded! 🎉
                 </motion.h3>
                 <motion.p 
-                  className="text-gray-600 text-lg mb-2"
+                  className="text-gray-600 mb-1"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.4 }}
@@ -794,20 +805,20 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                   Thank you for checking in with yourself today.
                 </motion.p>
                 <motion.p 
-                  className="text-gray-500 mb-8"
+                  className="text-gray-500 mb-6 text-sm"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.5 }}
                 >
-                  Regular mood tracking helps you understand your emotional patterns and grow.
+                  Regular mood tracking helps you understand your emotional patterns.
                 </motion.p>
 
-                <div className="flex gap-4 justify-center">
+                <div className="flex gap-3 justify-center">
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={resetTracker}
-                    className="px-8 py-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-2xl font-semibold shadow-xl hover:shadow-2xl transition-all"
+                    className="px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all text-sm"
                   >
                     Track Another Mood
                   </motion.button>
@@ -815,7 +826,7 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => {/* Navigate to analysis */}}
-                    className="px-8 py-4 bg-white/80 text-gray-700 rounded-2xl font-semibold hover:bg-white transition-all backdrop-blur-sm border border-white/50 shadow-lg"
+                    className="px-6 py-3 bg-white/80 text-gray-700 rounded-xl font-semibold hover:bg-white transition-all backdrop-blur-sm border border-white/50 shadow-lg text-sm"
                   >
                     View Insights
                   </motion.button>
@@ -829,350 +840,209 @@ const MoodTracker: React.FC<{ className?: string }> = ({ className }) => {
   );
 };
 
-// AI Counseling Bot Component with Enhanced Design
-const Aicounselingbot: React.FC = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [message, setMessage] = useState('');
-  const [conversation, setConversation] = useState<Array<{ type: 'user' | 'bot'; text: string }>>([]);
-
-  const handleSendMessage = () => {
-    if (!message.trim()) return;
-    
-    const userMessage = { type: 'user' as const, text: message };
-    setConversation(prev => [...prev, userMessage]);
-    setMessage('');
-    
-    // Simulate AI response
-    setTimeout(() => {
-      const responses = [
-        "I understand how you're feeling. Would you like to talk more about that?",
-        "That sounds challenging. Remember to be kind to yourself during difficult times.",
-        "Thank you for sharing. It's brave of you to open up about your feelings.",
-        "I'm here to listen. What else is on your mind?",
-        "That's a common feeling. Many people experience similar emotions."
-      ];
-      const botMessage = { 
-        type: 'bot' as const, 
-        text: responses[Math.floor(Math.random() * responses.length)] 
-      };
-      setConversation(prev => [...prev, botMessage]);
-    }, 1000);
-  };
-
-  return (
-    <>
-      <motion.button
-        className="fixed bottom-8 right-8 bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-5 rounded-3xl shadow-2xl z-40 backdrop-blur-sm border border-white/20"
-        whileHover={{ scale: 1.1, rotate: 5 }}
-        whileTap={{ scale: 0.9 }}
-        onClick={() => setIsOpen(true)}
-        animate={pulseGlow}
-      >
-        <Brain className="h-7 w-7" />
-      </motion.button>
-
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: 20 }}
-            className="fixed bottom-28 right-8 w-96 bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl z-50 border border-white/50"
-          >
-            {/* Header */}
-            <div className="bg-gradient-to-r from-indigo-500 to-purple-600 p-6 rounded-t-3xl text-white relative overflow-hidden">
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/10 to-transparent"></div>
-              <div className="relative z-10">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <motion.div
-                      animate={{ rotate: [0, 10, -5, 0] }}
-                      transition={{ duration: 4, repeat: Infinity }}
-                    >
-                      <Brain className="h-7 w-7" />
-                    </motion.div>
-                    <div>
-                      <h3 className="font-bold text-lg">Mindful Companion</h3>
-                      <p className="text-indigo-100 text-sm">Here to listen and support you</p>
-                    </div>
-                  </div>
-                  <motion.button 
-                    onClick={() => setIsOpen(false)} 
-                    className="text-white/80 hover:text-white p-2 rounded-xl hover:bg-white/10 transition-colors"
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                  >
-                    <X className="h-5 w-5" />
-                  </motion.button>
-                </div>
-              </div>
-            </div>
-
-            {/* Conversation */}
-            <div className="h-80 overflow-y-auto p-4 space-y-4">
-              {conversation.map((msg, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}
-                >
-                  <div
-                    className={`max-w-xs rounded-2xl p-4 backdrop-blur-sm ${
-                      msg.type === 'user'
-                        ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-br-none shadow-lg'
-                        : 'bg-white/80 text-gray-800 rounded-bl-none shadow-lg border border-white/50'
-                    }`}
-                  >
-                    {msg.text}
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Input */}
-            <div className="p-4 border-t border-white/50">
-              <div className="flex gap-3">
-                <input
-                  type="text"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-                  placeholder="Share what's on your mind..."
-                  className="flex-1 px-4 py-3 border border-white/50 bg-white/60 backdrop-blur-sm rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-200 placeholder-gray-500"
-                />
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={handleSendMessage}
-                  className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-6 py-3 rounded-2xl hover:shadow-lg transition-all backdrop-blur-sm"
-                >
-                  Send
-                </motion.button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
-  );
-};
-
-// Enhanced Line Graph Component for Mood Tracking
+// Professional Mood Line Graph using Recharts
 const MoodLineGraph: React.FC<{ moodEntries: MoodEntry[] }> = ({ moodEntries }) => {
-  const [timeRange, setTimeRange] = useState<'7d' | '30d'>('7d');
+  const [timeRange, setTimeRange] = useState<'7d' | '30d' | 'all'>('all');
   
   // Generate data for the graph
   const getGraphData = () => {
-    const days = timeRange === '7d' ? 7 : 30;
-    const endDate = new Date();
-    const startDate = subDays(endDate, days - 1);
+    let entriesInRange = [...moodEntries];
     
-    const dateRange = eachDayOfInterval({ start: startDate, end: endDate });
-    
-    return dateRange.map(date => {
-      const dateStr = format(date, 'yyyy-MM-dd');
-      const entry = moodEntries.find(entry => format(parseISO(entry.date), 'yyyy-MM-dd') === dateStr);
+    if (timeRange !== 'all') {
+      const days = timeRange === '7d' ? 7 : 30;
+      const endDate = new Date();
+      const startDate = subDays(endDate, days - 1);
       
+      entriesInRange = moodEntries.filter(entry => {
+        const entryDate = parseISO(entry.date);
+        return entryDate >= startDate && entryDate <= endDate;
+      });
+    }
+    
+    // Sort by date
+    entriesInRange.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    
+    // Format data for Recharts
+    const chartData = entriesInRange.map(entry => {
+      const moodInfo = moodEmojis.find(m => m.value === entry.mood) || moodEmojis[2];
       return {
-        date: format(date, 'MMM dd'),
-        mood: entry ? entry.mood : null,
-        emoji: entry ? entry.emoji : '○',
-        fullDate: dateStr
+        date: format(parseISO(entry.date), 'MMM dd'),
+        fullDate: entry.date,
+        mood: entry.mood,
+        emoji: entry.emoji,
+        label: entry.label,
+        color: moodInfo.color,
+        energyLevel: entry.energyLevel,
+        stressLevel: entry.stressLevel,
+        notes: entry.notes,
+        tags: entry.tags
       };
     });
+    
+    return chartData;
   };
 
-  const graphData = getGraphData();
-  const validEntries = graphData.filter(item => item.mood !== null);
-  
-  // Calculate line points for SVG
-  const getLinePoints = () => {
-    if (validEntries.length < 2) return '';
-    
-    const points = graphData.map((item, index) => {
-      if (item.mood === null) return null;
-      
-      const x = (index / (graphData.length - 1)) * 100;
-      const y = 100 - ((item.mood - 1) / 4) * 100; // Scale 1-5 to 0-100%
-      
-      return `${x},${y}`;
-    }).filter(point => point !== null);
-    
-    return points.join(' ');
+  const chartData = getGraphData();
+  const averageMood = chartData.length > 0
+    ? Math.round(chartData.reduce((sum, item) => sum + item.mood, 0) / chartData.length * 10) / 10
+    : 0;
+
+  // Custom tooltip component
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      const data = payload[0].payload;
+      return (
+        <div className="bg-white border border-gray-200 rounded-lg shadow-lg p-3">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-2xl">{data.emoji}</span>
+            <div>
+              <p className="font-semibold text-gray-900">{data.label}</p>
+              <p className="text-sm text-gray-500">{label}</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-sm">
+            <div>
+              <span className="text-gray-500">Mood: </span>
+              <span className="font-semibold">{data.mood}/5</span>
+            </div>
+            <div>
+              <span className="text-gray-500">Energy: </span>
+              <span className="font-semibold">{data.energyLevel}/5</span>
+            </div>
+          </div>
+          {data.notes && (
+            <p className="text-xs text-gray-600 mt-2 max-w-xs">"{data.notes}"</p>
+          )}
+        </div>
+      );
+    }
+    return null;
   };
 
-  const linePoints = getLinePoints();
+  // Custom dot component
+  const CustomDot = (props: any) => {
+    const { cx, cy, payload } = props;
+    const moodInfo = moodEmojis.find(m => m.value === payload.mood) || moodEmojis[2];
+    
+    return (
+      <g>
+        <circle 
+          cx={cx} 
+          cy={cy} 
+          r={6} 
+          fill={moodInfo.color}
+          stroke="#fff"
+          strokeWidth={2}
+        />
+      </g>
+    );
+  };
 
   return (
     <motion.div 
-      className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 shadow-xl border border-white/50"
+      className="w-full bg-white rounded-xl p-4 shadow-sm border border-gray-100"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.4 }}
     >
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <div className="p-3 bg-gradient-to-r from-indigo-400 to-purple-500 rounded-2xl">
-            <TrendingUp className="h-6 w-6 text-white" />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold text-gray-800">Mood Trends</h2>
-            <p className="text-gray-600 text-sm">Your emotional journey over time</p>
-          </div>
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h2 className="text-lg font-bold text-gray-900">Mood Trends</h2>
+          <p className="text-gray-500 text-xs">Your emotional journey over time</p>
         </div>
         
-        <div className="flex gap-2 bg-white/60 backdrop-blur-sm rounded-2xl p-1 border border-white/50">
-          {['7d', '30d'].map((range) => (
-            <motion.button
+        <div className="flex gap-1 bg-gray-100 rounded-md p-1">
+          {['7d', '30d', 'all'].map((range) => (
+            <button
               key={range}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setTimeRange(range as '7d' | '30d')}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+              onClick={() => setTimeRange(range as '7d' | '30d' | 'all')}
+              className={`px-2 py-1 rounded text-xs font-medium transition-all ${
                 timeRange === range
-                  ? 'bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md'
-                  : 'text-gray-600 hover:text-gray-800'
+                  ? 'bg-white text-gray-900 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
               }`}
             >
-              {range}
-            </motion.button>
+              {range === 'all' ? 'All' : range}
+            </button>
           ))}
         </div>
       </div>
       
-      {validEntries.length > 0 ? (
-        <div className="relative">
-          {/* SVG Graph */}
+      {chartData.length > 0 ? (
+        <div className="space-y-4">
+          {/* Recharts Line Graph */}
           <div className="h-48 w-full">
-            <svg viewBox="0 0 100 100" className="w-full h-full" preserveAspectRatio="none">
-              {/* Grid Lines */}
-              {[0, 25, 50, 75, 100].map((y) => (
-                <line
-                  key={y}
-                  x1="0"
-                  y1={y}
-                  x2="100"
-                  y2={y}
-                  stroke="#e5e7eb"
-                  strokeWidth="0.5"
-                  strokeDasharray="2,2"
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart
+                data={chartData}
+                margin={{ top: 5, right: 5, left: 5, bottom: 5 }}
+              >
+                <CartesianGrid 
+                  strokeDasharray="3 3" 
+                  stroke="#f3f4f6"
+                  horizontal={true}
+                  vertical={false}
                 />
-              ))}
-              
-              {/* Mood Line */}
-              {linePoints && (
-                <motion.path
-                  d={`M ${linePoints}`}
-                  fill="none"
-                  stroke="url(#moodGradient)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 1.5, ease: "easeInOut" }}
+                <XAxis 
+                  dataKey="date"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 11, fill: '#6b7280' }}
+                  interval="preserveStartEnd"
                 />
-              )}
-              
-              {/* Data Points */}
-              {graphData.map((item, index) => {
-                if (item.mood === null) return null;
-                
-                const x = (index / (graphData.length - 1)) * 100;
-                const y = 100 - ((item.mood - 1) / 4) * 100;
-                
-                return (
-                  <motion.g key={index}>
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r="3"
-                      fill="url(#moodGradient)"
-                      stroke="#ffffff"
-                      strokeWidth="2"
-                    />
-                    <motion.text
-                      x={x}
-                      y={y - 8}
-                      textAnchor="middle"
-                      fontSize="8"
-                      fill="#6b7280"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: index * 0.1 }}
-                    >
-                      {item.emoji}
-                    </motion.text>
-                  </motion.g>
-                );
-              })}
-              
-              {/* Gradient Definition */}
-              <defs>
-                <linearGradient id="moodGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#6366f1" />
-                  <stop offset="50%" stopColor="#8b5cf6" />
-                  <stop offset="100%" stopColor="#ec4899" />
-                </linearGradient>
-              </defs>
-            </svg>
+                <YAxis 
+                  domain={[1, 5]}
+                  ticks={[1, 2, 3, 4, 5]}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 11, fill: '#6b7280' }}
+                />
+                <Tooltip content={<CustomTooltip />} />
+                <Line
+                  type="monotone"
+                  dataKey="mood"
+                  stroke="#4f46e5"
+                  strokeWidth={2}
+                  dot={<CustomDot />}
+                  activeDot={{ r: 8, stroke: '#4f46e5', strokeWidth: 2, fill: '#fff' }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
           </div>
           
-          {/* X-axis Labels */}
-          <div className="flex justify-between text-xs text-gray-500 mt-4 px-2">
-            {graphData.filter((_, i) => i % (timeRange === '7d' ? 1 : 3) === 0).map((item, i) => (
-              <span key={i}>{item.date}</span>
-            ))}
-          </div>
-          
-          {/* Y-axis Labels */}
-          <div className="absolute left-0 top-0 h-full flex flex-col justify-between text-xs text-gray-500 py-4">
-            <span>5 😄</span>
-            <span>4 😊</span>
-            <span>3 😐</span>
-            <span>2 😔</span>
-            <span>1 😢</span>
-          </div>
-          
-          {/* Stats Summary */}
-          <div className="grid grid-cols-3 gap-4 mt-6">
-            <div className="text-center p-3 bg-white/60 rounded-2xl border border-white/50">
-              <div className="text-2xl font-bold text-indigo-600">
-                {validEntries.length}
-              </div>
-              <div className="text-xs text-gray-600">Entries</div>
+          {/* Stats */}
+          <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+            <div className="text-center flex-1">
+              <div className="text-xs text-gray-500">Entries</div>
+              <div className="text-sm font-semibold text-gray-900">{chartData.length}</div>
             </div>
-            <div className="text-center p-3 bg-white/60 rounded-2xl border border-white/50">
-              <div className="text-2xl font-bold text-green-600">
-                {Math.round(validEntries.reduce((sum, item) => sum + (item.mood || 0), 0) / validEntries.length * 10) / 10}
-              </div>
-              <div className="text-xs text-gray-600">Avg Mood</div>
+            <div className="w-px h-6 bg-gray-200"></div>
+            <div className="text-center flex-1">
+              <div className="text-xs text-gray-500">Average</div>
+              <div className="text-sm font-semibold text-gray-900">{averageMood}/5</div>
             </div>
-            <div className="text-center p-3 bg-white/60 rounded-2xl border border-white/50">
-              <div className="text-2xl font-bold text-purple-600">
-                {Math.max(...validEntries.map(item => item.mood || 0))}
+            <div className="w-px h-6 bg-gray-200"></div>
+            <div className="text-center flex-1">
+              <div className="text-xs text-gray-500">Best</div>
+              <div className="text-sm font-semibold text-gray-900">
+                {Math.max(...chartData.map(item => item.mood))}/5
               </div>
-              <div className="text-xs text-gray-600">Best</div>
             </div>
           </div>
         </div>
       ) : (
-        <motion.div 
-          className="text-center py-12"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
-          <div className="text-gray-300 text-6xl mb-4">📊</div>
-          <p className="text-gray-500 font-medium">No mood data yet</p>
-          <p className="text-gray-400 text-sm mt-1">Start tracking to see your mood trends</p>
-        </motion.div>
+        <div className="text-center py-8">
+          <BarChart3 className="h-8 w-8 text-gray-300 mx-auto mb-2" />
+          <p className="text-gray-500 text-sm mb-1">No mood data yet</p>
+          <p className="text-gray-400 text-xs">Start tracking to see your mood trends</p>
+        </div>
       )}
     </motion.div>
   );
 };
 
-// Enhanced Dashboard Section with Real Graph and Dynamic Suggestions
+// Enhanced Dashboard Section with ALL Components Restored
 const DashboardSection: React.FC<{
   menuItems: MenuItem[];
   therapyTools: TherapyTool[];
@@ -1353,31 +1223,6 @@ const DashboardSection: React.FC<{
   };
 
   const healthSuggestions = getHealthSuggestions();
-
-  // Quick mood handler
-  const handleQuickMood = (moodValue: number) => {
-    const moodData = moodEmojis.find((m) => m.value === moodValue);
-    if (!moodData) return;
-
-    const newEntry: Omit<MoodEntry, 'id'> = {
-      mood: moodData.value,
-      emoji: moodData.emoji,
-      label: moodData.label,
-      timestamp: new Date(),
-      notes: "",
-      tags: [],
-      energyLevel: Math.floor(Math.random() * 5) + 1,
-      stressLevel: Math.floor(Math.random() * 5) + 1,
-      date: new Date().toISOString()
-    };
-
-    useMoodStore.getState().addMoodEntry(newEntry);
-    toast({
-      title: "Quick Mood Logged! 🌟",
-      description: `Logged ${moodData.label} mood.`,
-      duration: 3000,
-    });
-  };
 
   const moodStats: MoodStat[] = [
     { 
@@ -1583,77 +1428,25 @@ const DashboardSection: React.FC<{
                 <p className="text-3xl font-bold text-gray-800 mb-2 font-sans">{stat.value}</p>
                 <p className="text-lg font-semibold text-gray-700 mb-1">{stat.label}</p>
                 <p className="text-sm text-gray-500 font-medium">{stat.description}</p>
-                
-                {/* Hover gradient effect */}
-                <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
               </div>
             </motion.div>
           );
         })}
       </motion.div>
 
-      {/* Main Content Grid */}
+      {/* Main Content Grid - RESTORED SECTION */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
-        {/* Left Column - Quick Actions & Mood Graph */}
+        {/* Left Column - Wellness Tips & Recent Activity */}
         <div className="lg:col-span-2 space-y-8">
-          {/* Quick Actions Grid */}
+          {/* Wellness Tips Section */}
           <motion.div 
             className="grid grid-cols-1 md:grid-cols-2 gap-6"
             initial="hidden"
             animate="visible"
             variants={staggerContainer}
           >
-            {/* Quick Mood Check */}
-            <motion.div variants={slideInLeft} className="group">
-              <div className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all border border-white/50 h-full">
-                <div className="flex items-center gap-3 mb-4">
-                  <motion.div
-                    animate={{ rotate: [0, 10, -10, 0] }}
-                    transition={{ duration: 1, repeat: Infinity, repeatDelay: 5 }}
-                    className="p-3 bg-gradient-to-r from-amber-400 to-orange-500 rounded-2xl"
-                  >
-                    <Zap className="h-6 w-6 text-white" />
-                  </motion.div>
-                  <div>
-                    <h2 className="text-xl font-bold text-gray-800">Quick Mood Check</h2>
-                    <p className="text-gray-600 text-sm">How are you feeling right now?</p>
-                  </div>
-                </div>
-                
-                <div className="flex justify-between gap-2 mb-6">
-                  {moodEmojis.map((mood) => (
-                    <motion.button
-                      key={mood.value}
-                      whileHover={{ scale: 1.1, y: -5 }}
-                      whileTap={{ scale: 0.95 }}
-                      onClick={() => handleQuickMood(mood.value)}
-                      className="flex flex-col items-center p-3 rounded-2xl hover:bg-white transition-all backdrop-blur-sm border border-white/50 group/mood"
-                    >
-                      <motion.span 
-                        className="text-3xl mb-2 group-hover/mood:scale-110 transition-transform"
-                        whileHover={{ scale: 1.2 }}
-                      >
-                        {mood.emoji}
-                      </motion.span>
-                      <span className="text-xs font-medium text-gray-700">{mood.label}</span>
-                    </motion.button>
-                  ))}
-                </div>
-                
-                <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                  <Button asChild className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white rounded-2xl py-3 shadow-lg">
-                    <Link to="/mood-tracker" className="flex items-center justify-center gap-2">
-                      <Activity className="h-4 w-4" />
-                      Detailed Mood Entry
-                      <ChevronRight className="h-4 w-4" />
-                    </Link>
-                  </Button>
-                </motion.div>
-              </div>
-            </motion.div>
-
             {/* Personalized Suggestions */}
-            <motion.div variants={slideInRight} className="group">
+            <motion.div variants={slideInLeft} className="group">
               <div className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all border border-white/50 h-full">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="p-3 bg-gradient-to-r from-green-400 to-emerald-500 rounded-2xl">
@@ -1688,81 +1481,71 @@ const DashboardSection: React.FC<{
                 </div>
               </div>
             </motion.div>
+
+            {/* Recent Mood Entries */}
+            <motion.div variants={slideInRight} className="group">
+              <div className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all border border-white/50 h-full">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="p-3 bg-gradient-to-r from-gray-400 to-gray-500 rounded-2xl">
+                    <Clock className="h-6 w-6 text-white" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-gray-800">Recent Mood Entries</h2>
+                    <p className="text-gray-600 text-sm">Your latest emotional check-ins</p>
+                  </div>
+                </div>
+                
+                <div className="space-y-4">
+                  {moodEntries.slice(0, 3).map((entry, index) => (
+                    <motion.div
+                      key={entry.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: index * 0.1 }}
+                      className="p-4 bg-white/60 backdrop-blur-sm rounded-2xl border border-white/50 hover:bg-white/80 transition-all group"
+                    >
+                      <div className="flex items-center gap-4">
+                        <motion.span 
+                          className="text-3xl group-hover:scale-110 transition-transform"
+                          whileHover={{ scale: 1.2 }}
+                        >
+                          {entry.emoji}
+                        </motion.span>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-gray-800 truncate">{entry.label}</p>
+                          <p className="text-xs text-gray-500">
+                            {format(parseISO(entry.date), "MMM d, h:mm a")}
+                          </p>
+                        </div>
+                        <div className={`w-3 h-3 rounded-full bg-gradient-to-r ${moodEmojis.find(m => m.value === entry.mood)?.gradient}`}></div>
+                      </div>
+                      {entry.notes && (
+                        <p className="text-sm text-gray-600 mt-3 line-clamp-2">{entry.notes}</p>
+                      )}
+                    </motion.div>
+                  ))}
+                  
+                  {moodEntries.length === 0 && (
+                    <motion.div 
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.5 }}
+                      className="text-center py-8"
+                    >
+                      <div className="text-gray-300 text-6xl mb-4">😴</div>
+                      <p className="text-gray-500 font-medium">No mood entries yet</p>
+                      <p className="text-gray-400 text-sm mt-1">Start tracking to see your history here</p>
+                    </motion.div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
           </motion.div>
 
-          {/* Real Mood Line Graph */}
-          <MoodLineGraph moodEntries={moodEntries} />
         </div>
 
-        {/* Right Column - Recent Activity & Wellness Tips */}
+        {/* Right Column - Dynamic Wellness Tips */}
         <div className="space-y-8">
-          {/* Recent Mood Entries */}
-          <motion.div 
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 shadow-xl border border-white/50"
-          >
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-3 bg-gradient-to-r from-gray-400 to-gray-500 rounded-2xl">
-                <Clock className="h-6 w-6 text-white" />
-              </div>
-              <div>
-                <h2 className="text-xl font-bold text-gray-800">Recent Mood Entries</h2>
-                <p className="text-gray-600 text-sm">Your latest emotional check-ins</p>
-              </div>
-            </div>
-            
-            <div className="space-y-4">
-              {moodEntries.slice(0, 4).map((entry, index) => (
-                <motion.div
-                  key={entry.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.1 }}
-                  className="p-4 bg-white/60 backdrop-blur-sm rounded-2xl border border-white/50 hover:bg-white/80 transition-all group"
-                >
-                  <div className="flex items-center gap-4">
-                    <motion.span 
-                      className="text-3xl group-hover:scale-110 transition-transform"
-                      whileHover={{ scale: 1.2 }}
-                    >
-                      {entry.emoji}
-                    </motion.span>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-gray-800 truncate">{entry.label}</p>
-                      <p className="text-xs text-gray-500">
-                        {format(parseISO(entry.date), "MMM d, h:mm a")}
-                      </p>
-                    </div>
-                    <div className={`w-3 h-3 rounded-full bg-gradient-to-r ${moodEmojis.find(m => m.value === entry.mood)?.gradient}`}></div>
-                  </div>
-                  {entry.notes && (
-                    <p className="text-sm text-gray-600 mt-3 line-clamp-2">{entry.notes}</p>
-                  )}
-                </motion.div>
-              ))}
-              
-              {moodEntries.length === 0 && (
-                <motion.div 
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: 0.5 }}
-                  className="text-center py-8"
-                >
-                  <div className="text-gray-300 text-6xl mb-4">😴</div>
-                  <p className="text-gray-500 font-medium">No mood entries yet</p>
-                  <p className="text-gray-400 text-sm mt-1">Start tracking to see your history here</p>
-                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="mt-4">
-                    <Button asChild className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white rounded-2xl">
-                      <Link to="/mood-tracker">Track Your First Mood</Link>
-                    </Button>
-                  </motion.div>
-                </motion.div>
-              )}
-            </div>
-          </motion.div>
-
           {/* Dynamic Wellness Tips */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
@@ -1771,7 +1554,7 @@ const DashboardSection: React.FC<{
             className="bg-gradient-to-br from-green-400 to-emerald-500 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden"
           >
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white/10 to-transparent"></div>
-            <div className="relative z-10">
+            <div className="relative z-10 flex flex-col h-full">
               <div className="flex items-center gap-3 mb-4">
                 <motion.div
                   animate={{ rotate: [0, 10, -5, 0] }}
@@ -1784,31 +1567,33 @@ const DashboardSection: React.FC<{
                 </h3>
               </div>
               
-              <AnimatePresence mode="wait">
-                <motion.div 
-                  key={currentTip}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.5 }}
-                  className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/20"
-                >
-                  <div className="flex items-start gap-3">
-                    <span className="text-2xl flex-shrink-0">{healthSuggestions[currentTip].icon}</span>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium mb-2">{healthSuggestions[currentTip].text}</p>
-                      <div className="flex items-center justify-between">
-                        <span className="text-emerald-100 text-xs font-medium px-2 py-1 bg-white/10 rounded-full">
-                          {healthSuggestions[currentTip].category}
-                        </span>
-                        <span className="text-emerald-100 text-xs">
-                          {healthSuggestions[currentTip].duration}
-                        </span>
+              <div className="flex-1 flex flex-col justify-center">
+                <AnimatePresence mode="wait">
+                  <motion.div 
+                    key={currentTip}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.5 }}
+                    className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/20"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="text-2xl flex-shrink-0">{healthSuggestions[currentTip].icon}</span>
+                      <div className="flex-1">
+                        <p className="text-sm font-medium mb-2 leading-relaxed">{healthSuggestions[currentTip].text}</p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-emerald-100 text-xs font-medium px-2 py-1 bg-white/10 rounded-full">
+                            {healthSuggestions[currentTip].category}
+                          </span>
+                          <span className="text-emerald-100 text-xs">
+                            {healthSuggestions[currentTip].duration}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
               
               <div className="flex justify-center gap-1 mt-4">
                 {healthSuggestions.map((_, index) => (
@@ -1825,6 +1610,9 @@ const DashboardSection: React.FC<{
           </motion.div>
         </div>
       </div>
+
+      {/* Professional Recharts Graph */}
+      <MoodLineGraph moodEntries={moodEntries} />
 
       {/* Enhanced Therapy Tools Section */}
       <motion.div 
@@ -1929,35 +1717,17 @@ const DashboardSection: React.FC<{
   );
 };
 
-// ... (rest of the components remain the same as in your original code)
-
 // Enhanced Menu Items with Gradients
+// Enhanced Menu Items with Gradients (Updated - removed Mood Tracker and Mood Analysis)
 const menuItems: MenuItem[] = [
   { 
     title: "Dashboard", 
-    url: "/Mental-Health-dasboard", 
+    url: "/Mental-Health", 
     icon: Home,
     component: DashboardSection,
     description: "Overview of your mental health journey",
     badge: "Active",
     gradient: "from-blue-400 to-cyan-500"
-  },
-  { 
-    title: "Mood Tracker", 
-    url: "/Mood-Tracker", 
-    icon: Brain,
-    component: MoodTracker,
-    description: "Track and analyze your daily moods",
-    badge: "New",
-    gradient: "from-purple-400 to-pink-500"
-  },
-  { 
-    title: "Mood Analysis", 
-    url: "/mood-analysis", 
-    icon: BarChart3,
-    component: DashboardSection,
-    description: "View your mood patterns and insights",
-    gradient: "from-green-400 to-emerald-500"
   },
   { 
     title: "Therapists", 
@@ -2010,7 +1780,7 @@ const menuItems: MenuItem[] = [
   },
 ];
 
-// Enhanced Sidebar Component
+// Enhanced Sidebar Component - RESTORED POSITION
 const EnhancedSidebar: React.FC<{
   isOpen: boolean;
   toggleSidebar: () => void;
@@ -2176,7 +1946,7 @@ const Mentalhealthhome: React.FC = () => {
     <ThemeProvider>
       <Layout>
         <div className="flex min-h-screen bg-gradient-to-br from-indigo-25 via-white to-purple-25">
-          {/* Enhanced Hamburger Menu Button */}
+          {/* Enhanced Hamburger Menu Button - RESTORED POSITION */}
           <motion.button
             className="fixed top-24 left-6 z-50 bg-white/90 backdrop-blur-sm p-4 rounded-2xl shadow-2xl border border-white/50 hover:shadow-3xl transition-all"
             onClick={toggleSidebar}
@@ -2222,9 +1992,6 @@ const Mentalhealthhome: React.FC = () => {
               </motion.div>
             </AnimatePresence>
           </motion.main>
-          
-          {/* AI Counseling Bot */}
-          <Aicounselingbot />
         </div>
       </Layout>
     </ThemeProvider>

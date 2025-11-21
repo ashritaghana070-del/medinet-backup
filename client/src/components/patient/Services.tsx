@@ -324,11 +324,7 @@ const HealthCarousel = () => {
           </div>
         </section>
 
-        {/* Specialists Section */}
-        <section>
-          <Specialties />
-        </section>
-
+      
         {/* Patient Categories */}
         <section className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 py-16">
           <div className="container mx-auto px-4">

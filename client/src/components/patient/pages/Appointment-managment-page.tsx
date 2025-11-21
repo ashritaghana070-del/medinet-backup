@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '../api'; // Import Axios instance
+import api from '../api';
 import { Calendar, Clock, MapPin, CheckCircle, MessageSquare, QrCode, Video, Stethoscope, Brain, Building, Search, ArrowLeft, Download, Home, Users } from 'lucide-react';
 
 interface Appointment {
@@ -43,298 +43,162 @@ const AppointmentManagement: React.FC = () => {
   const [messageContent, setMessageContent] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [userId] = useState('user123');
+  const [loading, setLoading] = useState(true);
 
-  // Mock data with hospital names, clinic names, and location details
+  // Load appointments from localStorage and combine with mock data
   useEffect(() => {
-    const mockAppointments: Appointment[] = [
-      {
-        _id: '1',
-        doctorId: 'doc1',
-        doctorName: 'Dr. Sarah Johnson',
-        specialty: 'Cardiology',
-        category: 'hospital',
-        date: '2024-12-20',
-        timePeriod: '10:00 AM - 11:00 AM',
-        type: 'in-person',
-        status: 'confirmed',
-        patient: { name: 'John Doe', phone: '+1234567890' },
-        payment: { method: 'Credit Card', amount: 150, status: 'completed' },
-        bookingMethod: 'hospital-booking',
-        location: {
-          name: 'City General Hospital',
-          type: 'hospital',
-          address: '123 Medical Center Dr, New York, NY'
-        }
-      },
-      {
-        _id: '2',
-        doctorId: 'doc2',
-        doctorName: 'Dr. Mike Chen',
-        specialty: 'Dermatology',
-        category: 'doctor',
-        date: '2024-12-18',
-        timePeriod: '2:00 PM - 3:00 PM',
-        type: 'virtual',
-        status: 'confirmed',
-        patient: { name: 'John Doe', phone: '+1234567890' },
-        payment: { method: 'PayPal', amount: 120, status: 'completed' },
-        bookingMethod: 'direct-doctor',
-        location: {
-          name: 'Virtual Consultation',
-          type: 'virtual'
-        }
-      },
-      {
-        _id: '3',
-        doctorId: 'doc3',
-        doctorName: 'Dr. Emily Davis',
-        specialty: 'Psychiatry',
-        category: 'mental-health',
-        date: '2024-12-15',
-        timePeriod: '4:00 PM - 5:00 PM',
-        type: 'virtual',
-        status: 'completed',
-        patient: { name: 'John Doe', phone: '+1234567890', notes: 'Follow-up session' },
-        payment: { method: 'Insurance', amount: 200, status: 'completed' },
-        bookingMethod: 'mental-health-platform',
-        location: {
-          name: 'Mind Wellness Center',
-          type: 'clinic',
-          address: '456 Therapy Lane, Boston, MA'
-        }
-      },
-      {
-        _id: '4',
-        doctorId: 'doc4',
-        doctorName: 'Dr. Robert Wilson',
-        specialty: 'General Medicine',
-        category: 'hospital',
-        date: '2024-12-10',
-        timePeriod: '9:00 AM - 10:00 AM',
-        type: 'in-person',
-        status: 'completed',
-        patient: { name: 'John Doe', phone: '+1234567890' },
-        payment: { method: 'Credit Card', amount: 100, status: 'completed' },
-        bookingMethod: 'hospital-booking',
-        location: {
-          name: 'Community Health Hospital',
-          type: 'hospital',
-          address: '789 Health Ave, Chicago, IL'
-        }
-      },
-      {
-        _id: '5',
-        doctorId: 'doc5',
-        doctorName: 'Dr. Lisa Park',
-        specialty: 'Psychology',
-        category: 'mental-health',
-        date: '2024-12-25',
-        timePeriod: '11:00 AM - 12:00 PM',
-        type: 'virtual',
-        status: 'confirmed',
-        patient: { name: 'John Doe', phone: '+1234567890' },
-        payment: { method: 'Credit Card', amount: 180, status: 'pending' },
-        bookingMethod: 'chatbot-referral',
-        location: {
-          name: 'Virtual Session',
-          type: 'virtual'
-        }
-      },
-      {
-        _id: '6',
-        doctorId: 'doc6',
-        doctorName: 'Dr. James Miller',
-        specialty: 'Pediatrics',
-        category: 'doctor',
-        date: '2024-12-22',
-        timePeriod: '3:00 PM - 4:00 PM',
-        type: 'in-person',
-        status: 'confirmed',
-        patient: { name: 'John Doe', phone: '+1234567890' },
-        payment: { method: 'Insurance', amount: 90, status: 'completed' },
-        bookingMethod: 'direct-doctor',
-        location: {
-          name: 'Kids Care Clinic',
-          type: 'clinic',
-          address: '321 Pediatric St, Miami, FL'
-        }
-      },
-      {
-        _id: '7',
-        doctorId: 'doc7',
-        doctorName: 'Dr. Maria Garcia',
-        specialty: 'Orthopedics',
-        category: 'hospital',
-        date: '2024-12-28',
-        timePeriod: '1:00 PM - 2:00 PM',
-        type: 'in-person',
-        status: 'confirmed',
-        patient: { name: 'John Doe', phone: '+1234567890' },
-        payment: { method: 'Credit Card', amount: 200, status: 'pending' },
-        bookingMethod: 'hospital-booking',
-        location: {
-          name: 'Advanced Orthopedic Center',
-          type: 'hospital',
-          address: '654 Bone St, Los Angeles, CA'
-        }
-      },
-      {
-        _id: '8',
-        doctorId: 'doc8',
-        doctorName: 'Dr. David Kim',
-        specialty: 'Dentistry',
-        category: 'doctor',
-        date: '2024-12-30',
-        timePeriod: '10:30 AM - 11:30 AM',
-        type: 'in-person',
-        status: 'confirmed',
-        patient: { name: 'John Doe', phone: '+1234567890' },
-        payment: { method: 'Cash', amount: 80, status: 'pending' },
-        bookingMethod: 'direct-doctor',
-        location: {
-          name: 'Smile Dental Clinic',
-          type: 'personal-clinic',
-          address: '987 Tooth Ave, Seattle, WA'
-        }
-      },
-      {
-        _id: '9',
-        doctorId: 'doc9',
-        doctorName: 'Dr. Amanda White',
-        specialty: 'Psychotherapy',
-        category: 'mental-health',
-        date: '2024-12-17',
-        timePeriod: '5:00 PM - 6:00 PM',
-        type: 'virtual',
-        status: 'completed',
-        patient: { name: 'John Doe', phone: '+1234567890' },
-        payment: { method: 'Credit Card', amount: 150, status: 'completed' },
-        bookingMethod: 'mental-health-platform',
-        location: {
-          name: 'Online Therapy Session',
-          type: 'virtual'
-        }
-      },
-      {
-        _id: '10',
-        doctorId: 'doc10',
-        doctorName: 'Dr. Richard Brown',
-        specialty: 'General Surgery',
-        category: 'hospital',
-        date: '2024-12-19',
-        timePeriod: '8:00 AM - 9:00 AM',
-        type: 'in-person',
-        status: 'confirmed',
-        patient: { name: 'John Doe', phone: '+1234567890' },
-        payment: { method: 'Insurance', amount: 300, status: 'completed' },
-        bookingMethod: 'hospital-booking',
-        location: {
-          name: 'Metropolitan Surgical Center',
-          type: 'hospital',
-          address: '147 Surgery Blvd, Houston, TX'
-        }
-      },
-      {
-        _id: '11',
-        doctorId: 'doc11',
-        doctorName: 'Dr. Susan Lee',
-        specialty: 'Nutrition',
-        category: 'doctor',
-        date: '2024-12-23',
-        timePeriod: '2:30 PM - 3:30 PM',
-        type: 'virtual',
-        status: 'confirmed',
-        patient: { name: 'John Doe', phone: '+1234567890' },
-        payment: { method: 'PayPal', amount: 95, status: 'pending' },
-        bookingMethod: 'direct-doctor',
-        location: {
-          name: 'Virtual Nutrition Consult',
-          type: 'virtual'
-        }
-      },
-      {
-        _id: '12',
-        doctorId: 'doc12',
-        doctorName: 'Dr. Kevin Patel',
-        specialty: 'Cardiology',
-        category: 'hospital',
-        date: '2024-12-24',
-        timePeriod: '11:00 AM - 12:00 PM',
-        type: 'in-person',
-        status: 'confirmed',
-        patient: { name: 'John Doe', phone: '+1234567890' },
-        payment: { method: 'Credit Card', amount: 175, status: 'completed' },
-        bookingMethod: 'hospital-booking',
-        location: {
-          name: 'Heart Care Institute',
-          type: 'hospital',
-          address: '258 Cardiac Rd, Phoenix, AZ'
-        }
-      },
-      {
-        _id: '13',
-        doctorId: 'doc13',
-        doctorName: 'Dr. Jennifer Taylor',
-        specialty: 'Physical Therapy',
-        category: 'doctor',
-        date: '2024-12-26',
-        timePeriod: '4:00 PM - 5:00 PM',
-        type: 'in-person',
-        status: 'confirmed',
-        patient: { name: 'John Doe', phone: '+1234567890' },
-        payment: { method: 'Insurance', amount: 120, status: 'pending' },
-        bookingMethod: 'direct-doctor',
-        location: {
-          name: 'Movement Therapy Clinic',
-          type: 'clinic',
-          address: '369 Recovery St, Denver, CO'
-        }
-      },
-      {
-        _id: '14',
-        doctorId: 'doc14',
-        doctorName: 'Dr. Thomas Clark',
-        specialty: 'Psychiatry',
-        category: 'mental-health',
-        date: '2024-12-27',
-        timePeriod: '3:30 PM - 4:30 PM',
-        type: 'virtual',
-        status: 'confirmed',
-        patient: { name: 'John Doe', phone: '+1234567890' },
-        payment: { method: 'Credit Card', amount: 220, status: 'pending' },
-        bookingMethod: 'chatbot-referral',
-        location: {
-          name: 'Online Psychiatric Evaluation',
-          type: 'virtual'
-        }
-      },
-      {
-        _id: '15',
-        doctorId: 'doc15',
-        doctorName: 'Dr. Nancy Adams',
-        specialty: 'Dermatology',
-        category: 'doctor',
-        date: '2024-12-29',
-        timePeriod: '1:30 PM - 2:30 PM',
-        type: 'in-person',
-        status: 'confirmed',
-        patient: { name: 'John Doe', phone: '+1234567890' },
-        payment: { method: 'Cash', amount: 110, status: 'pending' },
-        bookingMethod: 'direct-doctor',
-        location: {
-          name: 'Skin Health Center',
-          type: 'personal-clinic',
-          address: '753 Skin Care Ave, Atlanta, GA'
-        }
-      }
-    ];
+    const loadAppointments = () => {
+      setLoading(true);
+      
+      // Try to get appointments from localStorage first
+      const storedAppointments = localStorage.getItem('userAppointments');
+      let userAppointments: Appointment[] = [];
 
-    // Generate QR codes only for in-person appointments
-    const appointmentsWithQR = mockAppointments.map((appointment) => ({
-      ...appointment,
-      qrCode: appointment.type === 'in-person' ? generateQRCodeData(appointment) : undefined
-    }));
-    setAppointments(appointmentsWithQR);
+      if (storedAppointments) {
+        userAppointments = JSON.parse(storedAppointments);
+      }
+
+      
+      if (userAppointments.length < 5) {
+        const mockAppointments: Appointment[] = [
+          {
+            _id: '1',
+            doctorId: 'doc1',
+            doctorName: 'Dr. Sarah Johnson',
+            specialty: 'Cardiology',
+            category: 'hospital',
+            date: '2024-12-20',
+            timePeriod: '10:00 AM - 11:00 AM',
+            type: 'in-person',
+            status: 'confirmed',
+            patient: { name: 'plaban mohanty', phone: '+1234567890' },
+            payment: { method: 'Credit Card', amount: 150, status: 'completed' },
+            bookingMethod: 'hospital-booking',
+            location: {
+              name: 'City General Hospital',
+              type: 'hospital',
+              address: '123 Medical Center Dr, New York, NY'
+            }
+          },
+          {
+            _id: '2',
+            doctorId: 'doc2',
+            doctorName: 'Dr. Mike Chen',
+            specialty: 'Dermatology',
+            category: 'doctor',
+            date: '2024-12-18',
+            timePeriod: '2:00 PM - 3:00 PM',
+            type: 'virtual',
+            status: 'confirmed',
+            patient: { name: 'plaban mohanty', phone: '+1234567890' },
+            payment: { method: 'PayPal', amount: 120, status: 'completed' },
+            bookingMethod: 'direct-doctor',
+            location: {
+              name: 'Virtual Consultation',
+              type: 'virtual'
+            }
+          },
+          {
+            _id: '3',
+            doctorId: 'doc3',
+            doctorName: 'Dr. Emily Davis',
+            specialty: 'Psychiatry',
+            category: 'mental-health',
+            date: '2024-12-15',
+            timePeriod: '4:00 PM - 5:00 PM',
+            type: 'virtual',
+            status: 'completed',
+            patient: { name: 'plaban mohanty', phone: '+1234567890', notes: 'Follow-up session' },
+            payment: { method: 'Insurance', amount: 200, status: 'completed' },
+            bookingMethod: 'mental-health-platform',
+            location: {
+              name: 'Mind Wellness Center',
+              type: 'clinic',
+              address: '456 Therapy Lane, Boston, MA'
+            }
+          },
+          {
+            _id: '4',
+            doctorId: 'doc4',
+            doctorName: 'Dr. Robert Wilson',
+            specialty: 'General Medicine',
+            category: 'hospital',
+            date: '2024-12-10',
+            timePeriod: '9:00 AM - 10:00 AM',
+            type: 'in-person',
+            status: 'completed',
+            patient: { name: 'plaban mohanty', phone: '+1234567890' },
+            payment: { method: 'Credit Card', amount: 100, status: 'completed' },
+            bookingMethod: 'hospital-booking',
+            location: {
+              name: 'Community Health Hospital',
+              type: 'hospital',
+              address: '789 Health Ave, Chicago, IL'
+            }
+          },
+          {
+            _id: '5',
+            doctorId: 'doc5',
+            doctorName: 'Dr. Lisa Park',
+            specialty: 'Psychology',
+            category: 'mental-health',
+            date: '2024-12-25',
+            timePeriod: '11:00 AM - 12:00 PM',
+            type: 'virtual',
+            status: 'confirmed',
+            patient: { name: 'plaban mohanty', phone: '+1234567890' },
+            payment: { method: 'Credit Card', amount: 180, status: 'pending' },
+            bookingMethod: 'chatbot-referral',
+            location: {
+              name: 'Virtual Session',
+              type: 'virtual'
+            }
+          }
+        ];
+
+        // Generate QR codes for in-person appointments in mock data
+        const mockAppointmentsWithQR = mockAppointments.map((appointment) => ({
+          ...appointment,
+          qrCode: appointment.type === 'in-person' ? generateQRCodeData(appointment) : undefined
+        }));
+
+        // Combine stored appointments with mock data, remove duplicates by _id
+        const allAppointments = [...userAppointments, ...mockAppointmentsWithQR];
+        const uniqueAppointments = allAppointments.filter((appointment, index, self) => 
+          index === self.findIndex(a => a._id === appointment._id)
+        );
+
+        setAppointments(uniqueAppointments);
+        
+        // Store combined data in localStorage for future use
+        localStorage.setItem('userAppointments', JSON.stringify(uniqueAppointments));
+      } else {
+        // Use only stored appointments
+        const appointmentsWithQR = userAppointments.map((appointment) => ({
+          ...appointment,
+          qrCode: appointment.type === 'in-person' && !appointment.qrCode ? generateQRCodeData(appointment) : appointment.qrCode
+        }));
+        setAppointments(appointmentsWithQR);
+      }
+      
+      setLoading(false);
+    };
+
+    loadAppointments();
+
+    // Listen for storage events to update when new appointments are added from other tabs
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'userAppointments' && e.newValue) {
+        const updatedAppointments = JSON.parse(e.newValue);
+        setAppointments(updatedAppointments);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
   }, []);
 
   // Generate QR code data only for in-person appointments
@@ -375,6 +239,7 @@ const AppointmentManagement: React.FC = () => {
 
       return (isUpcoming || isPast || isCancelled) && categoryMatch && searchMatch;
     })
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()) // Sort by date
     .slice(0, 15); // Limit to maximum 15 appointments
 
   // Category configuration
@@ -394,10 +259,25 @@ const AppointmentManagement: React.FC = () => {
   const handleCancel = async (appointment: Appointment) => {
     if (window.confirm(`Are you sure you want to cancel your appointment with ${appointment.doctorName}?`)) {
       try {
-        const response = await api.put(`/appointments/${appointment._id}/cancel`);
+        // Update appointment status to cancelled
+        const updatedAppointment = { ...appointment, status: 'cancelled' as const };
+        
+        // Update local state
         setAppointments((prev) =>
-          prev.map((a) => (a._id === appointment._id ? response.data.appointment : a))
+          prev.map((a) => (a._id === appointment._id ? updatedAppointment : a))
         );
+        
+        // Update localStorage
+        const storedAppointments = JSON.parse(localStorage.getItem('userAppointments') || '[]');
+        const updatedStoredAppointments = storedAppointments.map((a: Appointment) => 
+          a._id === appointment._id ? updatedAppointment : a
+        );
+        localStorage.setItem('userAppointments', JSON.stringify(updatedStoredAppointments));
+        
+        // If you have a backend API, you would call it here:
+        // const response = await api.put(`/appointments/${appointment._id}/cancel`);
+        
+        alert('Appointment cancelled successfully.');
       } catch (error) {
         console.error('Error cancelling appointment:', error);
         alert('Failed to cancel appointment. Please try again.');
@@ -473,6 +353,30 @@ const AppointmentManagement: React.FC = () => {
       default: return type;
     }
   };
+
+  const getDaysUntilAppointment = (date: string): string => {
+    const appointmentDate = new Date(date);
+    const today = new Date();
+    const timeDiff = appointmentDate.getTime() - today.getTime();
+    const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+    
+    if (daysDiff === 0) return 'Today';
+    if (daysDiff === 1) return 'Tomorrow';
+    if (daysDiff > 1) return `In ${daysDiff} days`;
+    if (daysDiff === -1) return 'Yesterday';
+    return `${Math.abs(daysDiff)} days ago`;
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading your appointments...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
@@ -657,17 +561,22 @@ const AppointmentManagement: React.FC = () => {
                         {getBookingMethodText(appointment.bookingMethod)}
                       </span>
                     </div>
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        appointment.status === 'confirmed'
-                          ? 'bg-green-100 text-green-700'
-                          : appointment.status === 'completed'
-                          ? 'bg-blue-100 text-blue-700'
-                          : 'bg-red-100 text-red-700'
-                      }`}
-                    >
-                      {appointment.status}
-                    </span>
+                    <div className="flex flex-col items-end gap-1">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-medium ${
+                          appointment.status === 'confirmed'
+                            ? 'bg-green-100 text-green-700'
+                            : appointment.status === 'completed'
+                            ? 'bg-blue-100 text-blue-700'
+                            : 'bg-red-100 text-red-700'
+                        }`}
+                      >
+                        {appointment.status}
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        {getDaysUntilAppointment(appointment.date)}
+                      </span>
+                    </div>
                   </div>
                   
                   <h3 className="text-xl font-bold text-gray-900 mt-2">{appointment.doctorName}</h3>
@@ -694,7 +603,12 @@ const AppointmentManagement: React.FC = () => {
                   <div className="grid grid-cols-2 gap-4 text-sm mb-4">
                     <div className="flex items-center space-x-2">
                       <Calendar className="w-4 h-4 text-gray-400" />
-                      <span>{new Date(appointment.date).toLocaleDateString()}</span>
+                      <span>{new Date(appointment.date).toLocaleDateString('en-US', { 
+                        weekday: 'short', 
+                        year: 'numeric', 
+                        month: 'short', 
+                        day: 'numeric' 
+                      })}</span>
                     </div>
                     <div className="flex items-center space-x-2">
                       <Clock className="w-4 h-4 text-gray-400" />
@@ -727,7 +641,7 @@ const AppointmentManagement: React.FC = () => {
                           className={`px-2 py-1 rounded-full text-xs ${
                             appointment.payment.status === 'completed'
                               ? 'bg-green-100 text-green-700'
-                              : appointment.status === 'pending'
+                              : appointment.payment.status === 'pending'
                               ? 'bg-yellow-100 text-yellow-700'
                               : 'bg-red-100 text-red-700'
                           }`}

@@ -475,30 +475,30 @@ const Navbar: React.FC = () => {
                         text: "Mental Health",
                         description: "Therapy & counseling",
                       },
+                      // {
+                      //   to: "/doctor-finder",
+                      //   icon: Stethoscope,
+                      //   text: "Find a Doctor",
+                      //   description: "Specialist search",
+                      // },
                       {
-                        to: "/doctor-finder",
-                        icon: Stethoscope,
-                        text: "Find a Doctor",
-                        description: "Specialist search",
-                      },
-                      {
-                        to: "/appointment-booking",
+                        to: "/medical-booking",
                         icon: Calendar,
                         text: "Appointments",
-                        description: "Book consultations",
+                        description: "Nearby facilities",
                       },
-                         {
-                      to: "/clinic-info",
-                      icon: Building2,
-                      text: "Clinics",
-                      description: "Local clinics",
-                    },
-                    {
-                      to: "/hospital-info",
-                      icon: Building,
-                      text: "Hospitals",
-                      description: "Nearby facilities",
-                    },
+                    //      {
+                    //   to: "/clinic-info",
+                    //   icon: Building2,
+                    //   text: "Clinics",
+                    //   description: "Local clinics",
+                    // },
+                    // {
+                    //   to: "/hospital-info",
+                    //   icon: Building,
+                    //   text: "Hospitals",
+                    //   description: "Nearby facilities",
+                    // },
 
                       {
                         to: "/blood-bank-success",
@@ -525,12 +525,12 @@ const Navbar: React.FC = () => {
                   <MobileDropdown
                     title="Resources"
                     items={[
-                      {
-                        to: "/health-blogs",
-                        icon: BookOpen,
-                        text: "Health Blogs",
-                        description: "Latest articles",
-                      },
+                      // {
+                      //   to: "/health-blogs",
+                      //   icon: BookOpen,
+                      //   text: "Health Blogs",
+                      //   description: "Latest articles",
+                      // },
                       {
                         to: "/health-tips",
                         icon: Bell,

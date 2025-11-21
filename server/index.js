@@ -41,6 +41,18 @@ if (missingEnvVars.length > 0) {
 const app = express();
 const server = http.createServer(app);
 
+// Configure CORS
+// const corsOptions = {
+//   origin: [
+//     'http://localhost:5173', // Existing frontend
+//     'http://localhost:5200', // New admin frontend
+//     process.env.CLIENT_URL,
+//   ].filter(Boolean),
+//   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+//   allowedHeaders: ['Content-Type', 'Authorization'],
+//   credentials: true,
+//   optionsSuccessStatus: 200,
+// };
 
 const corsOptions = {
   origin: (origin, callback) => callback(null, true), // dynamically allow any origin

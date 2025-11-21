@@ -10,16 +10,11 @@ const Specialties = () => {
       <div className="container mx-auto px-4 py-12">
         {/* Header Section */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-foreground mb-4">
-            Find Specialists by Department
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Connect with the right healthcare professionals for your specific needs
-          </p>
+          
         </div>
 
         {/* Specialty Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-6">
           {specialties.slice(0, 10).map((specialty) => {
             const IconComponent = specialty.icon;
             return (

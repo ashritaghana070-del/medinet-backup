@@ -19,7 +19,6 @@ import Pharma from "./components/patient/pharma/pharamacypage";
 import Contact from "./components/patient/pages/Contact";
 import HealthBlogs from "./components/patient/pharmacy/HealthBlogs";
 import HealthTips from "./components/patient/pharmacy/HealthTips";
-import AppointmentBooking from "./components/patient/pages/AppointmentBooking";
 import ReportUpload from "./components/patient/pages/ReportUpload";
 import OnlineConsultation from "./components/patient/pages/OnlineConsultation";
 import LabTestBooking from "./components/patient/pages/LabTestBooking";
@@ -69,7 +68,7 @@ import Chronicdeseaselearnmore from "./components/patient/pages/ChronicDisease-M
 import Specilaziedtreatmentleartnmore from "./components/patient/pages/SpecializedTreatment-learn-more";
 import Preventivecarelearnmore from "./components/patient/pages/PreventiveCare-morelearn";
 import Specialties from "./components/patient/pharmacy/specalist-department/DD-Specialties";
-
+import MedicalNavigationfrom from"./components/patient/pharmacy/medical-navigation.tsx";
 import BloodBankIndex from "./components/patient/pharmacy/blood-bank/bloodbankindex";
 import MedicineFinder from "./components/patient/pharma/medicine-finder";
 import PharmaCustomercare from "./components/patient/pharma/pharma-pages/pharma-Customer-Service";
@@ -82,7 +81,7 @@ import PersonVisitBooking from "./components/patient/pages/person-visit-booking"
 import Currentcondition from "./components/patient/pages/current-condition";
 import AppointmentManagement from "./components/patient/pages/Appointment-managment-page";
 import ReportManagementPage from "./components/patient/pages/Report-management";
-
+import DoctorInfo from "./components/patient/pharmacy/doctor-info.tsx";
 // mental health routes
 import MoodAnalysis from "./components/patient/mental-health/mood-analysis";
 import MoodTracker from "./components/patient/mental-health/MoodTracker";
@@ -104,10 +103,6 @@ import SpecialityDoctorProfile from "./components/patient/pharmacy/specalist-dep
 import BookingPage from "./components/patient/pharmacy/specalist-department/BookingPage";
 import PaymentPage from "./components/patient/pharmacy/specalist-department/PaymentPage";
 import BookingSuccess from "./components/patient/pharmacy/specalist-department/BookingSuccess";
-
-// Hospital and Clinic Pages
-import AplloContent from "./components/patient/pharmacy/hospitals-details/apollo/apollo";
-import ARMaternityClinic from "./components/patient/pharmacy/hospitals-details/care/A.R.Maternity-Clinic";
 
 
 
@@ -242,7 +237,6 @@ const patientRoutes: AppRoute[] = [
   { path: "/pharmacy-new", element: <Pharma /> },
   { path: "/health-blogs", element: <HealthBlogs /> },
   { path: "/health-tips", element: <HealthTips /> },
-  { path: "/appointment-booking", element: <AppointmentBooking /> },
   { path: "/report-upload", element: <ReportUpload /> },
   { path: "/find-healthcare", element: <Findhealthcare /> },
   { path: "/lab-test-booking", element: <LabTestBooking /> },
@@ -267,6 +261,9 @@ const patientRoutes: AppRoute[] = [
     path: "/Specilazied-learn-more",
     element: <Specilaziedtreatmentleartnmore />,
   },
+    { path: "/medical-booking", element: <MedicalNavigationfrom  /> },
+
+
   { path: "/Preventive-care-learn-more", element: <Preventivecarelearnmore /> },
   { path: "/pharmaProfile-page", element: <PharmacyProfilePage /> },
   { path: "/blood-bank-success", element: <BloodBankIndex /> },
@@ -283,6 +280,7 @@ const patientRoutes: AppRoute[] = [
    { path: "/report-management", element: <ReportManagementPage /> },
 
   // Specialist Department Routes
+  { path: "/doctor-info", element: <DoctorInfo/> },
   { path: "/specialties", element: <Specialties /> },
   { path: "/specialties-index", element: <Specialityindex /> },
   { path: "/all-specialties", element: <AllSpecialties /> },
@@ -291,7 +289,7 @@ const patientRoutes: AppRoute[] = [
   { path: "/book/:id", element: <BookingPage /> },
   { path: "/payment/:id", element: <PaymentPage /> },
   { path: "/specialty-booking-success", element: <BookingSuccess /> },
-
+   
   // Mental Health Routes
 
   { path: "/mood-analysis", element: <MoodAnalysis /> },
@@ -320,7 +318,7 @@ const hospitalandclinicRoutes: AppRoute[] = [
   // { path: "/AIIMS-Dashboard", element: <AIIMSDashboard /> },
   // { path: "/SCB-Dashboard", element: <SCBDashboard /> },
 
-  { path: "/AR-Clinic", element: <ARMaternityClinic /> },
+
   { path: "/emergency-booking", element: <EmergencyBooking/> },
   
 

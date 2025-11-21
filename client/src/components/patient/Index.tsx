@@ -245,7 +245,7 @@ export default function Home() {
                       Your Health, Our Priority.
                     </h1>
                     <p className="text-xl text-gray-700 leading-relaxed">
-                      Wellify is an all-in-one HealthTech platform integrating
+                      Medinet+ is an all-in-one HealthTech platform integrating
                       AI-powered care, hospital management, and emergency
                       support.
                     </p>
