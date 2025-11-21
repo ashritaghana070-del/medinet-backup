@@ -10,10 +10,15 @@ import helmet from 'helmet';
 import hpp from 'hpp';
 
 // Import routes
-import doctorRoutes from './routes/doctorRoutes.js';
+// import doctorRoutes from './routes/doctorRoutes.js';
 import patientRoutes from './routes/patientRoutes.js';
-import appointmentRoutes from './routes/AppointmentBookingRoutes.js';
+// import appointmentRoutes from './routes/AppointmentBookingRoutes.js';
 import serviceProviderRoutes from './routes/ServiceRoutes.js';
+
+// Appointment Routes
+import appointmentRoutes from './Appointment/AppointmentRoutes/appointmentRoutes.js';
+import doctorRoutes from './Appointment/AppointmentRoutes/doctorRoutes.js';
+import hospitalRoutes from './Appointment/AppointmentRoutes/hospitalRoutes.js';
 
 // Load environment variables FIRST
 dotenv.config();
@@ -41,18 +46,29 @@ if (missingEnvVars.length > 0) {
 const app = express();
 const server = http.createServer(app);
 
-// Configure CORS
-// const corsOptions = {
-//   origin: [
-//     'http://localhost:5173', // Existing frontend
-//     'http://localhost:5200', // New admin frontend
-//     process.env.CLIENT_URL,
-//   ].filter(Boolean),
-//   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-//   allowedHeaders: ['Content-Type', 'Authorization'],
-//   credentials: true,
-//   optionsSuccessStatus: 200,
-// };
+
+// Add this debug line
+// Add these debug lines after your imports
+console.log('🔍 DEBUG - Checking route imports:');
+console.log('appointmentRoutes path:', import.meta.url);
+console.log('Routes loaded:', {
+  appointmentRoutes: !!appointmentRoutes,
+  doctorRoutes: !!doctorRoutes,
+  hospitalRoutes: !!hospitalRoutes
+});
+
+// Add this test route to verify routing works
+app.get('/api/debug', (req, res) => {
+  res.json({ 
+    message: 'Debug route works!',
+    routes: {
+      appointments: '/api/appointments',
+      doctors: '/api/doctors', 
+      hospitals: '/api/hospitals'
+    }
+  });
+});
+
 
 const corsOptions = {
   origin: (origin, callback) => callback(null, true), // dynamically allow any origin
@@ -92,12 +108,14 @@ app.use('/api/auth', authLimiter);
 app.use('/api', apiLimiter);
 
 // Use routes
-app.use('/api/doctors', doctorRoutes);
-app.use('/api/patients', patientRoutes);
 app.use('/api/appointments', appointmentRoutes);
+app.use('/api/doctors', doctorRoutes);
+app.use('/api/hospitals', hospitalRoutes);
+
+// ...  ...
+app.use('/api/patients', patientRoutes);
 app.use('/api/services', serviceProviderRoutes);
 
-// Initialize Socket.IO with CORS configuration
 const io = new Server(server, {
   cors: corsOptions,
 });

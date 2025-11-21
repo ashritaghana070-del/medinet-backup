@@ -26,7 +26,10 @@ import {
   Sparkles,
   Zap,
   TrendingUp,
-  Eye
+  Eye,
+  ArrowRight,
+  Bed,
+  Locate
 } from "lucide-react";
 
 import { hospitals } from "./hospitalData.js";
@@ -419,49 +422,52 @@ const HospitalInfo = () => {
             {currentHospitals.map((hospital, index) => (
               <div
                 key={hospital.id}
-                className="group bg-white rounded-3xl shadow-xl hover:shadow-2xl transform hover:-translate-y-3 transition-all duration-500 overflow-hidden cursor-pointer border border-gray-100"
+                className="group bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden cursor-pointer border border-gray-200"
                 onClick={() => setSelectedHospital(hospital)}
               >
-                {/* Hospital Image with Overlays */}
-                <div className="relative overflow-hidden">
+                {/* Hospital Image with Clean Overlay */}
+                <div className="relative h-48 overflow-hidden">
                   <img
                     src={hospital.imageUrl}
                     alt={hospital.name}
-                    className="w-full h-56 object-cover group-hover:scale-110 transition-transform duration-700"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
                   
-                  {/* Rating Badge */}
-                  <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-lg">
-                    <div className="flex items-center space-x-1">
-                      <Star className="h-5 w-5 text-yellow-400 fill-current" />
-                      <span className="text-sm font-bold text-gray-900">
-                        {hospital.rating}
-                      </span>
+                  {/* Top Badges */}
+                  <div className="absolute top-4 left-4 right-4 flex justify-between items-start">
+                    {/* Rating */}
+                    <div className="bg-white/95 backdrop-blur-sm rounded-full px-3 py-1.5 shadow-lg">
+                      <div className="flex items-center space-x-1">
+                        <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                        <span className="text-sm font-semibold text-gray-900">
+                          {hospital.rating}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Emergency & Type */}
+                    <div className="flex flex-col gap-2 items-end">
+                      {hospital.emergency && (
+                        <div className="bg-red-500 text-white rounded-full px-3 py-1 text-xs font-semibold flex items-center gap-1">
+                          <Ambulance className="w-3 h-3" />
+                          Emergency
+                        </div>
+                      )}
+                      <div className={`rounded-full px-3 py-1 text-xs font-semibold text-white ${
+                        hospital.type === "Government" 
+                          ? "bg-green-600"
+                          : "bg-purple-600"
+                      }`}>
+                        {hospital.type}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Emergency Badge */}
-                  {hospital.emergency && (
-                    <div className="absolute top-4 left-4 bg-red-500 text-white rounded-2xl px-3 py-2 text-xs font-bold animate-pulse flex items-center gap-1">
-                      <Ambulance className="w-3 h-3" />
-                      24/7 Emergency
-                    </div>
-                  )}
-
-                  {/* Type Badge */}
-                  <div className={`absolute bottom-4 left-4 rounded-2xl px-4 py-2 text-xs font-bold text-white ${
-                    hospital.type === "Government" 
-                      ? "bg-green-500"
-                      : "bg-purple-500"
-                  }`}>
-                    {hospital.type}
-                  </div>
-
-                  {/* Distance Badge */}
+                  {/* Distance at Bottom */}
                   {hospital.distance && (
-                    <div className="absolute bottom-4 right-4 bg-blue-500 text-white rounded-2xl px-3 py-2 text-xs font-bold flex items-center gap-1">
-                      <Navigation className="w-3 h-3" />
+                    <div className="absolute bottom-4 left-4 bg-blue-600 text-white rounded-full px-3 py-1.5 text-xs font-semibold flex items-center gap-1">
+                      <Locate className="w-3 h-3" />
                       {hospital.distance}
                     </div>
                   )}
@@ -469,63 +475,66 @@ const HospitalInfo = () => {
 
                 {/* Hospital Details */}
                 <div className="p-6">
-                  <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors line-clamp-1">
-                    {hospital.name}
-                  </h3>
-
-                  <div className="space-y-3 text-sm text-gray-600 mb-4">
-                    <div className="flex items-center space-x-3">
-                      <MapPin className="h-4 w-4 text-blue-500 flex-shrink-0" />
-                      <span className="text-xs line-clamp-1">{hospital.address}</span>
-                    </div>
-
-                    <div className="flex items-center space-x-3">
-                      <Phone className="h-4 w-4 text-green-500 flex-shrink-0" />
-                      <span className="font-medium">{hospital.phone}</span>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <Users className="h-4 w-4 text-purple-500 flex-shrink-0" />
-                        <span>{hospital.beds} beds available</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Specialties */}
+                  {/* Hospital Name and Specialty */}
                   <div className="mb-4">
-                    <span className="inline-block bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full font-semibold">
-                      {hospital.specialty}
-                    </span>
+                    <h3 className="text-xl font-bold text-gray-900 mb-2 line-clamp-1 group-hover:text-blue-700 transition-colors">
+                      {hospital.name}
+                    </h3>
+                    <div className="flex items-center gap-2">
+                      <Stethoscope className="h-4 w-4 text-blue-600" />
+                      <span className="text-sm text-gray-600 font-medium">{hospital.specialty}</span>
+                    </div>
                   </div>
 
-                  {/* Departments */}
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    {hospital.departments.slice(0, 3).map(dept => (
-                      <span key={dept} className="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full border">
-                        {dept}
-                      </span>
-                    ))}
-                    {hospital.departments.length > 3 && (
-                      <span className="text-xs text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
-                        +{hospital.departments.length - 3} more
-                      </span>
-                    )}
+                  {/* Location and Contact */}
+                  <div className="space-y-3 mb-4">
+                    <div className="flex items-start gap-3">
+                      <MapPin className="h-4 w-4 text-gray-500 mt-0.5 flex-shrink-0" />
+                      <span className="text-sm text-gray-600 line-clamp-2">{hospital.address}</span>
+                    </div>
+                    
+                    <div className="flex items-center gap-3">
+                      <Phone className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                      <span className="text-sm font-medium text-gray-700">{hospital.phone}</span>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <Bed className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                      <span className="text-sm text-gray-600">{hospital.beds} beds available</span>
+                    </div>
+                  </div>
+
+                  {/* Key Departments */}
+                  <div className="mb-6">
+                    <div className="flex flex-wrap gap-2">
+                      {hospital.departments.slice(0, 2).map((dept, index) => (
+                        <span 
+                          key={index}
+                          className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 text-xs px-3 py-1.5 rounded-full border border-blue-200 font-medium"
+                        >
+                          {dept}
+                        </span>
+                      ))}
+                      {hospital.departments.length > 2 && (
+                        <span className="inline-flex items-center gap-1 bg-gray-100 text-gray-600 text-xs px-3 py-1.5 rounded-full font-medium">
+                          +{hospital.departments.length - 2} more
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="flex space-x-3">
+                  <div className="flex gap-3">
                     <Link
                       to={`/hospital/${hospital.slug}`}
                       state={{ hospital }}
-                      className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-xl font-semibold hover:shadow-lg transition-all duration-300 transform hover:scale-105 text-center flex items-center justify-center gap-2"
+                      className="flex-1 bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition-all duration-300 text-center flex items-center justify-center gap-2 group/btn"
                     >
-                      <Eye className="w-4 h-4" />
-                      View Details
+                      <span>View Details</span>
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-1" />
                     </Link>
-                    <button className="px-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-semibold hover:shadow-lg transition-all duration-300 transform hover:scale-105 flex items-center gap-2">
+                    <button className="px-4 bg-green-600 text-white rounded-xl font-semibold hover:bg-green-700 transition-all duration-300 flex items-center gap-2">
                       <Phone className="w-4 h-4" />
-                      Call
                     </button>
                   </div>
                 </div>
