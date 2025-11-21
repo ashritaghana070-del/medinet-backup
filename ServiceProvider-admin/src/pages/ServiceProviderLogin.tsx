@@ -168,16 +168,22 @@ const ServiceProviderLogin = () => {
 
         {/* Footer */}
         <div className="text-center mt-8 pt-6 border-t border-slate-100">
-          <p className="text-slate-600 text-sm">
-            New to MediNet+?{' '}
-            <a 
-              href="/service-provider/register" 
-              className="text-blue-600 hover:text-blue-700 font-medium transition-colors duration-200 hover:underline"
-            >
-              Register your practice
-            </a>
-          </p>
-        </div>
+  <p className="text-slate-600 text-sm">
+
+    <strong className="font-semibold">
+      Here to Register?
+    </strong>
+
+    <a 
+      href="/service-provider-signup" 
+      className="ml-1 text-blue-600 hover:text-blue-700 font-medium transition-colors duration-200 hover:underline"
+    >
+      Click Here
+    </a>
+
+  </p>
+</div>
+
       </div>
     </div>
   );
