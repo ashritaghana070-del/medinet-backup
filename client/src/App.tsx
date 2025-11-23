@@ -11,9 +11,9 @@ import { createContext, useContext, useState } from "react";
 import MedicalNavigation from './components/patient/pharmacy/medical-navigation';
 
 //Appointment Imports
-import HospitalAppointmentBooking from './components/patient/appointment/AppointmentBooking';
-import HospitalAppointmentConfirmation from './components/patient/appointment/AppointmentConfirmation';
-import HospitalMyAppointments from './components/patient/appointment/MyAppointments';
+import HospitalAppointmentBooking from './components/patient/hospital_appointment/AppointmentBooking.tsx';
+import HospitalAppointmentConfirmation from './components/patient/hospital_appointment/AppointmentConfirmation.tsx';
+import HospitalMyAppointments from './components/patient/hospital_appointment/MyAppointments.tsx';
 
 
 
@@ -115,18 +115,7 @@ import BookingPage from "./components/patient/pharmacy/specalist-department/Book
 import PaymentPage from "./components/patient/pharmacy/specalist-department/PaymentPage";
 import BookingSuccess from "./components/patient/pharmacy/specalist-department/BookingSuccess";
 
-// Hospital and Clinic Pages
-import AplloContent from "./components/patient/pharmacy/hospitals-details/apollo/DD-hospital-hero";
-import ARMaternityClinic from "./components/patient/pharmacy/hospitals-details/care/A.R.Maternity-Clinic";
 
-
-
-
-// Extra Links
-import DDmyappointment from "./components/patient/pharmacy/hospitals-details/apollo/DD-MyAppointments";
-import DDDashboard from "./components/patient/pharmacy/hospitals-details/apollo/DD-Dashboard";
-import AppointmentBookingPage from "./components/patient/pharmacy/hospitals-details/apollo/AppointmentBooking";
-import EmergencyBooking from "./components/patient/pharmacy/hospitals-details/apollo/Emergency-Booking";
 
 // Mock Authentication Context
 interface AuthContextType {
@@ -328,11 +317,7 @@ const patientRoutes: AppRoute[] = [
 const hospitalandclinicRoutes: AppRoute[] = [
   { path: "/hospital-info", element: <HospitalInfo /> },
   { path: "/hospital/:slug", element: <HospitalDetail /> },
-  { path: "/book-appointment/:doctorId", element: <AppointmentBookingPage /> },
-  { path: "/DD-my-appointment", element: <DDmyappointment /> },
-  { path: "/Apollo-Dashboard", element: <DDDashboard /> },
-  { path: "/AR-Clinic", element: <ARMaternityClinic /> },
-  { path: "/emergency-booking", element: <EmergencyBooking /> },
+ 
   { path: "/medical-booking", element: <MedicalNavigation /> },
   // Uncomment if you want MedicalNavigation to be the landing page
   // { path: "/", element: <MedicalNavigation /> },

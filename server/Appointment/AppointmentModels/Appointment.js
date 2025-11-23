@@ -14,15 +14,18 @@ const appointmentSchema = new mongoose.Schema({
   consultationType: { type: String, enum: ['in-person', 'video', 'audio'], required: true },
   symptoms: { type: String },
   payment: {
-    method: { type: String, required: true },
+    method: { 
+      type: String, 
+      enum: ['card', 'upi', 'cash'], // ✅ Added specific payment methods
+      required: true 
+    },
     amount: { type: Number, required: true }
   },
   appointmentId: { type: String, required: true, unique: true },
   status: { type: String, required: true }
 }, {
   timestamps: true,
-  collection: 'hospital_appointments' // ✅ Make sure this line is correct
+  collection: 'hospital_appointments'
 });
 
-// ✅ Make sure you have this export
 export default mongoose.model('Appointment', appointmentSchema);

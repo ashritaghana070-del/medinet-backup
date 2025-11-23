@@ -18,7 +18,10 @@ import {
   Users,
   Video,
   Monitor,
-  Home
+  Home,
+  CreditCard,
+  Wallet,
+  QrCode
 } from "lucide-react";
 
 // Mock doctors data - In real app, this would come from backend
@@ -91,6 +94,27 @@ const consultationTypeDetails = {
   }
 };
 
+const paymentMethods = {
+  cash: {
+    label: "Cash Payment",
+    description: "Pay in cash at the hospital",
+    icon: Wallet,
+    color: "green"
+  },
+  card: {
+    label: "Credit/Debit Card",
+    description: "Pay securely with your card",
+    icon: CreditCard,
+    color: "blue"
+  },
+  upi: {
+    label: "UPI Payment",
+    description: "Pay using UPI apps",
+    icon: QrCode,
+    color: "purple"
+  }
+};
+
 const AppointmentBooking = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -106,7 +130,13 @@ const AppointmentBooking = () => {
     department: "",
     doctor: "",
     consultationType: "",
-    symptoms: ""
+    symptoms: "",
+    paymentMethod: "",
+    cardNumber: "",
+    cardHolder: "",
+    expiryDate: "",
+    cvv: "",
+    upiId: ""
   });
 
   const [currentStep, setCurrentStep] = useState(1);
@@ -212,6 +242,19 @@ const AppointmentBooking = () => {
         appointmentTime: ""
       }));
     }
+
+    // Reset payment details when payment method changes
+    if (name === "paymentMethod") {
+      setFormData(prev => ({
+        ...prev,
+        paymentMethod: value,
+        cardNumber: "",
+        cardHolder: "",
+        expiryDate: "",
+        cvv: "",
+        upiId: ""
+      }));
+    }
   };
 
   const handleConsultationTypeSelect = (type) => {
@@ -221,94 +264,85 @@ const AppointmentBooking = () => {
     }));
   };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
-  
-  try {
-    const selectedDoctor = mockDoctors.find(doc => doc.id === parseInt(formData.doctor));
-    const consultationFee = selectedDoctor?.fees?.[formData.consultationType] || 0;
+  const handlePaymentMethodSelect = (method) => {
+    setFormData(prev => ({
+      ...prev,
+      paymentMethod: method
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     
-    const appointmentData = {
-      patientName: formData.patientName,
-      patientEmail: formData.patientEmail,
-      patientPhone: formData.patientPhone,
-      doctorName: selectedDoctor?.name || "Unknown Doctor",
-      hospitalName: hospital.name,
-      department: formData.department,
-      appointmentDate: formData.appointmentDate,
-      appointmentTime: formData.appointmentTime,
-      consultationType: formData.consultationType,
-      symptoms: formData.symptoms,
-      consultationFee: consultationFee
-    };
-
-    console.log('📤 Testing with simple-booking route...');
-
-    // ✅ USE SIMPLE ROUTE FIRST
-    const response = await fetch('http://localhost:4000/api/appointments/simple-booking', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(appointmentData)
-    });
-
-    const result = await response.json();
-    
-    if (response.ok) {
-      console.log('✅ SUCCESS: Simple route working!', result);
-      alert('✅ Backend connection successful! Data received.');
-    } else {
-      console.error('❌ Simple route error:', result);
-      alert(`Failed: ${result.error}`);
-    }
-
-  } catch (error) {
-    console.error('❌ Network error:', error);
-    alert('Network error: ' + error.message);
-  }
-};
-
-// Separate function for actual booking
-const tryActualBooking = async (appointmentData, selectedDoctor) => {
-  try {
-    const response = await fetch('http://localhost:4000/api/appointments/temp-book', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(appointmentData)
-    });
-
-    const result = await response.json();
-    
-    if (response.ok) {
-      console.log('✅ SUCCESS: Appointment saved!', result);
-      alert(`Appointment booked successfully! ID: ${result.appointmentId}`);
+    try {
+      const selectedDoctor = mockDoctors.find(doc => doc.id === parseInt(formData.doctor));
+      const consultationFee = selectedDoctor?.fees?.[formData.consultationType] || 0;
       
-      navigate("/appointment-confirmation", { 
-        state: { 
-          hospital, 
-          doctor: selectedDoctor,
-          appointmentData: result.data,
-          appointmentId: result.appointmentId
-        } 
+      const appointmentData = {
+        patientName: formData.patientName,
+        patientEmail: formData.patientEmail,
+        patientPhone: formData.patientPhone,
+        doctorName: selectedDoctor?.name || "Unknown Doctor",
+        hospitalName: hospital.name,
+        department: formData.department,
+        appointmentDate: formData.appointmentDate,
+        appointmentTime: formData.appointmentTime,
+        consultationType: formData.consultationType,
+        symptoms: formData.symptoms,
+        consultationFee: consultationFee,
+        paymentMethod: formData.paymentMethod,
+        // Include payment details based on selected method
+        ...(formData.paymentMethod === 'card' && {
+          cardLastFour: formData.cardNumber.slice(-4),
+          cardHolder: formData.cardHolder
+        }),
+        ...(formData.paymentMethod === 'upi' && {
+          upiId: formData.upiId
+        })
+      };
+
+      console.log('📤 Sending appointment data:', appointmentData);
+
+      const response = await fetch('http://localhost:4000/api/appointments/simple-booking', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(appointmentData)
       });
-    } else {
-      console.error('❌ Booking failed:', result);
-      alert(`Booking failed: ${result.error}`);
+
+      const result = await response.json();
+      
+      if (response.ok) {
+        console.log('✅ SUCCESS: Appointment booked!', result);
+        alert(`🎉 Appointment booked successfully! Your ID: ${result.appointmentId}`);
+        
+        navigate("/appointment-confirmation", { 
+          state: { 
+            hospital, 
+            doctor: selectedDoctor,
+            appointmentData: result.data,
+            appointmentId: result.appointmentId
+          } 
+        });
+      } else {
+        console.error('❌ Booking error:', result);
+        alert(`Failed: ${result.error || result.message || 'Unknown error'}`);
+      }
+
+    } catch (error) {
+      console.error('❌ Network error:', error);
+      alert('Network error: ' + error.message);
     }
-  } catch (error) {
-    console.error('❌ Booking error:', error);
-    alert('Booking error: ' + error.message);
-  }
-};
+  };
+
   const steps = [
     { number: 1, title: "Patient Details", active: currentStep === 1 },
     { number: 2, title: "Select Doctor", active: currentStep === 2 },
     { number: 3, title: "Consultation Type", active: currentStep === 3 },
     { number: 4, title: "Appointment Time", active: currentStep === 4 },
-    { number: 5, title: "Confirmation", active: currentStep === 5 }
+    { number: 5, title: "Payment Method", active: currentStep === 5 },
+    { number: 6, title: "Confirmation", active: currentStep === 6 }
   ];
 
   const getSelectedDoctor = () => {
@@ -318,6 +352,37 @@ const tryActualBooking = async (appointmentData, selectedDoctor) => {
   const getConsultationFee = () => {
     const doctor = getSelectedDoctor();
     return doctor?.fees?.[formData.consultationType] || 0;
+  };
+
+  const validatePaymentDetails = () => {
+    if (!formData.paymentMethod) {
+      alert("Please select a payment method");
+      return false;
+    }
+
+    if (formData.paymentMethod === 'card') {
+      if (!formData.cardNumber || !formData.cardHolder || !formData.expiryDate || !formData.cvv) {
+        alert("Please fill all card details");
+        return false;
+      }
+      if (formData.cardNumber.replace(/\s/g, '').length !== 16) {
+        alert("Please enter a valid 16-digit card number");
+        return false;
+      }
+      if (formData.cvv.length !== 3) {
+        alert("Please enter a valid 3-digit CVV");
+        return false;
+      }
+    }
+
+    if (formData.paymentMethod === 'upi') {
+      if (!formData.upiId || !formData.upiId.includes('@')) {
+        alert("Please enter a valid UPI ID");
+        return false;
+      }
+    }
+
+    return true;
   };
 
   return (
@@ -403,20 +468,6 @@ const tryActualBooking = async (appointmentData, selectedDoctor) => {
         {/* Appointment Form */}
         <div className="bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
           <form onSubmit={handleSubmit}>
-            {/* Test Backend Connection Button
-            <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <button
-                type="button"
-                onClick={testBackendConnection}
-                className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors font-medium"
-              >
-                Test Backend Connection
-              </button>
-              <p className="text-sm text-blue-700 mt-2">
-                Click this first to check if frontend can talk to backend
-              </p>
-            </div> */}
-
             {/* Step 1: Patient Information */}
             {currentStep === 1 && (
               <div className="space-y-6">
@@ -736,8 +787,157 @@ const tryActualBooking = async (appointmentData, selectedDoctor) => {
               </div>
             )}
 
-            {/* Step 5: Confirmation */}
+            {/* Step 5: Payment Method */}
             {currentStep === 5 && (
+              <div className="space-y-6">
+                <h2 className="text-xl font-bold text-gray-900 mb-6">Select Payment Method</h2>
+                
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-semibold text-blue-900">Appointment Summary</h3>
+                      <p className="text-blue-700 text-sm">
+                        {getSelectedDoctor()?.name} - {consultationTypeDetails[formData.consultationType]?.label}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm text-gray-600">Total Amount</p>
+                      <p className="text-xl font-bold text-gray-900">₹{getConsultationFee()}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {Object.entries(paymentMethods).map(([method, details]) => {
+                    const Icon = details.icon;
+                    return (
+                      <div
+                        key={method}
+                        className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${
+                          formData.paymentMethod === method
+                            ? "border-blue-500 bg-blue-50"
+                            : "border-gray-200 hover:border-blue-300"
+                        }`}
+                        onClick={() => handlePaymentMethodSelect(method)}
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className={`p-2 rounded-lg ${
+                            details.color === 'blue' ? 'bg-blue-100 text-blue-600' :
+                            details.color === 'green' ? 'bg-green-100 text-green-600' :
+                            'bg-purple-100 text-purple-600'
+                          }`}>
+                            {Icon && <Icon className="h-5 w-5" />}
+                          </div>
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-gray-900">{details.label}</h3>
+                            <p className="text-gray-600 text-sm mt-1">{details.description}</p>
+                            {formData.paymentMethod === method && (
+                              <CheckCircle className="h-5 w-5 text-green-500 mt-2" />
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Card Payment Details */}
+                {formData.paymentMethod === 'card' && (
+                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 mt-6">
+                    <h3 className="font-semibold text-gray-900 mb-4">Card Details</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Card Number *
+                        </label>
+                        <input
+                          type="text"
+                          name="cardNumber"
+                          value={formData.cardNumber}
+                          onChange={handleInputChange}
+                          placeholder="1234 5678 9012 3456"
+                          maxLength={19}
+                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Card Holder Name *
+                        </label>
+                        <input
+                          type="text"
+                          name="cardHolder"
+                          value={formData.cardHolder}
+                          onChange={handleInputChange}
+                          placeholder="John Doe"
+                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Expiry Date *
+                        </label>
+                        <input
+                          type="month"
+                          name="expiryDate"
+                          value={formData.expiryDate}
+                          onChange={handleInputChange}
+                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          CVV *
+                        </label>
+                        <input
+                          type="text"
+                          name="cvv"
+                          value={formData.cvv}
+                          onChange={handleInputChange}
+                          placeholder="123"
+                          maxLength={3}
+                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* UPI Payment Details */}
+                {formData.paymentMethod === 'upi' && (
+                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 mt-6">
+                    <h3 className="font-semibold text-gray-900 mb-4">UPI Details</h3>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        UPI ID *
+                      </label>
+                      <input
+                        type="text"
+                        name="upiId"
+                        value={formData.upiId}
+                        onChange={handleInputChange}
+                        placeholder="yourname@upi"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      />
+                      <p className="text-sm text-gray-500 mt-2">
+                        Enter your UPI ID (e.g., yourname@oksbi, yourname@paytm)
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {!formData.paymentMethod && (
+                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <p className="text-yellow-700 text-sm">
+                      Please select a payment method to continue
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Step 6: Confirmation */}
+            {currentStep === 6 && (
               <div className="space-y-6">
                 <h2 className="text-xl font-bold text-gray-900 mb-6">Confirm Appointment</h2>
                 
@@ -779,6 +979,22 @@ const tryActualBooking = async (appointmentData, selectedDoctor) => {
                       <span className="text-gray-600">Hospital:</span>
                       <p className="font-medium">{hospital.name}</p>
                     </div>
+                    <div>
+                      <span className="text-gray-600">Payment Method:</span>
+                      <p className="font-medium capitalize">{formData.paymentMethod}</p>
+                    </div>
+                    {formData.paymentMethod === 'card' && (
+                      <div>
+                        <span className="text-gray-600">Card Ending:</span>
+                        <p className="font-medium">**** {formData.cardNumber.slice(-4)}</p>
+                      </div>
+                    )}
+                    {formData.paymentMethod === 'upi' && (
+                      <div>
+                        <span className="text-gray-600">UPI ID:</span>
+                        <p className="font-medium">{formData.upiId}</p>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -810,7 +1026,7 @@ const tryActualBooking = async (appointmentData, selectedDoctor) => {
                 <div></div>
               )}
 
-              {currentStep < 5 ? (
+              {currentStep < 6 ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -829,6 +1045,9 @@ const tryActualBooking = async (appointmentData, selectedDoctor) => {
                     }
                     if (currentStep === 4 && (!formData.appointmentDate || !formData.appointmentTime)) {
                       alert("Please select date and time");
+                      return;
+                    }
+                    if (currentStep === 5 && !validatePaymentDetails()) {
                       return;
                     }
                     setCurrentStep(currentStep + 1);
