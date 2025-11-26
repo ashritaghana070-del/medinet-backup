@@ -14,6 +14,7 @@ import MedicalNavigation from './components/patient/pharmacy/medical-navigation'
 import HospitalAppointmentBooking from './components/patient/hospital_appointment/AppointmentBooking.tsx';
 import HospitalAppointmentConfirmation from './components/patient/hospital_appointment/AppointmentConfirmation.tsx';
 import HospitalMyAppointments from './components/patient/hospital_appointment/MyAppointments.tsx';
+import PatientQueueMonitoring from "./components/patient/hospital_appointment/PatientQueueManagement.tsx";
 
 
 
@@ -223,7 +224,8 @@ const patientRoutes: AppRoute[] = [
   //appointment routes
   { path: "/appointment-confirmation", element: <HospitalAppointmentConfirmation /> },
    { path: "/book-appointment", element: <HospitalAppointmentBooking /> },
-   { path: "/my-appointments", element: <HospitalMyAppointments /> }    ,
+   { path: "/my-appointments", element: <HospitalMyAppointments /> },
+   { path: "/patient-queue", element: <PatientQueueMonitoring/>},
   {
     path: "/menstrual-cycle-calculator",
     element: <PregnancyDueDateCalculator />,

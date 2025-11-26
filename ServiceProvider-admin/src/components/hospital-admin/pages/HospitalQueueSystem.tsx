@@ -1,5 +1,6 @@
 // DoctorQueueManagementSystem.tsx - Complete with Department & Doctor Selection
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 // Types remain the same
 interface Patient {
@@ -341,15 +342,20 @@ const useBreakTimer = (breakStartTime?: Date) => {
 const DepartmentSelection: React.FC<{
   hospital: Hospital;
   onDepartmentSelect: (department: Department) => void;
-  onBackToHome: () => void;
-}> = ({ hospital, onDepartmentSelect, onBackToHome }) => {
+}> = ({ hospital, onDepartmentSelect }) => {
+  const navigate = useNavigate();
+
+  const handleBackToHome = () => {
+    navigate('/service-provider-dashboard');
+  };
+
   return (
     <div className="max-w-4xl mx-auto p-6">
       {/* Header with Back Button */}
       <div className="flex items-center justify-between mb-8">
         <button
-          onClick={onBackToHome}
-          className="flex items-center space-x-2 text-gray-600 hover:text-gray-800 transition-colors"
+          onClick={handleBackToHome}
+          className="flex items-center space-x-2 text-gray-600 hover:text-gray-800 transition-colors px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50"
         >
           <i className="fas fa-arrow-left"></i>
           <span>Back to Home</span>
@@ -421,7 +427,7 @@ const DoctorSelection: React.FC<{
       <div className="flex items-center justify-between mb-8">
         <button
           onClick={onBack}
-          className="flex items-center space-x-2 text-gray-600 hover:text-gray-800 transition-colors"
+          className="flex items-center space-x-2 text-gray-600 hover:text-gray-800 transition-colors px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50"
         >
           <i className="fas fa-arrow-left"></i>
           <span>Back to Departments</span>
@@ -491,7 +497,7 @@ const DoctorSelection: React.FC<{
   );
 };
 
-// Minimalistic Break Control Modal (same as before)
+// Minimalistic Break Control Modal
 const BreakControlModal: React.FC<{
   doctor: Doctor;
   onStartBreak: (breakType: 'break' | 'emergency', reason?: string) => void;
@@ -533,13 +539,13 @@ const BreakControlModal: React.FC<{
 
             <div className="flex space-x-2">
               <button 
-                className="flex-1 px-3 py-2 bg-gray-500 text-white rounded-lg text-sm font-medium"
+                className="flex-1 px-3 py-2 bg-gray-500 text-white rounded-lg text-sm font-medium hover:bg-gray-600 transition-colors"
                 onClick={onCancel}
               >
                 Close
               </button>
               <button 
-                className="flex-1 px-3 py-2 bg-green-500 text-white rounded-lg text-sm font-medium"
+                className="flex-1 px-3 py-2 bg-green-500 text-white rounded-lg text-sm font-medium hover:bg-green-600 transition-colors"
                 onClick={onResume}
               >
                 Resume
@@ -557,7 +563,7 @@ const BreakControlModal: React.FC<{
         <div className="flex justify-between items-center p-4 border-b border-gray-100">
           <h3 className="text-lg font-medium text-gray-800">Pause Queue</h3>
           <button 
-            className="w-6 h-6 rounded-full hover:bg-gray-100 flex items-center justify-center"
+            className="w-6 h-6 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
             onClick={onCancel}
           >
             <i className="fas fa-times text-gray-400 text-sm"></i>
@@ -573,7 +579,7 @@ const BreakControlModal: React.FC<{
                 className={`p-3 border rounded-lg transition-all text-sm ${
                   breakType === 'break'
                     ? 'border-amber-400 bg-amber-50 text-amber-700'
-                    : 'border-gray-200 bg-white text-gray-600'
+                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
                 }`}
               >
                 <i className="fas fa-coffee text-xs mb-1 block"></i>
@@ -585,7 +591,7 @@ const BreakControlModal: React.FC<{
                 className={`p-3 border rounded-lg transition-all text-sm ${
                   breakType === 'emergency'
                     ? 'border-red-400 bg-red-50 text-red-700'
-                    : 'border-gray-200 bg-white text-gray-600'
+                    : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
                 }`}
               >
                 <i className="fas fa-exclamation-triangle text-xs mb-1 block"></i>
@@ -610,13 +616,13 @@ const BreakControlModal: React.FC<{
         
         <div className="flex space-x-2 p-4 border-t border-gray-100">
           <button 
-            className="flex-1 px-3 py-2 bg-gray-500 text-white rounded-lg text-sm font-medium"
+            className="flex-1 px-3 py-2 bg-gray-500 text-white rounded-lg text-sm font-medium hover:bg-gray-600 transition-colors"
             onClick={onCancel}
           >
             Cancel
           </button>
           <button 
-            className={`flex-1 px-3 py-2 text-white rounded-lg text-sm font-medium ${
+            className={`flex-1 px-3 py-2 text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity ${
               breakType === 'break' ? 'bg-amber-500' : 'bg-red-500'
             }`}
             onClick={() => onStartBreak(breakType, breakReason)}
@@ -629,7 +635,7 @@ const BreakControlModal: React.FC<{
   );
 };
 
-// Minimalistic Consultation Control Panel (same as before)
+// Minimalistic Consultation Control Panel
 const ConsultationControlPanel: React.FC<{
   doctor: Doctor;
   onEndConsultation: () => void;
@@ -759,7 +765,7 @@ const ConsultationControlPanel: React.FC<{
             <button
               onClick={onEndConsultation}
               disabled={!isActive || doctor.breakStatus !== 'active'}
-              className="px-4 py-2 bg-red-500 hover:bg-red-600 disabled:bg-gray-400 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center space-x-2"
+              className="px-4 py-2 bg-red-500 hover:bg-red-600 disabled:bg-gray-400 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center space-x-2 disabled:cursor-not-allowed"
             >
               <i className="fas fa-stop text-xs"></i>
               <span>End</span>
@@ -770,7 +776,7 @@ const ConsultationControlPanel: React.FC<{
             <button
               onClick={onCallNextPatient}
               disabled={doctor.breakStatus !== 'active'}
-              className="px-4 py-2 bg-green-500 hover:bg-green-600 disabled:bg-gray-400 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center space-x-2"
+              className="px-4 py-2 bg-green-500 hover:bg-green-600 disabled:bg-gray-400 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center space-x-2 disabled:cursor-not-allowed"
             >
               <i className="fas fa-user-plus text-xs"></i>
               <span>Next</span>
@@ -782,7 +788,7 @@ const ConsultationControlPanel: React.FC<{
   );
 };
 
-// Minimalistic Add Patient Modal (same as before)
+// Minimalistic Add Patient Modal
 const AddPatientModal: React.FC<{
   doctor: Doctor;
   onAddPatient: (patientData: { name: string; contact: string }) => void;
@@ -808,7 +814,7 @@ const AddPatientModal: React.FC<{
         <div className="flex justify-between items-center p-4 border-b border-gray-100">
           <h3 className="text-lg font-medium text-gray-800">Add Patient</h3>
           <button 
-            className="w-6 h-6 rounded-full hover:bg-gray-100 flex items-center justify-center"
+            className="w-6 h-6 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors"
             onClick={onCancel}
           >
             <i className="fas fa-times text-gray-400 text-sm"></i>
@@ -862,14 +868,14 @@ const AddPatientModal: React.FC<{
           <div className="flex space-x-2 mt-4">
             <button 
               type="button"
-              className="flex-1 px-3 py-2 bg-gray-500 text-white rounded-lg text-sm font-medium"
+              className="flex-1 px-3 py-2 bg-gray-500 text-white rounded-lg text-sm font-medium hover:bg-gray-600 transition-colors"
               onClick={onCancel}
             >
               Cancel
             </button>
             <button 
               type="submit"
-              className="flex-1 px-3 py-2 bg-green-500 text-white rounded-lg text-sm font-medium disabled:bg-gray-400 disabled:cursor-not-allowed"
+              className="flex-1 px-3 py-2 bg-green-500 text-white rounded-lg text-sm font-medium hover:bg-green-600 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
               disabled={!patientName || !patientContact || doctor.breakStatus !== 'active'}
             >
               Add to Queue
@@ -919,7 +925,7 @@ const DoctorQueueManagement: React.FC<{
     setShowBreakModal(false);
   };
 
-  // FIXED: Properly handle consultation end with correct typing
+  // Handle consultation end
   const handleEndConsultation = () => {
     if (!currentPatient) return;
 
@@ -970,7 +976,7 @@ const DoctorQueueManagement: React.FC<{
     onUpdateDoctor(updatedDoctor);
   };
 
-  // FIXED: Properly handle adding to queue
+  // Handle adding to queue
   const handleAddToQueue = (patientData: { name: string; contact: string }) => {
     const newPatient: Patient = {
       id: `patient-${Date.now()}`,
@@ -997,7 +1003,7 @@ const DoctorQueueManagement: React.FC<{
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={onBack}
-          className="flex items-center space-x-2 text-gray-600 hover:text-gray-800 text-sm"
+          className="flex items-center space-x-2 text-gray-600 hover:text-gray-800 text-sm px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors"
         >
           <i className="fas fa-arrow-left"></i>
           <span>Back to Doctors</span>
@@ -1196,14 +1202,6 @@ const DoctorQueueManagementSystem: React.FC = () => {
     setCurrentStep('doctor');
   };
 
-  const handleBackToHome = () => {
-    // Reset to initial state - could navigate to a home page or dashboard
-    setSelectedDepartment(null);
-    setSelectedDoctor(null);
-    setCurrentStep('department');
-    console.log('Navigating back to home...');
-  };
-
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200">
@@ -1227,7 +1225,6 @@ const DoctorQueueManagementSystem: React.FC = () => {
           <DepartmentSelection
             hospital={hospital}
             onDepartmentSelect={handleDepartmentSelect}
-            onBackToHome={handleBackToHome}
           />
         )}
 
