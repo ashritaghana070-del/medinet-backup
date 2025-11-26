@@ -92,6 +92,18 @@ const HospitalProviderDashboard = () => {
             <Building2 className="h-5 w-5" />
             {sidebarOpen && "Departments"}
           </NavLink>
+          
+          <NavLink
+            to={`/service-provider/${provider?.id}/queue-system`}
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-3 py-2 rounded-lg transition hover:bg-slate-800 ${
+                isActive ? "bg-slate-800 text-emerald-400" : ""
+              }`
+            }
+          >
+            <Building2 className="h-5 w-5" />
+            {sidebarOpen && "Queue System"}
+          </NavLink>
 
           <NavLink
             to={`/service-provider/${provider?.id}/accounts`}

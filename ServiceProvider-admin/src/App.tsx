@@ -16,7 +16,7 @@ import { ServiceAuthProvider } from "./pages/ServiceAuthProvider.tsx";
 import { Toaster } from "./ui/toaster";
 import { Toaster as Sonner } from "./ui/sonner";
 import { TooltipProvider } from "./ui/tooltip";
-
+import  HospitalQueueSystem  from "./components/hospital-admin/pages/HospitalQueueSystem";
 type AppRoute = {
   path: string;
   element: ReactNode;
@@ -31,6 +31,7 @@ const appRoutes: AppRoute[] = [
   { path: "/service-provider/:id/departments", element: <DepartmentsPage />, protected: true },
   { path: "/service-provider/:id/accounts", element: <AccountsPage />, protected: true },
   { path: "*", element: <NotFound /> },
+  { path: "/service-provider/:id/queue-system", element: <HospitalQueueSystem />, protected: true },
 ];
 
 const App = () => {
