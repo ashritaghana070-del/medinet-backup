@@ -432,6 +432,14 @@ const Navbar: React.FC = () => {
                     <ShieldCheck className="w-5 h-5 mr-3" />
                     My Appointments
                   </Link>
+                  <Link
+                    to="/patient-queue"
+                    className={mobileNavLinkClasses("/patient-queue-management")}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    <ShieldCheck className="w-5 h-5 mr-3" />
+                    Patient Queue Management
+                  </Link>
                 </motion.div>
 
                 {/* Dropdown Sections */}
