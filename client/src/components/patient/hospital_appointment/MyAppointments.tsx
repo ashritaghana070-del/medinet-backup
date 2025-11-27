@@ -33,10 +33,27 @@ import {
   Hospital
 } from 'lucide-react';
 
+// UPDATED interfaces to match backend structure
 interface Patient {
   name: string;
   email: string;
   phone: string;
+  age: number;
+  gender: string;
+}
+
+interface Doctor {
+  id: number;
+  name: string;
+  specialization: string;
+  qualifications: string[];
+  consultationFee: number;
+}
+
+interface Hospital {
+  name: string;
+  address: string;
+  city: string;
 }
 
 interface Payment {
@@ -48,17 +65,8 @@ interface Payment {
 interface Appointment {
   _id: string;
   patient: Patient;
-  doctor: {
-    _id: string;
-    name: string;
-    specialty: string;
-  };
-  hospital: {
-    _id: string;
-    name: string;
-    address: string;
-    phone: string;
-  };
+  doctor: Doctor; // UPDATED: Now contains doctor details directly
+  hospital: Hospital; // UPDATED: Now contains hospital details directly
   department: string;
   date: string;
   time: string;
@@ -66,7 +74,7 @@ interface Appointment {
   symptoms: string;
   payment: Payment;
   appointmentId: string;
-  status: 'pending' | 'confirmed' | 'cancelled' | 'completed';
+  status: 'pending' | 'confirmed' | 'cancelled' | 'completed' | 'no-show';
   createdAt: string;
   updatedAt: string;
 }
@@ -86,25 +94,28 @@ const MyAppointments: React.FC = () => {
   const [showSearchForm, setShowSearchForm] = useState(true);
   const [hasSearched, setHasSearched] = useState(false);
 
-  // Enhanced mock data with proper hospital structure
+  // UPDATED mock data to match backend structure
   const mockAppointments: Appointment[] = [
     {
       _id: '1',
       patient: {
         name: 'John Doe',
         email: 'john@example.com',
-        phone: '+91 98765 43210'
+        phone: '+91 98765 43210',
+        age: 35,
+        gender: 'Male'
       },
       doctor: {
-        _id: 'doc1',
-        name: 'Rajesh Kumar',
-        specialty: 'Cardiology'
+        id: 1,
+        name: 'Dr. Bikash Mishra',
+        specialization: 'Cardiology',
+        qualifications: ['MBBS', 'MD', 'DM Cardiology'],
+        consultationFee: 1000
       },
       hospital: {
-        _id: 'hosp1',
-        name: 'Apollo Hospital',
-        address: '123 Main Street, Mumbai - 400001',
-        phone: '022-1234 5678'
+        name: 'AIIMS Bhubaneswar',
+        address: 'Sijua, Patrapada, Bhubaneswar',
+        city: 'Bhubaneswar'
       },
       department: 'Cardiology',
       date: new Date().toISOString(),
@@ -113,10 +124,10 @@ const MyAppointments: React.FC = () => {
       symptoms: 'Chest pain and discomfort, shortness of breath during physical activity',
       payment: {
         method: 'card',
-        amount: 500,
+        amount: 1000,
         status: 'completed'
       },
-      appointmentId: 'APT' + Date.now(),
+      appointmentId: 'APT' + Date.now().toString().slice(-6),
       status: 'confirmed',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
@@ -126,30 +137,33 @@ const MyAppointments: React.FC = () => {
       patient: {
         name: 'John Doe',
         email: 'john@example.com',
-        phone: '+91 98765 43210'
+        phone: '+91 98765 43210',
+        age: 35,
+        gender: 'Male'
       },
       doctor: {
-        _id: 'doc2',
-        name: 'Priya Sharma',
-        specialty: 'Neurology'
+        id: 2,
+        name: 'Dr. Sujata Das',
+        specialization: 'Gynecology',
+        qualifications: ['MBBS', 'MS Gynecology', 'FMAS'],
+        consultationFee: 800
       },
       hospital: {
-        _id: 'hosp2',
-        name: 'Fortis Hospital',
-        address: '456 Park Avenue, Delhi - 110001',
-        phone: '011-8765 4321'
+        name: 'SUM Hospital',
+        address: 'K-8, Kalinga Nagar, Bhubaneswar',
+        city: 'Bhubaneswar'
       },
-      department: 'Neurology',
+      department: 'Gynecology',
       date: new Date(Date.now() + 86400000).toISOString(), // Tomorrow
       time: '02:30 PM',
       consultationType: 'video',
-      symptoms: 'Persistent headaches and occasional dizziness for the past week',
+      symptoms: 'Regular health checkup and consultation',
       payment: {
         method: 'upi',
-        amount: 400,
+        amount: 800,
         status: 'pending'
       },
-      appointmentId: 'APT' + (Date.now() + 1),
+      appointmentId: 'APT' + (Date.now() + 1).toString().slice(-6),
       status: 'pending',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
@@ -159,18 +173,21 @@ const MyAppointments: React.FC = () => {
       patient: {
         name: 'John Doe',
         email: 'john@example.com',
-        phone: '+91 98765 43210'
+        phone: '+91 98765 43210',
+        age: 35,
+        gender: 'Male'
       },
       doctor: {
-        _id: 'doc3',
-        name: 'Amit Patel',
-        specialty: 'Orthopedics'
+        id: 3,
+        name: 'Dr. Abhijit Pattnaik',
+        specialization: 'Orthopedics',
+        qualifications: ['MBBS', 'MS Ortho', 'Joint Replacement Fellow'],
+        consultationFee: 900
       },
       hospital: {
-        _id: 'hosp3',
-        name: 'Max Super Specialty Hospital',
-        address: '789 MG Road, Bangalore - 560001',
-        phone: '080-9876 5432'
+        name: 'KIMS Bhubaneswar',
+        address: 'Sriram Nagar, Patia, Bhubaneswar',
+        city: 'Bhubaneswar'
       },
       department: 'Orthopedics',
       date: new Date(Date.now() - 86400000).toISOString(), // Yesterday
@@ -179,17 +196,17 @@ const MyAppointments: React.FC = () => {
       symptoms: 'Knee pain and swelling after sports injury',
       payment: {
         method: 'cash',
-        amount: 600,
+        amount: 900,
         status: 'completed'
       },
-      appointmentId: 'APT' + (Date.now() + 2),
+      appointmentId: 'APT' + (Date.now() + 2).toString().slice(-6),
       status: 'completed',
       createdAt: new Date(Date.now() - 172800000).toISOString(),
       updatedAt: new Date(Date.now() - 86400000).toISOString()
     }
   ];
 
-  // Fetch appointments from backend - FIXED to handle hospital data
+  // UPDATED: Fetch appointments from backend - now handles new structure
   const fetchAppointments = async (email: string = '', phone: string = '') => {
     try {
       setLoading(true);
@@ -212,6 +229,7 @@ const MyAppointments: React.FC = () => {
       if (email) params.append('patientEmail', email);
       if (phone) params.append('patientPhone', phone);
 
+      console.log('Fetching appointments with params:', params.toString());
       const response = await fetch(`http://localhost:4000/api/appointments?${params.toString()}`);
       
       if (!response.ok) {
@@ -219,23 +237,15 @@ const MyAppointments: React.FC = () => {
       }
 
       const result = await response.json();
+      console.log('Backend response:', result);
       
       if (result.success) {
-        console.log('API Response:', result.data); // Debug log
         const appointmentsData = result.data || [];
         
-        // Ensure hospital data is properly structured
-        const formattedAppointments = appointmentsData.map((apt: any) => ({
-          ...apt,
-          hospital: apt.hospital || {
-            name: 'Unknown Hospital',
-            address: 'Address not available',
-            phone: 'Phone not available'
-          }
-        }));
-        
-        setAppointments(formattedAppointments);
-        setFilteredAppointments(formattedAppointments);
+        // UPDATED: Backend now returns proper structure, no need for transformation
+        console.log('Setting appointments:', appointmentsData);
+        setAppointments(appointmentsData);
+        setFilteredAppointments(appointmentsData);
         setShowSearchForm(false);
       } else {
         throw new Error(result.message || 'Failed to fetch appointments');
@@ -244,7 +254,7 @@ const MyAppointments: React.FC = () => {
       console.error('Error fetching appointments:', err);
       setError('Backend server not accessible. Using demo data instead.');
       // Fallback to mock data
-      console.log('Falling back to mock data:', mockAppointments);
+      console.log('Falling back to mock data');
       setAppointments(mockAppointments);
       setFilteredAppointments(mockAppointments);
       setUseMockData(true);
@@ -254,7 +264,7 @@ const MyAppointments: React.FC = () => {
     }
   };
 
-  // Cancel appointment
+  // UPDATED: Cancel appointment - now uses numeric doctor ID
   const cancelAppointment = async (appointmentId: string) => {
     if (!window.confirm('Are you sure you want to cancel this appointment? This action cannot be undone.')) {
       return;
@@ -283,20 +293,24 @@ const MyAppointments: React.FC = () => {
         },
         body: JSON.stringify({
           status: 'cancelled',
-          cancellationReason: 'Cancelled by patient'
+          cancellationReason: 'Cancelled by patient',
+          cancelledBy: 'patient'
         })
       });
 
-      if (response.ok) {
+      const result = await response.json();
+      
+      if (response.ok && result.success) {
         setAppointments(prev => prev.map(apt => 
           apt._id === appointmentId 
             ? { ...apt, status: 'cancelled' as const }
             : apt
         ));
       } else {
-        throw new Error('Failed to cancel appointment');
+        throw new Error(result.message || 'Failed to cancel appointment');
       }
     } catch (err) {
+      console.error('Cancel appointment error:', err);
       setError('Failed to cancel appointment. Please try again.');
     } finally {
       setCancellingAppointment(null);
@@ -371,6 +385,8 @@ const MyAppointments: React.FC = () => {
         return <XCircle className="h-3 w-3 text-red-500" />;
       case 'completed':
         return <CheckCircle className="h-3 w-3 text-blue-500" />;
+      case 'no-show':
+        return <XCircle className="h-3 w-3 text-red-500" />;
       default:
         return <ClockIcon className="h-3 w-3 text-gray-500" />;
     }
@@ -386,6 +402,8 @@ const MyAppointments: React.FC = () => {
         return 'bg-red-100 text-red-800 border-red-200';
       case 'completed':
         return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'no-show':
+        return 'bg-red-100 text-red-800 border-red-200';
       default:
         return 'bg-gray-100 text-gray-800 border-gray-200';
     }
@@ -448,8 +466,12 @@ const MyAppointments: React.FC = () => {
   };
 
   const isUpcomingAppointment = (date: string, time: string) => {
-    const appointmentDateTime = new Date(`${date}T${time}`);
-    return appointmentDateTime > new Date();
+    try {
+      const appointmentDateTime = new Date(`${date}T${time}`);
+      return appointmentDateTime > new Date();
+    } catch {
+      return false;
+    }
   };
 
   const downloadAppointmentDetails = (appointment: Appointment) => {
@@ -465,18 +487,22 @@ PATIENT INFORMATION
 Name: ${appointment.patient.name}
 Email: ${appointment.patient.email}
 Phone: ${appointment.patient.phone}
+Age: ${appointment.patient.age}
+Gender: ${appointment.patient.gender}
 
 APPOINTMENT DETAILS
 -------------------
-Doctor: Dr. ${appointment.doctor.name}
+Doctor: ${appointment.doctor.name}
+Specialization: ${appointment.doctor.specialization}
+Qualifications: ${appointment.doctor.qualifications.join(', ')}
 Department: ${appointment.department}
 Hospital: ${appointment.hospital.name}
-Address: ${appointment.hospital.address}
-Hospital Phone: ${appointment.hospital.phone}
+Address: ${appointment.hospital.address}, ${appointment.hospital.city}
 
 Date: ${formatDate(appointment.date)}
 Time: ${formatTime(appointment.time)}
 Consultation Type: ${appointment.consultationType}
+Consultation Fee: ₹${appointment.payment.amount}
 
 SYMPTOMS / REASON
 -----------------
@@ -524,8 +550,8 @@ Thank you for choosing our healthcare services!
   // Debug: Log appointments when they change
   useEffect(() => {
     if (appointments.length > 0) {
-      console.log('Current appointments:', appointments);
-      console.log('First appointment hospital:', appointments[0]?.hospital);
+      console.log('Current appointments structure:', appointments);
+      console.log('First appointment:', appointments[0]);
     }
   }, [appointments]);
 
@@ -597,11 +623,13 @@ Thank you for choosing our healthcare services!
         )}
 
         {/* Debug Info - Remove in production */}
-        {appointments.length > 0 && (
+        {process.env.NODE_ENV === 'development' && appointments.length > 0 && (
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-4">
             <div className="flex items-center gap-2 text-sm text-blue-700">
               <span className="font-medium">Debug:</span>
               <span>Loaded {appointments.length} appointments</span>
+              <span>•</span>
+              <span>First doctor: {appointments[0]?.doctor?.name || 'No doctor name'}</span>
               <span>•</span>
               <span>First hospital: {appointments[0]?.hospital?.name || 'No hospital name'}</span>
             </div>
@@ -751,6 +779,10 @@ Thank you for choosing our healthcare services!
                         <Phone className="h-3 w-3 text-green-600" />
                         {appointments[0]?.patient.phone}
                       </span>
+                      <span className="flex items-center gap-2 bg-purple-50 px-3 py-1 rounded-lg">
+                        <User className="h-3 w-3 text-purple-600" />
+                        {appointments[0]?.patient.age} yrs, {appointments[0]?.patient.gender}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -761,6 +793,7 @@ Thank you for choosing our healthcare services!
                     { count: appointments.length, label: 'Total', color: 'text-blue-600', bg: 'bg-blue-100' },
                     { count: appointments.filter(a => a.status === 'confirmed').length, label: 'Confirmed', color: 'text-green-600', bg: 'bg-green-100' },
                     { count: appointments.filter(a => a.status === 'pending').length, label: 'Pending', color: 'text-yellow-600', bg: 'bg-yellow-100' },
+                    { count: appointments.filter(a => a.status === 'completed').length, label: 'Completed', color: 'text-blue-600', bg: 'bg-blue-100' },
                     { count: appointments.filter(a => a.status === 'cancelled').length, label: 'Cancelled', color: 'text-red-600', bg: 'bg-red-100' }
                   ].map((stat, index) => (
                     <div key={index} className="text-center">
@@ -797,6 +830,7 @@ Thank you for choosing our healthcare services!
                     <option value="confirmed">Confirmed</option>
                     <option value="completed">Completed</option>
                     <option value="cancelled">Cancelled</option>
+                    <option value="no-show">No Show</option>
                   </select>
                 </div>
               </div>
@@ -844,19 +878,25 @@ Thank you for choosing our healthcare services!
                       {/* Doctor Info */}
                       <div className="mb-4">
                         <h3 className="font-bold text-lg text-gray-900 mb-1">
-                          Dr. {appointment.doctor?.name}
+                          {appointment.doctor.name}
                         </h3>
                         <div className="flex items-center gap-2 text-gray-700 mb-2">
                           <Stethoscope className="h-3 w-3 text-blue-600" />
-                          <span className="font-medium text-sm">{appointment.department}</span>
+                          <span className="font-medium text-sm">{appointment.doctor.specialization}</span>
                         </div>
                         
-                        {/* Hospital Info - FIXED: Properly display hospital name */}
+                        {/* Hospital Info - UPDATED: Now uses direct hospital data */}
                         <div className="flex items-start gap-2 text-gray-600 mb-3">
                           <Hospital className="h-3 w-3 text-green-600 mt-0.5 flex-shrink-0" />
                           <span className="text-sm font-medium leading-tight">
-                            {appointment.hospital?.name || 'Hospital name not available'}
+                            {appointment.hospital.name}
                           </span>
+                        </div>
+
+                        {/* Qualifications */}
+                        <div className="text-xs text-gray-500 mb-2">
+                          {appointment.doctor.qualifications.slice(0, 2).join(', ')}
+                          {appointment.doctor.qualifications.length > 2 && '...'}
                         </div>
                       </div>
 
@@ -940,6 +980,10 @@ Thank you for choosing our healthcare services!
                             </h4>
                             <div className="bg-white rounded-lg p-3 space-y-2 shadow-sm border text-xs">
                               <div className="flex justify-between">
+                                <span className="text-gray-600">Department:</span>
+                                <span className="font-semibold">{appointment.department}</span>
+                              </div>
+                              <div className="flex justify-between">
                                 <span className="text-gray-600">Consultation:</span>
                                 <span className="font-semibold capitalize">{appointment.consultationType}</span>
                               </div>
@@ -962,11 +1006,9 @@ Thank you for choosing our healthcare services!
                             <div className="bg-white rounded-lg p-3 shadow-sm border text-xs">
                               <div className="mb-2">
                                 <div className="text-gray-600 mb-1">Address</div>
-                                <p className="font-semibold text-gray-900">{appointment.hospital?.address || 'Address not available'}</p>
-                              </div>
-                              <div className="flex justify-between">
-                                <span className="text-gray-600">Contact</span>
-                                <span className="font-semibold">{appointment.hospital?.phone || 'Phone not available'}</span>
+                                <p className="font-semibold text-gray-900">
+                                  {appointment.hospital.address}, {appointment.hospital.city}
+                                </p>
                               </div>
                             </div>
                           </div>

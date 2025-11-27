@@ -1,250 +1,169 @@
 import express from 'express';
-import mongoose from 'mongoose';
 import { body } from 'express-validator';
-import Appointment from '../AppointmentModels/Appointment.js'; // ✅ Fixed import
+import {
+  createAppointment,
+  getPatientAppointments,
+  getAppointmentById,
+  updateAppointmentStatus,
+  getAvailableDoctors,
+  getDoctorAvailableSlots
+} from '../AppointmentControllers/appointmentController.js';
 
 const router = express.Router();
 
 // ✅ VALIDATION MIDDLEWARE
 const appointmentValidation = [
-  body('patient.name').notEmpty().withMessage('Patient name is required'),
-  body('patient.phone').notEmpty().withMessage('Patient phone is required'),
-  body('patient.email').optional().isEmail().withMessage('Valid email is required'),
-  body('department').notEmpty().withMessage('Department is required'),
-  body('date').isISO8601().withMessage('Valid date is required'),
-  body('time').notEmpty().withMessage('Time is required'),
-  body('consultationType').isIn(['in-person', 'video', 'audio']).withMessage('Valid consultation type is required'),
-  body('payment.method').isIn(['card', 'upi', 'cash']).withMessage('Valid payment method is required'),
-  body('payment.amount').isNumeric().withMessage('Valid amount is required')
+  body('patient.name')
+    .notEmpty().withMessage('Patient name is required')
+    .isLength({ min: 2 }).withMessage('Name must be at least 2 characters'),
+  
+  body('patient.email')
+    .isEmail().withMessage('Valid email is required')
+    .normalizeEmail(),
+  
+  body('patient.phone')
+    .notEmpty().withMessage('Phone number is required')
+    .isMobilePhone().withMessage('Valid phone number is required'),
+  
+  body('patient.age')
+    .isInt({ min: 1, max: 120 }).withMessage('Valid age is required'),
+  
+  body('patient.gender')
+    .isIn(['Male', 'Female', 'Other']).withMessage('Valid gender is required'),
+  
+  body('doctorId')
+    .isInt({ min: 1 }).withMessage('Valid doctor ID is required'),
+  
+  body('date')
+    .isISO8601().withMessage('Valid date is required')
+    .custom((value) => {
+      const selectedDate = new Date(value);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      if (selectedDate < today) {
+        throw new Error('Appointment date cannot be in the past');
+      }
+      return true;
+    }),
+  
+  body('time')
+    .notEmpty().withMessage('Time is required'),
+  
+  body('consultationType')
+    .isIn(['in-person', 'video', 'audio']).withMessage('Valid consultation type is required'),
+  
+  body('paymentMethod')
+    .optional()
+    .isIn(['card', 'upi', 'cash']).withMessage('Valid payment method is required')
 ];
 
-// ✅ CONTROLLER FUNCTIONS (since your import was failing)
-const createAppointment = async (req, res) => {
-  try {
-    const appointmentData = {
-      patient: {
-        name: req.body.patient.name,
-        email: req.body.patient.email || 'not-provided@example.com',
-        phone: req.body.patient.phone
-      },
-      doctor: req.body.doctorId ? new mongoose.Types.ObjectId(req.body.doctorId) : new mongoose.Types.ObjectId(),
-      hospital: req.body.hospitalId ? new mongoose.Types.ObjectId(req.body.hospitalId) : new mongoose.Types.ObjectId(),
-      department: req.body.department,
-      date: new Date(req.body.date),
-      time: req.body.time,
-      consultationType: req.body.consultationType,
-      symptoms: req.body.symptoms || 'Not specified',
-      payment: {
-        method: req.body.payment.method,
-        amount: req.body.payment.amount
-      },
-      appointmentId: 'APT' + Date.now() + Math.random().toString(36).substr(2, 5).toUpperCase(),
-      status: 'confirmed'
-    };
-
-    const appointment = new Appointment(appointmentData);
-    const savedAppointment = await appointment.save();
-
-    res.status(201).json({
-      success: true,
-      message: 'Appointment booked successfully!',
-      data: savedAppointment,
-      appointmentId: savedAppointment.appointmentId
-    });
-  } catch (error) {
-    console.error('Appointment creation error:', error);
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-  }
-};
-
-const getPatientAppointments = async (req, res) => {
-  try {
-    const { patientEmail, patientPhone } = req.query;
-    
-    let query = {};
-    if (patientEmail) {
-      query['patient.email'] = patientEmail;
-    }
-    if (patientPhone) {
-      query['patient.phone'] = patientPhone;
-    }
-
-    const appointments = await Appointment.find(query)
-      .sort({ date: -1, time: -1 });
-
-    res.json({
-      success: true,
-      count: appointments.length,
-      data: appointments
-    });
-  } catch (error) {
-    console.error('Get appointments error:', error);
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-  }
-};
-
-const getAppointmentById = async (req, res) => {
-  try {
-    const appointment = await Appointment.findOne({ 
-      $or: [
-        { _id: req.params.id },
-        { appointmentId: req.params.id }
-      ]
-    });
-
-    if (!appointment) {
-      return res.status(404).json({
-        success: false,
-        error: 'Appointment not found'
-      });
-    }
-
-    res.json({
-      success: true,
-      data: appointment
-    });
-  } catch (error) {
-    console.error('Get appointment error:', error);
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-  }
-};
-
-const updateAppointmentStatus = async (req, res) => {
-  try {
-    const { status } = req.body;
-    const validStatuses = ['pending', 'confirmed', 'cancelled', 'completed'];
-
-    if (!validStatuses.includes(status)) {
-      return res.status(400).json({
-        success: false,
-        error: 'Invalid status'
-      });
-    }
-
-    const appointment = await Appointment.findOneAndUpdate(
-      { 
-        $or: [
-          { _id: req.params.id },
-          { appointmentId: req.params.id }
-        ]
-      },
-      { status },
-      { new: true }
-    );
-
-    if (!appointment) {
-      return res.status(404).json({
-        success: false,
-        error: 'Appointment not found'
-      });
-    }
-
-    res.json({
-      success: true,
-      message: `Appointment ${status} successfully`,
-      data: appointment
-    });
-  } catch (error) {
-    console.error('Update status error:', error);
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-  }
-};
-
-const getAvailableSlots = async (req, res) => {
-  try {
-    // Mock available slots - you can implement real logic here
-    const slots = [
-      '09:00 AM', '09:30 AM', '10:00 AM', '10:30 AM',
-      '11:00 AM', '11:30 AM', '02:00 PM', '02:30 PM',
-      '03:00 PM', '03:30 PM', '04:00 PM', '04:30 PM'
-    ];
-
-    res.json({
-      success: true,
-      data: slots
-    });
-  } catch (error) {
-    console.error('Get slots error:', error);
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-  }
-};
+const statusValidation = [
+  body('status')
+    .isIn(['pending', 'confirmed', 'completed', 'cancelled', 'no-show'])
+    .withMessage('Valid status is required'),
+  
+  body('cancellationReason')
+    .optional()
+    .trim()
+    .isLength({ min: 5 }).withMessage('Cancellation reason must be at least 5 characters'),
+  
+  body('cancelledBy')
+    .optional()
+    .isIn(['patient', 'doctor', 'hospital'])
+    .withMessage('Valid cancelled by value is required')
+];
 
 // ✅ ROUTES
 
-// 1. TEST ROUTES
+// 1. TEST ROUTE
 router.get('/test', (req, res) => {
-  res.json({ success: true, message: 'Appointments API is working!' });
+  res.json({ 
+    success: true, 
+    message: 'Appointments API is working!',
+    timestamp: new Date().toISOString()
+  });
 });
 
-// 2. GET PATIENT APPOINTMENTS (for profile view)
-router.get('/', getPatientAppointments);
+// 2. GET AVAILABLE DOCTORS (Search doctors by specialization/city)
+router.get('/doctors/available', getAvailableDoctors);
 
-// 3. CREATE APPOINTMENT
+// 3. GET DOCTOR AVAILABLE SLOTS
+router.get('/slots/available', getDoctorAvailableSlots);
+
+// 4. CREATE APPOINTMENT
 router.post('/', appointmentValidation, createAppointment);
 
-// 4. GET AVAILABLE SLOTS
-router.get('/slots/available', getAvailableSlots);
+// 5. GET PATIENT APPOINTMENTS (by phone/email)
+router.get('/', getPatientAppointments);
 
-// 5. GET APPOINTMENT BY ID
+// 6. GET APPOINTMENT BY ID (MongoDB ID or appointmentId)
 router.get('/:id', getAppointmentById);
 
-// 6. UPDATE APPOINTMENT STATUS
-router.patch('/:id/status', updateAppointmentStatus);
+// 7. UPDATE APPOINTMENT STATUS
+router.patch('/:id/status', statusValidation, updateAppointmentStatus);
 
-// 7. SIMPLE BOOKING (backward compatibility)
-router.post('/simple-booking', async (req, res) => {
+// 8. SIMPLE BOOKING (backward compatibility - minimal validation)
+router.post('/simple-booking', [
+  body('patientName').notEmpty().withMessage('Patient name is required'),
+  body('patientPhone').notEmpty().withMessage('Patient phone is required'),
+  body('patientEmail').optional().isEmail().withMessage('Valid email is required'),
+  body('doctorId').isInt({ min: 1 }).withMessage('Valid doctor ID is required'),
+  body('appointmentDate').isISO8601().withMessage('Valid date is required'),
+  body('appointmentTime').notEmpty().withMessage('Time is required')
+], async (req, res) => {
   try {
+    const {
+      patientName,
+      patientEmail,
+      patientPhone,
+      doctorId,
+      appointmentDate,
+      appointmentTime,
+      consultationType = 'in-person',
+      symptoms = 'Not specified',
+      paymentMethod = 'cash'
+    } = req.body;
+
+    // Transform to match main appointment structure
     const appointmentData = {
       patient: {
-        name: req.body.patientName,
-        email: req.body.patientEmail || 'not-provided@example.com',
-        phone: req.body.patientPhone
+        name: patientName,
+        email: patientEmail || 'not-provided@example.com',
+        phone: patientPhone,
+        age: 25, // Default age for simple booking
+        gender: 'Other' // Default gender for simple booking
       },
-      doctor: new mongoose.Types.ObjectId(),
-      hospital: new mongoose.Types.ObjectId(),
-      department: req.body.department || 'General',
-      date: new Date(req.body.appointmentDate),
-      time: req.body.appointmentTime,
-      consultationType: req.body.consultationType || 'in-person',
-      symptoms: req.body.symptoms || 'Not specified',
-      payment: {
-        method: req.body.paymentMethod || 'cash',
-        amount: req.body.consultationFee || 0
-      },
-      appointmentId: 'APT' + Date.now() + Math.random().toString(36).substr(2, 5).toUpperCase(),
-      status: 'confirmed'
+      doctorId: parseInt(doctorId),
+      date: appointmentDate,
+      time: appointmentTime,
+      consultationType,
+      symptoms,
+      paymentMethod
     };
 
-    const appointment = new Appointment(appointmentData);
-    const savedAppointment = await appointment.save();
-
-    res.json({
-      success: true,
-      message: 'Appointment booked successfully!',
-      data: savedAppointment,
-      appointmentId: savedAppointment.appointmentId
-    });
+    // Use the main createAppointment function
+    req.body = appointmentData;
+    return createAppointment(req, res);
+    
   } catch (error) {
+    console.error('Simple booking error:', error);
     res.status(500).json({
       success: false,
-      error: error.message
+      message: 'Server error in simple booking',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
+});
+
+// 9. HEALTH CHECK ROUTE
+router.get('/health', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Appointments service is healthy',
+    timestamp: new Date().toISOString(),
+    version: '1.0.0'
+  });
 });
 
 export default router;

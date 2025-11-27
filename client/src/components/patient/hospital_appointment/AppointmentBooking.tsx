@@ -21,58 +21,11 @@ import {
   Home,
   CreditCard,
   Wallet,
-  QrCode
+  QrCode,
+  Loader
 } from "lucide-react";
 
-// Mock doctors data - In real app, this would come from backend
-const mockDoctors = [
-  {
-    id: 1,
-    name: "Dr. Rajesh Kumar",
-    specialty: "Cardiology",
-    department: "Cardiology",
-    experience: "15 years",
-    rating: 4.8,
-    image: "/api/placeholder/100/100",
-    availability: ["09:00 AM", "10:00 AM", "11:00 AM", "02:00 PM", "03:00 PM"],
-    consultationTypes: ["in-person", "video", "audio"],
-    fees: {
-      "in-person": 500,
-      "video": 400,
-      "audio": 300
-    }
-  },
-  {
-    id: 2,
-    name: "Dr. Priya Sharma",
-    specialty: "Neurology",
-    department: "Neurology", 
-    experience: "12 years",
-    rating: 4.9,
-    image: "/api/placeholder/100/100",
-    availability: ["10:00 AM", "11:00 AM", "04:00 PM", "05:00 PM"],
-    consultationTypes: ["in-person", "video"],
-    fees: {
-      "in-person": 600,
-      "video": 450
-    }
-  },
-  {
-    id: 3,
-    name: "Dr. Amit Patel",
-    specialty: "Orthopedics",
-    department: "Orthopedics",
-    experience: "10 years",
-    rating: 4.7,
-    image: "/api/placeholder/100/100",
-    availability: ["09:00 AM", "12:00 PM", "03:00 PM", "04:00 PM"],
-    consultationTypes: ["in-person"],
-    fees: {
-      "in-person": 400
-    }
-  }
-];
-
+// Remove mockDoctors - we'll fetch from backend
 const consultationTypeDetails = {
   "in-person": {
     label: "In-Person Visit",
@@ -120,100 +73,99 @@ const AppointmentBooking = () => {
   const navigate = useNavigate();
   const hospital = location.state?.hospital;
 
-  // Form state
+  // Form state - UPDATED to match backend
   const [formData, setFormData] = useState({
     patientName: "",
     patientPhone: "",
     patientEmail: "",
+    patientAge: "",
+    patientGender: "",
     appointmentDate: "",
     appointmentTime: "",
     department: "",
-    doctor: "",
+    doctorId: "", // Changed from 'doctor' to 'doctorId'
     consultationType: "",
     symptoms: "",
-    paymentMethod: "",
-    cardNumber: "",
-    cardHolder: "",
-    expiryDate: "",
-    cvv: "",
-    upiId: ""
+    paymentMethod: "cash" // Default to cash
   });
 
   const [currentStep, setCurrentStep] = useState(1);
   const [availableDoctors, setAvailableDoctors] = useState([]);
   const [availableTimeSlots, setAvailableTimeSlots] = useState([]);
-  const [availableConsultationTypes, setAvailableConsultationTypes] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [selectedDoctor, setSelectedDoctor] = useState(null);
 
-  // Test backend connection function
-  const testBackendConnection = async () => {
+  // Fetch available doctors from backend
+  const fetchAvailableDoctors = async (specialization = "") => {
     try {
-      const testData = {
-        patientName: "Test Patient",
-        patientPhone: "1234567890",
-        test: true
-      };
-
-      console.log('🧪 Sending test data to backend...');
+      setLoading(true);
+      const params = new URLSearchParams();
+      if (specialization) params.append('specialization', specialization);
       
-      const response = await fetch('http://localhost:4000/api/appointments/debug-test', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(testData)
-      });
-
+      const response = await fetch(`http://localhost:4000/api/appointments/doctors/available?${params}`);
       const result = await response.json();
-      console.log('✅ Backend response:', result);
-      alert('Backend connection successful! Check console.');
       
+      if (result.success) {
+        setAvailableDoctors(result.data);
+      } else {
+        console.error('Failed to fetch doctors:', result.message);
+      }
     } catch (error) {
-      console.error('❌ Backend connection failed:', error);
-      alert('Backend connection failed! Check if backend is running on port 4000.');
+      console.error('Error fetching doctors:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  // If no hospital data, redirect back
-  if (!hospital) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">No Hospital Selected</h1>
-          <p className="text-gray-600 mb-6">Please select a hospital first to book an appointment.</p>
-          <Link 
-            to="/hospital-info"
-            className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            Back to Hospitals
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  // Fetch available time slots from backend
+  const fetchAvailableSlots = async (doctorId, date) => {
+    try {
+      if (!doctorId || !date) return;
+      
+      const response = await fetch(
+        `http://localhost:4000/api/appointments/slots/available?doctorId=${doctorId}&date=${date}`
+      );
+      const result = await response.json();
+      
+      if (result.success) {
+        setAvailableTimeSlots(result.data.availableSlots || []);
+      } else {
+        console.error('Failed to fetch slots:', result.message);
+        setAvailableTimeSlots([]);
+      }
+    } catch (error) {
+      console.error('Error fetching slots:', error);
+      setAvailableTimeSlots([]);
+    }
+  };
 
-  // Filter doctors based on selected department
+  // Fetch doctors when department changes
   useEffect(() => {
     if (formData.department) {
-      const filteredDoctors = mockDoctors.filter(
-        doctor => doctor.department === formData.department
-      );
-      setAvailableDoctors(filteredDoctors);
+      fetchAvailableDoctors(formData.department);
     } else {
       setAvailableDoctors([]);
     }
   }, [formData.department]);
 
-  // Update time slots and consultation types when doctor is selected
+  // Fetch slots when doctor or date changes
   useEffect(() => {
-    if (formData.doctor) {
-      const selectedDoctor = mockDoctors.find(doc => doc.id === parseInt(formData.doctor));
-      setAvailableTimeSlots(selectedDoctor?.availability || []);
-      setAvailableConsultationTypes(selectedDoctor?.consultationTypes || []);
+    if (formData.doctorId && formData.appointmentDate) {
+      fetchAvailableSlots(formData.doctorId, formData.appointmentDate);
     } else {
       setAvailableTimeSlots([]);
-      setAvailableConsultationTypes([]);
     }
-  }, [formData.doctor]);
+  }, [formData.doctorId, formData.appointmentDate]);
+
+  // Update selected doctor when doctorId changes
+  useEffect(() => {
+    if (formData.doctorId) {
+      const doctor = availableDoctors.find(doc => doc.id === parseInt(formData.doctorId));
+      setSelectedDoctor(doctor);
+    } else {
+      setSelectedDoctor(null);
+    }
+  }, [formData.doctorId, availableDoctors]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -227,32 +179,19 @@ const AppointmentBooking = () => {
       setFormData(prev => ({
         ...prev,
         department: value,
-        doctor: "",
+        doctorId: "",
         consultationType: "",
         appointmentTime: ""
       }));
     }
 
     // Reset consultation type and time when doctor changes
-    if (name === "doctor") {
+    if (name === "doctorId") {
       setFormData(prev => ({
         ...prev,
-        doctor: value,
+        doctorId: value,
         consultationType: "",
         appointmentTime: ""
-      }));
-    }
-
-    // Reset payment details when payment method changes
-    if (name === "paymentMethod") {
-      setFormData(prev => ({
-        ...prev,
-        paymentMethod: value,
-        cardNumber: "",
-        cardHolder: "",
-        expiryDate: "",
-        cvv: "",
-        upiId: ""
       }));
     }
   };
@@ -273,37 +212,29 @@ const AppointmentBooking = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
     
     try {
-      const selectedDoctor = mockDoctors.find(doc => doc.id === parseInt(formData.doctor));
-      const consultationFee = selectedDoctor?.fees?.[formData.consultationType] || 0;
-      
+      // Prepare data for backend - UPDATED to match backend expectations
       const appointmentData = {
-        patientName: formData.patientName,
-        patientEmail: formData.patientEmail,
-        patientPhone: formData.patientPhone,
-        doctorName: selectedDoctor?.name || "Unknown Doctor",
-        hospitalName: hospital.name,
-        department: formData.department,
-        appointmentDate: formData.appointmentDate,
-        appointmentTime: formData.appointmentTime,
+        patient: {
+          name: formData.patientName,
+          email: formData.patientEmail,
+          phone: formData.patientPhone,
+          age: parseInt(formData.patientAge),
+          gender: formData.patientGender
+        },
+        doctorId: parseInt(formData.doctorId), // Send numeric ID
+        date: formData.appointmentDate,
+        time: formData.appointmentTime,
         consultationType: formData.consultationType,
         symptoms: formData.symptoms,
-        consultationFee: consultationFee,
-        paymentMethod: formData.paymentMethod,
-        // Include payment details based on selected method
-        ...(formData.paymentMethod === 'card' && {
-          cardLastFour: formData.cardNumber.slice(-4),
-          cardHolder: formData.cardHolder
-        }),
-        ...(formData.paymentMethod === 'upi' && {
-          upiId: formData.upiId
-        })
+        paymentMethod: formData.paymentMethod
       };
 
-      console.log('📤 Sending appointment data:', appointmentData);
+      console.log('📤 Sending appointment data to backend:', appointmentData);
 
-      const response = await fetch('http://localhost:4000/api/appointments/simple-booking', {
+      const response = await fetch('http://localhost:4000/api/appointments', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -313,26 +244,28 @@ const AppointmentBooking = () => {
 
       const result = await response.json();
       
-      if (response.ok) {
+      if (response.ok && result.success) {
         console.log('✅ SUCCESS: Appointment booked!', result);
-        alert(`🎉 Appointment booked successfully! Your ID: ${result.appointmentId}`);
         
+        // Navigate to confirmation page with backend data
         navigate("/appointment-confirmation", { 
           state: { 
-            hospital, 
+            hospital,
             doctor: selectedDoctor,
             appointmentData: result.data,
-            appointmentId: result.appointmentId
+            appointmentId: result.appointmentId || result.data?.appointmentId
           } 
         });
       } else {
         console.error('❌ Booking error:', result);
-        alert(`Failed: ${result.error || result.message || 'Unknown error'}`);
+        alert(`Booking failed: ${result.message || result.error || 'Unknown error'}`);
       }
 
     } catch (error) {
       console.error('❌ Network error:', error);
       alert('Network error: ' + error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -345,45 +278,63 @@ const AppointmentBooking = () => {
     { number: 6, title: "Confirmation", active: currentStep === 6 }
   ];
 
-  const getSelectedDoctor = () => {
-    return mockDoctors.find(doc => doc.id === parseInt(formData.doctor));
-  };
-
   const getConsultationFee = () => {
-    const doctor = getSelectedDoctor();
-    return doctor?.fees?.[formData.consultationType] || 0;
+    return selectedDoctor?.consultationFee || 0;
   };
 
-  const validatePaymentDetails = () => {
-    if (!formData.paymentMethod) {
-      alert("Please select a payment method");
-      return false;
+  const validateCurrentStep = () => {
+    switch (currentStep) {
+      case 1:
+        if (!formData.patientName || !formData.patientPhone || !formData.patientAge || !formData.patientGender) {
+          alert("Please fill all required patient details");
+          return false;
+        }
+        break;
+      case 2:
+        if (!formData.doctorId) {
+          alert("Please select a doctor");
+          return false;
+        }
+        break;
+      case 3:
+        if (!formData.consultationType) {
+          alert("Please select a consultation type");
+          return false;
+        }
+        break;
+      case 4:
+        if (!formData.appointmentDate || !formData.appointmentTime) {
+          alert("Please select date and time");
+          return false;
+        }
+        break;
+      case 5:
+        if (!formData.paymentMethod) {
+          alert("Please select a payment method");
+          return false;
+        }
+        break;
     }
-
-    if (formData.paymentMethod === 'card') {
-      if (!formData.cardNumber || !formData.cardHolder || !formData.expiryDate || !formData.cvv) {
-        alert("Please fill all card details");
-        return false;
-      }
-      if (formData.cardNumber.replace(/\s/g, '').length !== 16) {
-        alert("Please enter a valid 16-digit card number");
-        return false;
-      }
-      if (formData.cvv.length !== 3) {
-        alert("Please enter a valid 3-digit CVV");
-        return false;
-      }
-    }
-
-    if (formData.paymentMethod === 'upi') {
-      if (!formData.upiId || !formData.upiId.includes('@')) {
-        alert("Please enter a valid UPI ID");
-        return false;
-      }
-    }
-
     return true;
   };
+
+  // If no hospital data, redirect back
+  if (!hospital) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">No Hospital Selected</h1>
+          <p className="text-gray-600 mb-6">Please select a hospital first to book an appointment.</p>
+          <Link 
+            to="/hospital-info"
+            className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Back to Hospitals
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -468,7 +419,7 @@ const AppointmentBooking = () => {
         {/* Appointment Form */}
         <div className="bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
           <form onSubmit={handleSubmit}>
-            {/* Step 1: Patient Information */}
+            {/* Step 1: Patient Information - UPDATED with age and gender */}
             {currentStep === 1 && (
               <div className="space-y-6">
                 <h2 className="text-xl font-bold text-gray-900 mb-6">Patient Information</h2>
@@ -512,7 +463,7 @@ const AppointmentBooking = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Email Address
+                      Email Address *
                     </label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
@@ -521,10 +472,46 @@ const AppointmentBooking = () => {
                         name="patientEmail"
                         value={formData.patientEmail}
                         onChange={handleInputChange}
+                        required
                         className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         placeholder="Enter your email"
                       />
                     </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Age *
+                    </label>
+                    <input
+                      type="number"
+                      name="patientAge"
+                      value={formData.patientAge}
+                      onChange={handleInputChange}
+                      required
+                      min="1"
+                      max="120"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Enter your age"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Gender *
+                    </label>
+                    <select
+                      name="patientGender"
+                      value={formData.patientGender}
+                      onChange={handleInputChange}
+                      required
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    >
+                      <option value="">Select Gender</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
                   </div>
 
                   <div>
@@ -539,9 +526,21 @@ const AppointmentBooking = () => {
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     >
                       <option value="">Select Department</option>
-                      {hospital.departments?.map((dept, index) => (
-                        <option key={index} value={dept}>{dept}</option>
-                      ))}
+                      <option value="Cardiology">Cardiology</option>
+                      <option value="Neurology">Neurology</option>
+                      <option value="Orthopedics">Orthopedics</option>
+                      <option value="Gynecology">Gynecology</option>
+                      <option value="Pediatrics">Pediatrics</option>
+                      <option value="Dermatology">Dermatology</option>
+                      <option value="Gastroenterology">Gastroenterology</option>
+                      <option value="Psychiatry">Psychiatry</option>
+                      <option value="General Surgery">General Surgery</option>
+                      <option value="Ophthalmology">Ophthalmology</option>
+                      <option value="ENT">ENT</option>
+                      <option value="Dentistry">Dentistry</option>
+                      <option value="Urology">Urology</option>
+                      <option value="Oncology">Oncology</option>
+                      <option value="Pulmonology">Pulmonology</option>
                     </select>
                   </div>
                 </div>
@@ -562,7 +561,7 @@ const AppointmentBooking = () => {
               </div>
             )}
 
-            {/* Step 2: Select Doctor */}
+            {/* Step 2: Select Doctor - UPDATED to use backend data */}
             {currentStep === 2 && (
               <div className="space-y-6">
                 <h2 className="text-xl font-bold text-gray-900 mb-6">Select Doctor</h2>
@@ -570,10 +569,20 @@ const AppointmentBooking = () => {
                   Choose a doctor from the {formData.department} department
                 </p>
                 
-                {availableDoctors.length === 0 ? (
+                {loading ? (
+                  <div className="text-center py-8">
+                    <Loader className="h-8 w-8 text-blue-600 animate-spin mx-auto mb-4" />
+                    <p className="text-gray-600">Loading available doctors...</p>
+                  </div>
+                ) : availableDoctors.length === 0 ? (
                   <div className="text-center py-8">
                     <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-500">Please select a department first to see available doctors.</p>
+                    <p className="text-gray-500">
+                      {formData.department 
+                        ? `No doctors found for ${formData.department}. Please try another department.`
+                        : "Please select a department first to see available doctors."
+                      }
+                    </p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 gap-4">
@@ -581,17 +590,17 @@ const AppointmentBooking = () => {
                       <div
                         key={doctor.id}
                         className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${
-                          formData.doctor === doctor.id.toString()
+                          formData.doctorId === doctor.id.toString()
                             ? "border-blue-500 bg-blue-50"
                             : "border-gray-200 hover:border-blue-300"
                         }`}
                         onClick={() => handleInputChange({
-                          target: { name: "doctor", value: doctor.id.toString() }
+                          target: { name: "doctorId", value: doctor.id.toString() }
                         })}
                       >
                         <div className="flex items-center gap-4">
                           <img
-                            src={doctor.image}
+                            src={doctor.image || "/api/placeholder/100/100"}
                             alt={doctor.name}
                             className="w-16 h-16 rounded-full object-cover"
                           />
@@ -603,28 +612,22 @@ const AppointmentBooking = () => {
                                 <span className="text-sm font-medium">{doctor.rating}</span>
                               </div>
                             </div>
-                            <p className="text-blue-600 font-medium">{doctor.specialty}</p>
+                            <p className="text-blue-600 font-medium">{doctor.specialization}</p>
                             <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
                               <div className="flex items-center gap-1">
                                 <Award className="h-4 w-4" />
-                                <span>{doctor.experience}</span>
+                                <span>{doctor.yearsOfExperience} years experience</span>
                               </div>
-                              <div className="flex flex-wrap gap-1">
-                                {doctor.consultationTypes.map((type, index) => {
-                                  const typeInfo = consultationTypeDetails[type];
-                                  const Icon = typeInfo?.icon;
-                                  return (
-                                    <span key={index} className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs ${
-                                      typeInfo?.color === 'blue' ? 'bg-blue-100 text-blue-800' :
-                                      typeInfo?.color === 'green' ? 'bg-green-100 text-green-800' :
-                                      'bg-purple-100 text-purple-800'
-                                    }`}>
-                                      {Icon && <Icon className="h-3 w-3" />}
-                                      {typeInfo?.label}
-                                    </span>
-                                  );
-                                })}
+                              <div className="flex items-center gap-1">
+                                <Building className="h-4 w-4" />
+                                <span>{doctor.hospital}</span>
                               </div>
+                            </div>
+                            <div className="mt-2">
+                              <span className="text-lg font-bold text-green-600">
+                                ₹{doctor.consultationFee}
+                              </span>
+                              <span className="text-gray-500 text-sm ml-2">consultation fee</span>
                             </div>
                           </div>
                         </div>
@@ -640,88 +643,84 @@ const AppointmentBooking = () => {
               <div className="space-y-6">
                 <h2 className="text-xl font-bold text-gray-900 mb-6">Select Consultation Type</h2>
                 
-                {formData.doctor && (
+                {selectedDoctor && (
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
                     <div className="flex items-center gap-3">
                       <img
-                        src={getSelectedDoctor()?.image}
-                        alt={getSelectedDoctor()?.name}
+                        src={selectedDoctor.image || "/api/placeholder/100/100"}
+                        alt={selectedDoctor.name}
                         className="w-12 h-12 rounded-full object-cover"
                       />
                       <div>
-                        <h3 className="font-semibold text-blue-900">{getSelectedDoctor()?.name}</h3>
-                        <p className="text-blue-700 text-sm">{getSelectedDoctor()?.specialty}</p>
+                        <h3 className="font-semibold text-blue-900">{selectedDoctor.name}</h3>
+                        <p className="text-blue-700 text-sm">{selectedDoctor.specialization}</p>
                       </div>
                     </div>
                   </div>
                 )}
 
-                {availableConsultationTypes.length === 0 ? (
-                  <div className="text-center py-8">
-                    <Video className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-500">Please select a doctor first to see available consultation types.</p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {availableConsultationTypes.map((type) => {
-                      const typeInfo = consultationTypeDetails[type];
-                      const Icon = typeInfo?.icon;
-                      const fee = getSelectedDoctor()?.fees?.[type] || 0;
-                      
-                      return (
-                        <div
-                          key={type}
-                          className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${
-                            formData.consultationType === type
-                              ? "border-blue-500 bg-blue-50"
-                              : "border-gray-200 hover:border-blue-300"
-                          }`}
-                          onClick={() => handleConsultationTypeSelect(type)}
-                        >
-                          <div className="flex items-start gap-3">
-                            <div className={`p-2 rounded-lg ${
-                              typeInfo?.color === 'blue' ? 'bg-blue-100 text-blue-600' :
-                              typeInfo?.color === 'green' ? 'bg-green-100 text-green-600' :
-                              'bg-purple-100 text-purple-600'
-                            }`}>
-                              {Icon && <Icon className="h-5 w-5" />}
-                            </div>
-                            <div className="flex-1">
-                              <h3 className="font-semibold text-gray-900">{typeInfo?.label}</h3>
-                              <p className="text-gray-600 text-sm mt-1">{typeInfo?.description}</p>
-                              <div className="flex items-center justify-between mt-3">
-                                <span className="text-lg font-bold text-gray-900">₹{fee}</span>
-                                {formData.consultationType === type && (
-                                  <CheckCircle className="h-5 w-5 text-green-500" />
-                                )}
-                              </div>
-                            </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {Object.entries(consultationTypeDetails).map(([type, details]) => {
+                    const Icon = details.icon;
+                    
+                    return (
+                      <div
+                        key={type}
+                        className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${
+                          formData.consultationType === type
+                            ? "border-blue-500 bg-blue-50"
+                            : "border-gray-200 hover:border-blue-300"
+                        }`}
+                        onClick={() => handleConsultationTypeSelect(type)}
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className={`p-2 rounded-lg ${
+                            details.color === 'blue' ? 'bg-blue-100 text-blue-600' :
+                            details.color === 'green' ? 'bg-green-100 text-green-600' :
+                            'bg-purple-100 text-purple-600'
+                          }`}>
+                            {Icon && <Icon className="h-5 w-5" />}
+                          </div>
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-gray-900">{details.label}</h3>
+                            <p className="text-gray-600 text-sm mt-1">{details.description}</p>
+                            {formData.consultationType === type && (
+                              <CheckCircle className="h-5 w-5 text-green-500 mt-2" />
+                            )}
                           </div>
                         </div>
-                      );
-                    })}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {!selectedDoctor && (
+                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <p className="text-yellow-700 text-sm">
+                      Please select a doctor first to choose consultation type.
+                    </p>
                   </div>
                 )}
               </div>
             )}
 
-            {/* Step 4: Appointment Time */}
+            {/* Step 4: Appointment Time - UPDATED to use backend slots */}
             {currentStep === 4 && (
               <div className="space-y-6">
                 <h2 className="text-xl font-bold text-gray-900 mb-6">Select Appointment Time</h2>
                 
-                {formData.doctor && formData.consultationType && (
+                {selectedDoctor && formData.consultationType && (
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <img
-                          src={getSelectedDoctor()?.image}
-                          alt={getSelectedDoctor()?.name}
+                          src={selectedDoctor.image || "/api/placeholder/100/100"}
+                          alt={selectedDoctor.name}
                           className="w-12 h-12 rounded-full object-cover"
                         />
                         <div>
-                          <h3 className="font-semibold text-blue-900">{getSelectedDoctor()?.name}</h3>
-                          <p className="text-blue-700 text-sm">{getSelectedDoctor()?.specialty}</p>
+                          <h3 className="font-semibold text-blue-900">{selectedDoctor.name}</h3>
+                          <p className="text-blue-700 text-sm">{selectedDoctor.specialization}</p>
                         </div>
                       </div>
                       <div className="text-right">
@@ -765,7 +764,7 @@ const AppointmentBooking = () => {
                         value={formData.appointmentTime}
                         onChange={handleInputChange}
                         required
-                        disabled={!formData.doctor || !formData.consultationType}
+                        disabled={!availableTimeSlots.length}
                         className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
                       >
                         <option value="">Select Time Slot</option>
@@ -774,20 +773,25 @@ const AppointmentBooking = () => {
                         ))}
                       </select>
                     </div>
+                    {formData.doctorId && formData.appointmentDate && availableTimeSlots.length === 0 && (
+                      <p className="text-sm text-gray-500 mt-2">
+                        No available slots for this date. Please try another date.
+                      </p>
+                    )}
                   </div>
                 </div>
 
-                {(!formData.doctor || !formData.consultationType) && (
+                {(!formData.doctorId || !formData.consultationType) && (
                   <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
                     <p className="text-yellow-700 text-sm">
-                      {!formData.doctor ? "Please select a doctor first." : "Please select a consultation type first."}
+                      {!formData.doctorId ? "Please select a doctor first." : "Please select a consultation type first."}
                     </p>
                   </div>
                 )}
               </div>
             )}
 
-            {/* Step 5: Payment Method */}
+            {/* Step 5: Payment Method - SIMPLIFIED for backend */}
             {currentStep === 5 && (
               <div className="space-y-6">
                 <h2 className="text-xl font-bold text-gray-900 mb-6">Select Payment Method</h2>
@@ -797,7 +801,7 @@ const AppointmentBooking = () => {
                     <div>
                       <h3 className="font-semibold text-blue-900">Appointment Summary</h3>
                       <p className="text-blue-700 text-sm">
-                        {getSelectedDoctor()?.name} - {consultationTypeDetails[formData.consultationType]?.label}
+                        {selectedDoctor?.name} - {consultationTypeDetails[formData.consultationType]?.label}
                       </p>
                     </div>
                     <div className="text-right">
@@ -841,91 +845,6 @@ const AppointmentBooking = () => {
                   })}
                 </div>
 
-                {/* Card Payment Details */}
-                {formData.paymentMethod === 'card' && (
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 mt-6">
-                    <h3 className="font-semibold text-gray-900 mb-4">Card Details</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Card Number *
-                        </label>
-                        <input
-                          type="text"
-                          name="cardNumber"
-                          value={formData.cardNumber}
-                          onChange={handleInputChange}
-                          placeholder="1234 5678 9012 3456"
-                          maxLength={19}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Card Holder Name *
-                        </label>
-                        <input
-                          type="text"
-                          name="cardHolder"
-                          value={formData.cardHolder}
-                          onChange={handleInputChange}
-                          placeholder="John Doe"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Expiry Date *
-                        </label>
-                        <input
-                          type="month"
-                          name="expiryDate"
-                          value={formData.expiryDate}
-                          onChange={handleInputChange}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          CVV *
-                        </label>
-                        <input
-                          type="text"
-                          name="cvv"
-                          value={formData.cvv}
-                          onChange={handleInputChange}
-                          placeholder="123"
-                          maxLength={3}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* UPI Payment Details */}
-                {formData.paymentMethod === 'upi' && (
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 mt-6">
-                    <h3 className="font-semibold text-gray-900 mb-4">UPI Details</h3>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        UPI ID *
-                      </label>
-                      <input
-                        type="text"
-                        name="upiId"
-                        value={formData.upiId}
-                        onChange={handleInputChange}
-                        placeholder="yourname@upi"
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                      <p className="text-sm text-gray-500 mt-2">
-                        Enter your UPI ID (e.g., yourname@oksbi, yourname@paytm)
-                      </p>
-                    </div>
-                  </div>
-                )}
-
                 {!formData.paymentMethod && (
                   <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
                     <p className="text-yellow-700 text-sm">
@@ -936,7 +855,7 @@ const AppointmentBooking = () => {
               </div>
             )}
 
-            {/* Step 6: Confirmation */}
+            {/* Step 6: Confirmation - UPDATED to show backend-compatible data */}
             {currentStep === 6 && (
               <div className="space-y-6">
                 <h2 className="text-xl font-bold text-gray-900 mb-6">Confirm Appointment</h2>
@@ -954,12 +873,20 @@ const AppointmentBooking = () => {
                       <p className="font-medium">{formData.patientPhone}</p>
                     </div>
                     <div>
+                      <span className="text-gray-600">Email:</span>
+                      <p className="font-medium">{formData.patientEmail}</p>
+                    </div>
+                    <div>
+                      <span className="text-gray-600">Age & Gender:</span>
+                      <p className="font-medium">{formData.patientAge} years, {formData.patientGender}</p>
+                    </div>
+                    <div>
                       <span className="text-gray-600">Department:</span>
                       <p className="font-medium">{formData.department}</p>
                     </div>
                     <div>
                       <span className="text-gray-600">Doctor:</span>
-                      <p className="font-medium">{getSelectedDoctor()?.name}</p>
+                      <p className="font-medium">{selectedDoctor?.name}</p>
                     </div>
                     <div>
                       <span className="text-gray-600">Consultation Type:</span>
@@ -983,16 +910,10 @@ const AppointmentBooking = () => {
                       <span className="text-gray-600">Payment Method:</span>
                       <p className="font-medium capitalize">{formData.paymentMethod}</p>
                     </div>
-                    {formData.paymentMethod === 'card' && (
-                      <div>
-                        <span className="text-gray-600">Card Ending:</span>
-                        <p className="font-medium">**** {formData.cardNumber.slice(-4)}</p>
-                      </div>
-                    )}
-                    {formData.paymentMethod === 'upi' && (
-                      <div>
-                        <span className="text-gray-600">UPI ID:</span>
-                        <p className="font-medium">{formData.upiId}</p>
+                    {formData.symptoms && (
+                      <div className="md:col-span-2">
+                        <span className="text-gray-600">Symptoms:</span>
+                        <p className="font-medium">{formData.symptoms}</p>
                       </div>
                     )}
                   </div>
@@ -1019,6 +940,7 @@ const AppointmentBooking = () => {
                   type="button"
                   onClick={() => setCurrentStep(currentStep - 1)}
                   className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+                  disabled={loading}
                 >
                   Previous
                 </button>
@@ -1030,29 +952,12 @@ const AppointmentBooking = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    // Validate current step before proceeding
-                    if (currentStep === 1 && (!formData.patientName || !formData.patientPhone || !formData.department)) {
-                      alert("Please fill all required fields");
-                      return;
+                    if (validateCurrentStep()) {
+                      setCurrentStep(currentStep + 1);
                     }
-                    if (currentStep === 2 && !formData.doctor) {
-                      alert("Please select a doctor");
-                      return;
-                    }
-                    if (currentStep === 3 && !formData.consultationType) {
-                      alert("Please select a consultation type");
-                      return;
-                    }
-                    if (currentStep === 4 && (!formData.appointmentDate || !formData.appointmentTime)) {
-                      alert("Please select date and time");
-                      return;
-                    }
-                    if (currentStep === 5 && !validatePaymentDetails()) {
-                      return;
-                    }
-                    setCurrentStep(currentStep + 1);
                   }}
-                  className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium flex items-center gap-2"
+                  className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium flex items-center gap-2 disabled:opacity-50"
+                  disabled={loading}
                 >
                   Next Step
                   <ChevronRight className="h-4 w-4" />
@@ -1060,10 +965,20 @@ const AppointmentBooking = () => {
               ) : (
                 <button
                   type="submit"
-                  className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center gap-2"
+                  className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center gap-2 disabled:opacity-50"
+                  disabled={loading}
                 >
-                  <CheckCircle className="h-4 w-4" />
-                  Confirm Appointment
+                  {loading ? (
+                    <>
+                      <Loader className="h-4 w-4 animate-spin" />
+                      Booking...
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle className="h-4 w-4" />
+                      Confirm Appointment
+                    </>
+                  )}
                 </button>
               )}
             </div>
