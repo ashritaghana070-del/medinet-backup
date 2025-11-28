@@ -25,7 +25,6 @@ import {
   Loader
 } from "lucide-react";
 
-// Remove mockDoctors - we'll fetch from backend
 const consultationTypeDetails = {
   "in-person": {
     label: "In-Person Visit",
@@ -73,7 +72,7 @@ const AppointmentBooking = () => {
   const navigate = useNavigate();
   const hospital = location.state?.hospital;
 
-  // Form state - UPDATED to match backend
+  // Form state
   const [formData, setFormData] = useState({
     patientName: "",
     patientPhone: "",
@@ -83,10 +82,10 @@ const AppointmentBooking = () => {
     appointmentDate: "",
     appointmentTime: "",
     department: "",
-    doctorId: "", // Changed from 'doctor' to 'doctorId'
+    doctorId: "",
     consultationType: "",
     symptoms: "",
-    paymentMethod: "cash" // Default to cash
+    paymentMethod: "cash"
   });
 
   const [currentStep, setCurrentStep] = useState(1);
@@ -94,59 +93,147 @@ const AppointmentBooking = () => {
   const [availableTimeSlots, setAvailableTimeSlots] = useState([]);
   const [loading, setLoading] = useState(false);
   const [selectedDoctor, setSelectedDoctor] = useState(null);
+  const [departments, setDepartments] = useState([]);
+  const [specializations, setSpecializations] = useState([]);
 
-  // Fetch available doctors from backend
-  const fetchAvailableDoctors = async (specialization = "") => {
+  // Fetch specializations from backend
+  const fetchSpecializations = async () => {
     try {
-      setLoading(true);
-      const params = new URLSearchParams();
-      if (specialization) params.append('specialization', specialization);
-      
-      const response = await fetch(`http://localhost:4000/api/appointments/doctors/available?${params}`);
+      const response = await fetch('http://localhost:4000/api/doctors/specializations/all');
       const result = await response.json();
       
       if (result.success) {
-        setAvailableDoctors(result.data);
-      } else {
-        console.error('Failed to fetch doctors:', result.message);
+        setSpecializations(result.data);
+        setDepartments(result.data);
       }
     } catch (error) {
-      console.error('Error fetching doctors:', error);
-    } finally {
-      setLoading(false);
+      console.error('Error fetching specializations:', error);
+      const defaultSpecializations = [
+        "Cardiology", "Neurology", "Orthopedics", "Gynecology", 
+        "Pediatrics", "Dermatology", "Gastroenterology", "Psychiatry",
+        "General Surgery", "Ophthalmology", "ENT", "Dentistry",
+        "Urology", "Oncology", "Pulmonology"
+      ];
+      setSpecializations(defaultSpecializations);
+      setDepartments(defaultSpecializations);
     }
   };
+
+  // Fetch available doctors from backend using odishadata
+  // Fetch available doctors from backend using odishadata
+const fetchAvailableDoctors = async (specialization = "", hospitalName = "") => {
+  try {
+    setLoading(true);
+    const params = new URLSearchParams();
+    
+    if (specialization && specialization !== 'undefined') {
+      params.append('specialization', specialization);
+    }
+    
+    // Only add hospital filter if we have a valid hospital name
+    if (hospitalName && hospitalName !== 'undefined' && hospitalName.trim() !== '') {
+      params.append('hospital', hospitalName);
+    }
+    
+    console.log('🔍 Fetching doctors with params:', { 
+      specialization, 
+      hospitalName,
+      fullURL: `http://localhost:4000/api/doctors?${params}`
+    });
+    
+    const response = await fetch(`http://localhost:4000/api/doctors?${params}`);
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const result = await response.json();
+    
+    console.log('✅ Doctors API response:', {
+      success: result.success,
+      count: result.count,
+      filtersApplied: result.filtersApplied,
+      data: result.data?.map(d => ({
+        id: d.id,
+        name: d.name,
+        specialization: d.specialization,
+        hospital: d.hospital
+      }))
+    });
+    
+    if (result.success) {
+      setAvailableDoctors(result.data);
+      console.log(`✅ Found ${result.data.length} doctors for ${specialization} at ${hospitalName}`);
+      
+      // Log each doctor's details for debugging
+      result.data.forEach(doctor => {
+        console.log(`👨‍⚕️ ${doctor.name} - ${doctor.specialization} - ${doctor.hospital}`);
+      });
+      
+      // Show warning if no doctors found with hospital filter
+      if (result.data.length === 0 && hospitalName) {
+        console.warn('⚠️ No doctors found with hospital filter. Showing doctors from other hospitals for this specialization.');
+      }
+    } else {
+      console.error('Failed to fetch doctors:', result.message);
+      setAvailableDoctors([]);
+    }
+  } catch (error) {
+    console.error('❌ Error fetching doctors:', error);
+    setAvailableDoctors([]);
+  } finally {
+    setLoading(false);
+  }
+};
 
   // Fetch available time slots from backend
   const fetchAvailableSlots = async (doctorId, date) => {
     try {
-      if (!doctorId || !date) return;
+      if (!doctorId || !date) {
+        setAvailableTimeSlots([]);
+        return;
+      }
+      
+      console.log('🕒 Fetching slots for doctor:', doctorId, 'date:', date);
       
       const response = await fetch(
         `http://localhost:4000/api/appointments/slots/available?doctorId=${doctorId}&date=${date}`
       );
       const result = await response.json();
       
+      console.log('✅ Slots API response:', result);
+      
       if (result.success) {
-        setAvailableTimeSlots(result.data.availableSlots || []);
+        setAvailableTimeSlots(result.data?.availableSlots || []);
+        console.log(`✅ Found ${result.data?.availableSlots?.length || 0} available slots`);
       } else {
         console.error('Failed to fetch slots:', result.message);
         setAvailableTimeSlots([]);
       }
     } catch (error) {
-      console.error('Error fetching slots:', error);
+      console.error('❌ Error fetching slots:', error);
       setAvailableTimeSlots([]);
     }
   };
 
-  // Fetch doctors when department changes
+  // Initialize specializations
   useEffect(() => {
-    if (formData.department) {
-      fetchAvailableDoctors(formData.department);
+    fetchSpecializations();
+  }, []);
+
+  // Fetch doctors when department or hospital changes
+  useEffect(() => {
+    if (formData.department && hospital?.name) {
+      console.log('🔄 Fetching doctors for:', {
+        department: formData.department,
+        hospital: hospital.name
+      });
+      fetchAvailableDoctors(formData.department, hospital.name);
     } else {
       setAvailableDoctors([]);
+      setFormData(prev => ({ ...prev, doctorId: "" }));
     }
-  }, [formData.department]);
+  }, [formData.department, hospital]);
 
   // Fetch slots when doctor or date changes
   useEffect(() => {
@@ -154,14 +241,18 @@ const AppointmentBooking = () => {
       fetchAvailableSlots(formData.doctorId, formData.appointmentDate);
     } else {
       setAvailableTimeSlots([]);
+      setFormData(prev => ({ ...prev, appointmentTime: "" }));
     }
   }, [formData.doctorId, formData.appointmentDate]);
 
   // Update selected doctor when doctorId changes
   useEffect(() => {
-    if (formData.doctorId) {
-      const doctor = availableDoctors.find(doc => doc.id === parseInt(formData.doctorId));
+    if (formData.doctorId && availableDoctors.length > 0) {
+      const doctor = availableDoctors.find(doc => 
+        doc.id === parseInt(formData.doctorId)
+      );
       setSelectedDoctor(doctor);
+      console.log('✅ Selected doctor:', doctor);
     } else {
       setSelectedDoctor(null);
     }
@@ -169,10 +260,10 @@ const AppointmentBooking = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData({
-      ...formData,
+    setFormData(prev => ({
+      ...prev,
       [name]: value
-    });
+    }));
 
     // Reset dependent fields when department changes
     if (name === "department") {
@@ -181,8 +272,10 @@ const AppointmentBooking = () => {
         department: value,
         doctorId: "",
         consultationType: "",
+        appointmentDate: "",
         appointmentTime: ""
       }));
+      setSelectedDoctor(null);
     }
 
     // Reset consultation type and time when doctor changes
@@ -191,6 +284,7 @@ const AppointmentBooking = () => {
         ...prev,
         doctorId: value,
         consultationType: "",
+        appointmentDate: "",
         appointmentTime: ""
       }));
     }
@@ -215,7 +309,7 @@ const AppointmentBooking = () => {
     setLoading(true);
     
     try {
-      // Prepare data for backend - UPDATED to match backend expectations
+      // Prepare data for backend - this will save doctor name in DB
       const appointmentData = {
         patient: {
           name: formData.patientName,
@@ -224,7 +318,7 @@ const AppointmentBooking = () => {
           age: parseInt(formData.patientAge),
           gender: formData.patientGender
         },
-        doctorId: parseInt(formData.doctorId), // Send numeric ID
+        doctorId: formData.doctorId,
         date: formData.appointmentDate,
         time: formData.appointmentTime,
         consultationType: formData.consultationType,
@@ -253,7 +347,12 @@ const AppointmentBooking = () => {
             hospital,
             doctor: selectedDoctor,
             appointmentData: result.data,
-            appointmentId: result.appointmentId || result.data?.appointmentId
+            appointmentId: result.appointmentId || result.data?.appointmentId,
+            patientData: {
+              name: formData.patientName,
+              phone: formData.patientPhone,
+              email: formData.patientEmail
+            }
           } 
         });
       } else {
@@ -285,7 +384,7 @@ const AppointmentBooking = () => {
   const validateCurrentStep = () => {
     switch (currentStep) {
       case 1:
-        if (!formData.patientName || !formData.patientPhone || !formData.patientAge || !formData.patientGender) {
+        if (!formData.patientName || !formData.patientPhone || !formData.patientEmail || !formData.patientAge || !formData.patientGender || !formData.department) {
           alert("Please fill all required patient details");
           return false;
         }
@@ -363,7 +462,7 @@ const AppointmentBooking = () => {
         <div className="bg-white rounded-2xl shadow-lg p-6 mb-8 border border-gray-200">
           <div className="flex items-start gap-4">
             <img
-              src={hospital.imageUrl}
+              src={hospital.imageUrl || "/images/hospital-placeholder.jpg"}
               alt={hospital.name}
               className="w-20 h-20 rounded-xl object-cover"
             />
@@ -419,7 +518,7 @@ const AppointmentBooking = () => {
         {/* Appointment Form */}
         <div className="bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
           <form onSubmit={handleSubmit}>
-            {/* Step 1: Patient Information - UPDATED with age and gender */}
+            {/* Step 1: Patient Information */}
             {currentStep === 1 && (
               <div className="space-y-6">
                 <h2 className="text-xl font-bold text-gray-900 mb-6">Patient Information</h2>
@@ -516,7 +615,7 @@ const AppointmentBooking = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Department *
+                      Department/Specialization *
                     </label>
                     <select
                       name="department"
@@ -526,21 +625,9 @@ const AppointmentBooking = () => {
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     >
                       <option value="">Select Department</option>
-                      <option value="Cardiology">Cardiology</option>
-                      <option value="Neurology">Neurology</option>
-                      <option value="Orthopedics">Orthopedics</option>
-                      <option value="Gynecology">Gynecology</option>
-                      <option value="Pediatrics">Pediatrics</option>
-                      <option value="Dermatology">Dermatology</option>
-                      <option value="Gastroenterology">Gastroenterology</option>
-                      <option value="Psychiatry">Psychiatry</option>
-                      <option value="General Surgery">General Surgery</option>
-                      <option value="Ophthalmology">Ophthalmology</option>
-                      <option value="ENT">ENT</option>
-                      <option value="Dentistry">Dentistry</option>
-                      <option value="Urology">Urology</option>
-                      <option value="Oncology">Oncology</option>
-                      <option value="Pulmonology">Pulmonology</option>
+                      {specializations.map((dept) => (
+                        <option key={dept} value={dept}>{dept}</option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -561,12 +648,12 @@ const AppointmentBooking = () => {
               </div>
             )}
 
-            {/* Step 2: Select Doctor - UPDATED to use backend data */}
+            {/* Step 2: Select Doctor */}
             {currentStep === 2 && (
               <div className="space-y-6">
                 <h2 className="text-xl font-bold text-gray-900 mb-6">Select Doctor</h2>
                 <p className="text-gray-600 mb-6">
-                  Choose a doctor from the {formData.department} department
+                  Choose a doctor from the {formData.department} department at {hospital.name}
                 </p>
                 
                 {loading ? (
@@ -579,7 +666,7 @@ const AppointmentBooking = () => {
                     <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                     <p className="text-gray-500">
                       {formData.department 
-                        ? `No doctors found for ${formData.department}. Please try another department.`
+                        ? `No ${formData.department} doctors found at ${hospital.name}. Please try another department.`
                         : "Please select a department first to see available doctors."
                       }
                     </p>
@@ -609,7 +696,7 @@ const AppointmentBooking = () => {
                               <h3 className="font-semibold text-gray-900">{doctor.name}</h3>
                               <div className="flex items-center gap-1">
                                 <Star className="h-4 w-4 text-yellow-400 fill-current" />
-                                <span className="text-sm font-medium">{doctor.rating}</span>
+                                <span className="text-sm font-medium">{doctor.rating || 4.5}</span>
                               </div>
                             </div>
                             <p className="text-blue-600 font-medium">{doctor.specialization}</p>
@@ -621,6 +708,12 @@ const AppointmentBooking = () => {
                               <div className="flex items-center gap-1">
                                 <Building className="h-4 w-4" />
                                 <span>{doctor.hospital}</span>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-4 mt-2 text-sm">
+                              <div className="flex items-center gap-1">
+                                <span className="text-gray-600">Qualifications:</span>
+                                <span className="font-medium">{doctor.qualifications?.join(', ')}</span>
                               </div>
                             </div>
                             <div className="mt-2">
@@ -654,12 +747,13 @@ const AppointmentBooking = () => {
                       <div>
                         <h3 className="font-semibold text-blue-900">{selectedDoctor.name}</h3>
                         <p className="text-blue-700 text-sm">{selectedDoctor.specialization}</p>
+                        <p className="text-green-600 font-semibold">₹{selectedDoctor.consultationFee}</p>
                       </div>
                     </div>
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {Object.entries(consultationTypeDetails).map(([type, details]) => {
                     const Icon = details.icon;
                     
@@ -704,7 +798,7 @@ const AppointmentBooking = () => {
               </div>
             )}
 
-            {/* Step 4: Appointment Time - UPDATED to use backend slots */}
+            {/* Step 4: Appointment Time */}
             {currentStep === 4 && (
               <div className="space-y-6">
                 <h2 className="text-xl font-bold text-gray-900 mb-6">Select Appointment Time</h2>
@@ -791,7 +885,7 @@ const AppointmentBooking = () => {
               </div>
             )}
 
-            {/* Step 5: Payment Method - SIMPLIFIED for backend */}
+            {/* Step 5: Payment Method */}
             {currentStep === 5 && (
               <div className="space-y-6">
                 <h2 className="text-xl font-bold text-gray-900 mb-6">Select Payment Method</h2>
@@ -802,6 +896,9 @@ const AppointmentBooking = () => {
                       <h3 className="font-semibold text-blue-900">Appointment Summary</h3>
                       <p className="text-blue-700 text-sm">
                         {selectedDoctor?.name} - {consultationTypeDetails[formData.consultationType]?.label}
+                      </p>
+                      <p className="text-blue-700 text-sm">
+                        {formData.appointmentDate} at {formData.appointmentTime}
                       </p>
                     </div>
                     <div className="text-right">
@@ -855,7 +952,7 @@ const AppointmentBooking = () => {
               </div>
             )}
 
-            {/* Step 6: Confirmation - UPDATED to show backend-compatible data */}
+            {/* Step 6: Confirmation */}
             {currentStep === 6 && (
               <div className="space-y-6">
                 <h2 className="text-xl font-bold text-gray-900 mb-6">Confirm Appointment</h2>
