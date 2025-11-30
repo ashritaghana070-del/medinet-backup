@@ -17,8 +17,6 @@ import HospitalMyAppointments from './components/patient/hospital_appointment/My
 import PatientQueueMonitoring from "./components/patient/hospital_appointment/PatientQueueManagement.tsx";
 
 
-
-
 // Patient Routes
 import MedinetLoadingPage from "./components/patient/pages/MedinetLoadingPage.tsx";
 import Index from "./components/patient/Index";
