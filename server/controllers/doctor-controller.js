@@ -2,7 +2,7 @@
 
 import Doctor from '../models/Doctor.js';
 import { registerSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema } from '../schemas/doctorSchemas.js';
-import { sendPasswordResetEmail } from '../services/emailService.js';
+import { sendPasswordResetEmail } from '../Patient-Auth/services/emailService.js';
 import { generateToken } from '../config/jwt.js';
 import createError from 'http-errors';
 

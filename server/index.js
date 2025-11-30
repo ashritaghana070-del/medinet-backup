@@ -11,7 +11,7 @@ import hpp from 'hpp';
 
 // Import routes
 // import doctorRoutes from './routes/doctorRoutes.js';
-import patientRoutes from './routes/patientRoutes.js';
+import patientRoutes from './Patient-Auth/routes/patientRoutes.js';
 // import appointmentRoutes from './routes/AppointmentBookingRoutes.js';
 import serviceProviderRoutes from './routes/ServiceRoutes.js';
 

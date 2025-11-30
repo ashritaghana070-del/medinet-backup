@@ -58,6 +58,7 @@ import {
   Building
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../../../ui/avatar";
+import ProfileSkeleton from "./ProfileSkeleton";
 import { Badge } from "../../../ui/badge";
 import { Separator } from "../../../ui/separator";
 import {
@@ -93,7 +94,7 @@ import { useNavigate } from "react-router-dom";
 import Navbar from "../../patient/Navbar";
 import axios from "axios";
 
-  
+
 interface SidebarNavItem {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -113,12 +114,12 @@ const sidebarNavItems: SidebarNavItem[] = [
   { label: "Doctor's Notes", icon: FileText, href: "#doctors_notes" },
   { label: "My Files", icon: FileArchive, href: "#my_files" },
   { label: "Insurance Billing", icon: CreditCard, href: "/billing" },
- 
+
 ];
 
 const PatientProfilePage = () => {
-  
-  
+
+
 
   const { profileData, loading, error, fetchProfile } = useProfile();
   const navigate = useNavigate();
@@ -157,10 +158,10 @@ const PatientProfilePage = () => {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   };
-const handleLogout = async () => {
+  const handleLogout = async () => {
     try {
       // Get refresh token from localStorage or cookie
-    
+
 
       // Clear tokens from frontend storage
       localStorage.removeItem("token");
@@ -209,7 +210,7 @@ const handleLogout = async () => {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
       const img = new Image();
-      
+
       img.onload = () => {
         canvas.width = img.width;
         canvas.height = img.height;
@@ -220,7 +221,7 @@ const handleLogout = async () => {
         downloadLink.href = pngFile;
         downloadLink.click();
       };
-      
+
       img.src = `data:image/svg+xml;base64,${btoa(svgData)}`;
     }
   };
@@ -235,17 +236,41 @@ const handleLogout = async () => {
 
   if (error || !profileData) {
     return (
-      <div className="flex justify-center items-center min-h-screen mt-16">
-        <Card className="p-6">
-          <CardTitle>Error</CardTitle>
-          <CardContent>{error || "first Login"}</CardContent>
-          <CardFooter>
-            <Button onClick={fetchProfile}>Retry</Button>
-            <Button variant="outline" onClick={() => navigate("/login")}>
-              Back to Login
-            </Button>
-          </CardFooter>
-        </Card>
+      <div className="relative min-h-screen bg-gray-50">
+        {/* Skeleton Content */}
+        <ProfileSkeleton />
+
+        {/* Login Overlay */}
+        <div className="absolute inset-0 bg-white/60 backdrop-blur-sm flex flex-col items-center justify-center z-50">
+          <Card className="w-full max-w-md p-8 shadow-2xl border-0 bg-white/90 animate-in fade-in zoom-in duration-500">
+            <div className="text-center space-y-6">
+              <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto animate-bounce">
+                <UserCog className="w-10 h-10 text-blue-600" />
+              </div>
+              <div className="space-y-2">
+                <h2 className="text-2xl font-bold text-gray-900">Profile Access Restricted</h2>
+                <p className="text-gray-500">Please login or register to view your complete medical profile and history.</p>
+              </div>
+              <div className="grid gap-4">
+                <Button
+                  size="lg"
+                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg transition-all hover:scale-105"
+                  onClick={() => navigate("/patient/register")}
+                >
+                  Create Account
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="w-full border-2 hover:bg-gray-50 transition-all hover:scale-105"
+                  onClick={() => navigate("/patient/login")}
+                >
+                  Already have an account? Login
+                </Button>
+              </div>
+            </div>
+          </Card>
+        </div>
       </div>
     );
   }
@@ -255,7 +280,7 @@ const handleLogout = async () => {
   return (
     <>
       <Navbar />
-    
+
       <SidebarProvider defaultOpen>
         <div className="flex min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-emerald-50/40 ">
           <Sidebar side="left" variant="sidebar" collapsible="icon" className="border-r bg-white/80 backdrop-blur-sm">
@@ -510,26 +535,40 @@ const handleLogout = async () => {
                         <p className="text-muted-foreground">{profileData.bloodGroup || 'N/A'}</p>
                       </div>
                     </div>
-                    
+
                     {profileData.address && (
                       <>
                         <Separator className="bg-gray-200" />
                         <div>
                           <p className="font-semibold text-gray-900 mb-2">Address</p>
-                          <p className="text-muted-foreground text-sm">{profileData.address}</p>
-                          <p className="text-muted-foreground text-sm">{profileData.city}, {profileData.state} {profileData.zipCode}</p>
-                          <p className="text-muted-foreground text-sm">{profileData.country}</p>
+                          {typeof profileData.address === 'object' ? (
+                            <>
+                              <p className="text-muted-foreground text-sm">{profileData.address.street}</p>
+                              <p className="text-muted-foreground text-sm">
+                                {profileData.address.city}, {profileData.address.state} {profileData.address.zipCode}
+                              </p>
+                              <p className="text-muted-foreground text-sm">{profileData.address.country}</p>
+                            </>
+                          ) : (
+                            <>
+                              <p className="text-muted-foreground text-sm">{profileData.address}</p>
+                              <p className="text-muted-foreground text-sm">
+                                {profileData.city}, {profileData.state} {profileData.zipCode}
+                              </p>
+                              <p className="text-muted-foreground text-sm">{profileData.country}</p>
+                            </>
+                          )}
                         </div>
                       </>
                     )}
-                    
+
                     <Separator className="bg-gray-200" />
                     <div>
                       <h4 className="font-semibold text-gray-900 mb-2">Contact Information</h4>
                       <p className="text-muted-foreground"><strong>Email:</strong> {profileData.email}</p>
                       {profileData.phone && <p className="text-muted-foreground"><strong>Mobile:</strong> {profileData.phone}</p>}
                     </div>
-                    
+
                     <Separator className="bg-gray-200" />
                     <div>
                       <h4 className="font-semibold text-gray-900 mb-2">Emergency Contact</h4>
@@ -543,7 +582,7 @@ const handleLogout = async () => {
                       )}
                     </div>
                   </CardContent>
-                  
+
                 </Card>
 
                 <div className="lg:col-span-2 space-y-6">

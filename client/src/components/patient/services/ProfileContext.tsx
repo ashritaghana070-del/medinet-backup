@@ -8,7 +8,13 @@ interface PatientProfile {
   gender: string;
   email: string;
   phone?: string;
-  address?: string;
+  address?: string | {
+    street?: string;
+    city?: string;
+    state?: string;
+    zipCode?: string;
+    country?: string;
+  };
   city?: string;
   state?: string;
   zipCode?: string;

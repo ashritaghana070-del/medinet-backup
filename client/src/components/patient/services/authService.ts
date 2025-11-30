@@ -1,6 +1,25 @@
-import axios, { AxiosResponse } from 'axios';
+import axios, { AxiosResponse, AxiosError, InternalAxiosRequestConfig } from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL + '/api/patients';
+interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
+}
+
+// Use the Vite proxy configuration - no need for VITE_API_URL
+const API_URL = '/api/patients';
+
+// Define proper error interface
+interface ApiError {
+  message: string;
+  error?: string;
+  statusCode?: number;
+}
+
+// Define proper error response interface
+interface AxiosErrorResponse {
+  data?: ApiError;
+  status?: number;
+  statusText?: string;
+}
 
 // Attach token to every request
 axios.interceptors.request.use(
@@ -16,10 +35,10 @@ axios.interceptors.request.use(
 
 axios.interceptors.response.use(
   (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
+  async (error: AxiosError) => {
+    const originalRequest = error.config as CustomAxiosRequestConfig;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && !originalRequest?._retry) {
       originalRequest._retry = true;
 
       try {
@@ -84,8 +103,8 @@ interface ResetPasswordPayload {
 interface AuthResponse {
   token?: string;
   refreshToken?: string;
-  patient?: { 
-    id: string; 
+  patient?: {
+    id: string;
     isVerified?: boolean;
     verificationChannel?: 'email' | 'phone';
     maskedValue?: string;
@@ -107,28 +126,35 @@ interface ProfileResponse {
   updatedAt: Date;
 }
 
-// Enhanced error handler
-const handleApiError = (error: any): never => {
+// Enhanced error handler with proper typing
+const handleApiError = (error: unknown): never => {
   if (axios.isAxiosError(error)) {
-    if (error.response) {
+    const axiosError = error as AxiosError<ApiError>;
+    if (axiosError.response) {
       const message =
-        error.response.data?.message ||
-        error.response.data?.error ||
-        `Request failed with status ${error.response.status}`;
+        axiosError.response.data?.message ||
+        axiosError.response.data?.error ||
+        `Request failed with status ${axiosError.response.status}`;
       throw new Error(message);
-    } else if (error.request) {
+    } else if (axiosError.request) {
       throw new Error('No response from server. Please check your connection.');
     }
   }
-  throw new Error(error.message || 'An unexpected error occurred');
+
+  if (error instanceof Error) {
+    throw new Error(error.message);
+  }
+
+  throw new Error('An unexpected error occurred');
 };
 
 // API functions
 export const register = async (payload: RegisterPayload): Promise<AxiosResponse<AuthResponse>> => {
   try {
     console.log("Register payload:", payload);
+    console.log("API URL:", `${API_URL}/register`);
     const { fullName, email, phone, password, dateOfBirth, gender } = payload;
-    console.log("sullname:", fullName);
+    console.log("fullname:", fullName);
     return await axios.post(`${API_URL}/register`, {
       fullName,
       email,
@@ -165,8 +191,9 @@ export const login = async (payload: LoginPayload): Promise<AxiosResponse<AuthRe
   try {
     const response = await axios.post(`${API_URL}/login`, payload);
     return response;
-  } catch (error: any) {
-    console.error("Login error:", error.response?.data || error.message);
+  } catch (error: unknown) {
+    const axiosError = error as AxiosError<ApiError>;
+    console.error("Login error:", axiosError.response?.data || (error as Error).message);
     throw error;
   }
 };
@@ -182,10 +209,11 @@ export const forgotPassword = async (
 };
 
 export const resetPassword = async (
-  payload: ResetPasswordPayload
+  token: string,
+  newPassword: string
 ): Promise<AxiosResponse<{ message: string }>> => {
   try {
-    return await axios.post(`${API_URL}/reset-password`, payload);
+    return await axios.post(`${API_URL}/reset-password`, { token, newPassword });
   } catch (error) {
     return handleApiError(error);
   }
@@ -212,13 +240,13 @@ export const refreshToken = async (
 export const logout = async (): Promise<AxiosResponse<{ message: string }>> => {
   try {
     const refreshToken = localStorage.getItem('refreshToken');
-    
+
     if (!refreshToken) {
       localStorage.removeItem('token');
       localStorage.removeItem('refreshToken');
       delete axios.defaults.headers.common['Authorization'];
-      
-      return { 
+
+      return {
         data: { message: 'Logged out successfully (no refresh token found)' },
         status: 200,
         statusText: 'OK',
@@ -226,22 +254,22 @@ export const logout = async (): Promise<AxiosResponse<{ message: string }>> => {
         config: {} as any
       };
     }
-  
+
     const response = await axios.post(`${API_URL}/logout`, { refreshToken });
 
     localStorage.removeItem('token');
     localStorage.removeItem('refreshToken');
     delete axios.defaults.headers.common['Authorization'];
-    
+
     return response;
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('Logout API error:', error);
-    
+
     localStorage.removeItem('token');
     localStorage.removeItem('refreshToken');
     delete axios.defaults.headers.common['Authorization'];
-  
-    return { 
+
+    return {
       data: { message: 'Logged out successfully (client-side cleanup completed)' },
       status: 200,
       statusText: 'OK',

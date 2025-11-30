@@ -277,7 +277,7 @@ export default function Resources() {
             </div>
           </CardContent>
         </Card>
-
+        
         <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-green-200">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">

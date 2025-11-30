@@ -20,7 +20,7 @@ import PatientQueueMonitoring from "./components/patient/hospital_appointment/Pa
 
 
 // Patient Routes
-import MedinetLoadingPage from "./components/patient/login system/MedinetLoadingPage.tsx";
+import MedinetLoadingPage from "./components/patient/pages/MedinetLoadingPage.tsx";
 import Index from "./components/patient/Index";
 import Services from "./components/patient/Services";
 import NotFound from "./components/patient/pages/NotFound";
@@ -49,8 +49,8 @@ import Fakescanner from "./components/patient/pharmacy/fakescanner";
 import EditProfilePage from "./components/patient/pages/editpage";
 import PatientRegistration from "./components/patient/login system/patientregisterpage";
 import ForgotPassword from "./components/patient/login system/forgetpasward";
-import AboutPage from "./components/patient/login system/about";
-import Howusepage from "./components/patient/login system/howusepage";
+import AboutPage from "./components/patient/pages/about.tsx";
+import Howusepage from "./components/patient/pages/howusepage.tsx";
 import PrimaryCareBooking from "./components/patient/pages/primerycare";
 import HealthLibrary from "./components/patient/pages/healthlibray";
 import DietPlanner from "./components/patient/pages/diet-planner";

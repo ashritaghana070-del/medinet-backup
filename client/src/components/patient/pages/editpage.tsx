@@ -35,17 +35,23 @@ const EditProfile = () => {
 
   useEffect(() => {
     if (profileData) {
+      const isAddressObject = typeof profileData.address === 'object' && profileData.address !== null;
+      const addressObj = isAddressObject ? (profileData.address as any) : {};
+
       setFormData({
         fullName: profileData.fullName,
         dateOfBirth: profileData.dateOfBirth.split("T")[0], // Format for input type="date"
         gender: profileData.gender,
         email: profileData.email,
         phone: profileData.phone || "",
-        address: profileData.address || "",
-        city: profileData.city || "",
-        state: profileData.state || "",
-        zipCode: profileData.zipCode || "",
-        country: profileData.country || "",
+
+        // Handle address fields
+        address: isAddressObject ? addressObj.street || "" : profileData.address || "",
+        city: isAddressObject ? addressObj.city || "" : profileData.city || "",
+        state: isAddressObject ? addressObj.state || "" : profileData.state || "",
+        zipCode: isAddressObject ? addressObj.zipCode || "" : profileData.zipCode || "",
+        country: isAddressObject ? addressObj.country || "" : profileData.country || "",
+
         bloodGroup: profileData.bloodGroup || "",
         primaryDoctor: profileData.primaryDoctor || "",
       });
@@ -58,35 +64,57 @@ const EditProfile = () => {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    console.log("enter-04090=--->")
     e.preventDefault();
     if (!formData) return;
 
     setIsLoading(true);
     setError(null);
     setSuccess(null);
-console.log("enter---3")
+
     try {
-      // console.log("token---------------->")
-      // const token = JSON.parse(localStorage.getItem("token")) ;
-      // console.log("token---------------->",token)
-      // console.log(`[${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}] Updating profile with data:`, formData);
-      // if (!token) {
-      //   throw new Error("No authentication token found");
-      // }
+      const token = localStorage.getItem("token");
+      if (!token) {
+        throw new Error("No authentication token found");
+      }
+
+      // Construct payload to match backend schema
+      const payload = {
+        fullName: formData.fullName,
+        dateOfBirth: formData.dateOfBirth,
+        gender: formData.gender,
+        email: formData.email,
+        phone: formData.phone,
+        bloodGroup: formData.bloodGroup,
+        primaryDoctor: formData.primaryDoctor,
+        // Construct address object
+        address: {
+          street: formData.address,
+          city: formData.city,
+          state: formData.state,
+          zipCode: formData.zipCode,
+          country: formData.country
+        }
+      };
 
       const response = await axios.put(
         "http://localhost:4000/api/patients/profile",
-        formData,
-        
+        payload,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
-      console.log("repsonse ---------------->",response.data)
+
+      console.log("response ---------------->", response.data);
       toast.success("Profile updated successfully!");
+      // Refresh profile data in context
+      await fetchProfile();
       navigate("/patient-profile");
-      
+
     } catch (err: any) {
-      // console.error(`[${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}] Update profile error:`, err.response?.data || err.message);
-      setError(err.response?.data?.message || "Failed to update profile");
+      console.error("Update profile error:", err);
+      setError(err.response?.data?.message || err.message || "Failed to update profile");
     } finally {
       setIsLoading(false);
     }

@@ -6,15 +6,11 @@ import RefreshToken from "../models/RefreshToken.js";
 import {
   registerSchema,
   loginSchema,
-  verifyEmailSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
   updateProfileSchema,
 } from "../schemas/patientSchemas.js";
-import {
-  sendVerificationEmail,
-  sendPasswordResetEmail,
-} from "../services/emailService.js";
+import otpService from "../services/otpService.js";
 import createError from "http-errors";
 
 export const patientController = {
@@ -22,6 +18,7 @@ export const patientController = {
 
   registerPatient: async (req, res, next) => {
     try {
+      console.log("📝 Registration request received:", req.body);
       const { fullName, dateOfBirth, gender, email, phone, password } =
         req.body;
 
@@ -32,10 +29,12 @@ export const patientController = {
       if (email) query.push({ email });
       if (phone) query.push({ phone });
       let existingPatient = await Patient.findOne({ $or: query });
+      console.log("🔍 Existing patient check:", existingPatient ? "Found" : "Not found");
 
       //  Generate new OTP & expiry
       const otp = crypto.randomInt(100000, 999999).toString();
       const otpExpires = new Date(Date.now() + 10 * 60 * 1000);
+      console.log("🔐 Generated OTP:", otp);
 
       //  If existing, update instead of conflict
       if (existingPatient) {
@@ -44,7 +43,14 @@ export const patientController = {
         existingPatient.otpExpires = otpExpires;
         existingPatient.isVerified = false;
         await existingPatient.save();
+        console.log("✅ Existing patient updated");
 
+        // Send OTP via email or phone
+        if (email) {
+          await otpService.sendOTPEmail(email, otp);
+        } else if (phone) {
+          await otpService.generatePhoneOTP(phone);
+        }
 
         return res.status(200).json({
           message: "Existing account updated. OTP re-sent for verification.",
@@ -56,6 +62,7 @@ export const patientController = {
       }
 
       //  New registration
+      console.log("🆕 Creating new patient...");
       const hashedPassword = await bcrypt.hash(password, 10);
       const patient = new Patient({
         fullName,
@@ -68,8 +75,16 @@ export const patientController = {
         otpExpires,
       });
 
+      console.log("💾 Saving patient to database...");
       await patient.save();
+      console.log("✅ Patient saved successfully! ID:", patient._id);
 
+      // Send OTP via email or phone
+      if (email) {
+        await otpService.sendOTPEmail(email, otp);
+      } else if (phone) {
+        await otpService.generatePhoneOTP(phone);
+      }
 
       return res.status(201).json({
         message: "Registration successful. Verify OTP sent to your contact.",
@@ -79,6 +94,7 @@ export const patientController = {
           : `+91*******${phone.slice(-3)}`,
       });
     } catch (error) {
+      console.error("❌ Registration error:", error);
       next(error);
     }
   },
@@ -105,7 +121,7 @@ export const patientController = {
     try {
       const { otp } = req.body;
       console.log("identifier", otp); // identifier = email or phone
-      const patient = await Patient.findOne({otp: otp});
+      const patient = await Patient.findOne({ otp: otp });
       console.log("patient", patient);
 
       if (!patient) throw createError(404, "Account not found");
@@ -142,7 +158,13 @@ export const patientController = {
       patient.otpExpires = otpExpires;
       await patient.save();
 
-      await sendVerificationEmail(email || phone, otp);
+      // Send OTP via email or phone
+      if (email) {
+        await otpService.sendOTPEmail(email, otp);
+      } else if (phone) {
+        await otpService.generatePhoneOTP(phone);
+      }
+
       res.json({ message: "New OTP sent successfully" });
     } catch (err) {
       next(err);
@@ -188,7 +210,7 @@ export const patientController = {
       patient.resetPasswordExpires = new Date(Date.now() + 60 * 60 * 1000);
       await patient.save();
 
-      await sendPasswordResetEmail(email, resetToken);
+      await otpService.sendPasswordResetEmail(email, resetToken);
       res.json({ message: "Password reset email sent" });
     } catch (err) {
       next(err);
@@ -253,60 +275,60 @@ export const patientController = {
 
 
   updatePatientProfile: async (req, res, next) => {
-  console.log("req.body in updateProfile:", req.body);
-  try {
-    // Validate schema first
-    const { error } = updateProfileSchema.validate(req.body);
-    if (error) throw createError(400, error.details[0].message);
+    console.log("req.body in updateProfile:", req.body);
+    try {
+      // Validate schema first
+      const { error } = updateProfileSchema.validate(req.body);
+      if (error) throw createError(400, error.details[0].message);
 
-    //  Clean data before updating
-    const updateData = { ...req.body };
+      //  Clean data before updating
+      const updateData = { ...req.body };
 
-    // Remove fields with empty strings to prevent enum/validation errors
-    Object.keys(updateData).forEach((key) => {
-      if (updateData[key] === "" || updateData[key] === null) {
-        delete updateData[key];
-      }
-    });
+      // Remove fields with empty strings to prevent enum/validation errors
+      Object.keys(updateData).forEach((key) => {
+        if (updateData[key] === "" || updateData[key] === null) {
+          delete updateData[key];
+        }
+      });
 
-    //  Optional: enforce only allowed fields
-    const allowedFields = [
-      "fullName",
-      "dateOfBirth",
-      "gender",
-      "email",
-      "phone",
-      "address",
-      "city",
-      "state",
-      "pincode",
-      "bloodGroup",
-      "zipCode",
-      "country",
-      "primaryDoctor"
-    ];
+      //  Optional: enforce only allowed fields
+      const allowedFields = [
+        "fullName",
+        "dateOfBirth",
+        "gender",
+        "email",
+        "phone",
+        "address",
+        "city",
+        "state",
+        "pincode",
+        "bloodGroup",
+        "zipCode",
+        "country",
+        "primaryDoctor"
+      ];
 
-    Object.keys(updateData).forEach((key) => {
-      if (!allowedFields.includes(key)) {
-        delete updateData[key];
-      }
-    });
+      Object.keys(updateData).forEach((key) => {
+        if (!allowedFields.includes(key)) {
+          delete updateData[key];
+        }
+      });
 
-    //Run the update safely
-    const patient = await Patient.findByIdAndUpdate(
-      req.user.id,
-      { $set: updateData },
-      { new: true, runValidators: true }
-    ).select("-password -otp -otpExpires -resetPasswordToken -resetPasswordExpires");
+      //Run the update safely
+      const patient = await Patient.findByIdAndUpdate(
+        req.user.id,
+        { $set: updateData },
+        { new: true, runValidators: true }
+      ).select("-password -otp -otpExpires -resetPasswordToken -resetPasswordExpires");
 
-    if (!patient) throw createError(404, "Patient not found");
+      if (!patient) throw createError(404, "Patient not found");
 
-    res.json({ message: "Profile updated successfully", patient });
-  } catch (err) {
-    console.error("Update profile error:", err);
-    next(err);
-  }
-},
+      res.json({ message: "Profile updated successfully", patient });
+    } catch (err) {
+      console.error("Update profile error:", err);
+      next(err);
+    }
+  },
 
   // logout: async (req, res, next) => {
   //   console.log("entered logout controller");
@@ -327,33 +349,33 @@ export const patientController = {
 
 
   // controllers/patientController.js
-logout: async (req, res, next) => {
-  console.log("Entered logout controller");
-  try {
-    const refreshToken =
-      req.cookies?.refreshToken || req.body?.refreshToken;
+  logout: async (req, res, next) => {
+    console.log("Entered logout controller");
+    try {
+      const refreshToken =
+        req.cookies?.refreshToken || req.body?.refreshToken;
 
-    console.log("Logout refreshToken:", refreshToken);
+      console.log("Logout refreshToken:", refreshToken);
 
-    if (!refreshToken) throw createError(400, "Refresh token is required");
-    await RefreshToken.findOneAndDelete({ token: refreshToken });
-    if (req.user?.id) {
-      await Patient.findByIdAndUpdate(req.user.id, {
-        lastLogout: new Date(),
+      if (!refreshToken) throw createError(400, "Refresh token is required");
+      await RefreshToken.findOneAndDelete({ token: refreshToken });
+      if (req.user?.id) {
+        await Patient.findByIdAndUpdate(req.user.id, {
+          lastLogout: new Date(),
+        });
+      }
+      res.clearCookie("accessToken");
+      res.clearCookie("refreshToken");
+
+      console.log("✅ Logged out successfully");
+      return res.json({
+        success: true,
+        message: "Logged out successfully",
       });
+    } catch (err) {
+      console.error("Logout error:", err);
+      next(err);
     }
-    res.clearCookie("accessToken");
-    res.clearCookie("refreshToken");
-
-    console.log("✅ Logged out successfully");
-    return res.json({
-      success: true,
-      message: "Logged out successfully",
-    });
-  } catch (err) {
-    console.error("Logout error:", err);
-    next(err);
-  }
-},
+  },
 
 };

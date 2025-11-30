@@ -19,6 +19,107 @@ const generateAppointmentId = () => {
   return `APT${timestamp.slice(-6)}${random}`;
 };
 
+// ✅ NEW: Get appointments by hospital name
+export const getAppointmentsByHospital = async (req, res) => {
+  try {
+    const { hospitalName } = req.params;
+    
+    if (!hospitalName) {
+      return res.status(400).json({
+        success: false,
+        message: 'Hospital name is required'
+      });
+    }
+
+    console.log(`🏥 Fetching appointments for hospital: ${hospitalName}`);
+
+    // Decode URL encoded hospital name
+    const decodedHospitalName = decodeURIComponent(hospitalName);
+    
+    // Find appointments by hospital name (case-insensitive)
+    const appointments = await Appointment.find({
+      'hospital.name': { 
+        $regex: new RegExp(decodedHospitalName, 'i') 
+      }
+    })
+    .sort({ date: -1, createdAt: -1 })
+    .limit(100); // Limit for performance
+
+    console.log(`✅ Found ${appointments.length} appointments for hospital: ${decodedHospitalName}`);
+
+    res.json({
+      success: true,
+      count: appointments.length,
+      data: appointments,
+      hospital: decodedHospitalName
+    });
+
+  } catch (error) {
+    console.error('❌ Get appointments by hospital error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while fetching hospital appointments',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// ✅ NEW: Get dashboard statistics by hospital
+export const getHospitalDashboardStats = async (req, res) => {
+  try {
+    const { hospitalName } = req.params;
+    
+    if (!hospitalName) {
+      return res.status(400).json({
+        success: false,
+        message: 'Hospital name is required'
+      });
+    }
+
+    const decodedHospitalName = decodeURIComponent(hospitalName);
+    
+    // Get all appointments for the hospital
+    const appointments = await Appointment.find({
+      'hospital.name': { 
+        $regex: new RegExp(decodedHospitalName, 'i') 
+      }
+    });
+
+    // Calculate statistics
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const stats = {
+      totalAppointments: appointments.length,
+      pendingAppointments: appointments.filter(apt => apt.status === 'pending').length,
+      completedAppointments: appointments.filter(apt => apt.status === 'completed').length,
+      confirmedAppointments: appointments.filter(apt => apt.status === 'confirmed').length,
+      cancelledAppointments: appointments.filter(apt => apt.status === 'cancelled').length,
+      totalRevenue: appointments.reduce((sum, apt) => sum + (apt.payment?.amount || 0), 0),
+      todayAppointments: appointments.filter(apt => {
+        const aptDate = new Date(apt.date);
+        return aptDate >= today && aptDate < tomorrow;
+      }).length
+    };
+
+    res.json({
+      success: true,
+      data: stats,
+      hospital: decodedHospitalName
+    });
+
+  } catch (error) {
+    console.error('❌ Get hospital dashboard stats error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while fetching dashboard statistics'
+    });
+  }
+};
+
 export const createAppointment = async (req, res) => {
   try {
     const errors = validationResult(req);
@@ -219,7 +320,6 @@ export const getPatientAppointments = async (req, res) => {
   }
 };
 
-// ... rest of your controller functions remain the same
 export const getAppointmentById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -400,6 +500,47 @@ export const getDoctorAvailableSlots = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Server error while fetching available slots'
+    });
+  }
+};
+
+// ✅ NEW: Get all appointments (for admin panel)
+export const getAllAppointments = async (req, res) => {
+  try {
+    const { page = 1, limit = 50, status, hospital } = req.query;
+    
+    let query = {};
+    
+    if (status && status !== 'all') {
+      query.status = status;
+    }
+    
+    if (hospital && hospital !== 'all') {
+      query['hospital.name'] = { $regex: new RegExp(hospital, 'i') };
+    }
+
+    const appointments = await Appointment.find(query)
+      .sort({ createdAt: -1 })
+      .limit(limit * 1)
+      .skip((page - 1) * limit);
+
+    const total = await Appointment.countDocuments(query);
+
+    res.json({
+      success: true,
+      data: appointments,
+      pagination: {
+        currentPage: parseInt(page),
+        totalPages: Math.ceil(total / limit),
+        totalAppointments: total
+      }
+    });
+
+  } catch (error) {
+    console.error('❌ Get all appointments error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while fetching all appointments'
     });
   }
 };

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, Variants } from "framer-motion";
 
 import {
   Menu,
@@ -208,11 +208,11 @@ const Navbar: React.FC = () => {
       : `${baseClasses} text-gray-700 hover:bg-blue-50 hover:text-blue-600`;
   };
 
-  const menuVariants: any = {
+  const menuVariants: Variants = {
     closed: {
       x: "100%",
       transition: {
-        type: "spring",
+        type: "spring" as const,
         damping: 40,
         stiffness: 400,
       },
@@ -220,7 +220,7 @@ const Navbar: React.FC = () => {
     open: {
       x: 0,
       transition: {
-        type: "spring",
+        type: "spring" as const,
         damping: 40,
         stiffness: 400,
         staggerChildren: 0.1,

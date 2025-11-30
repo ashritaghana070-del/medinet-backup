@@ -25,6 +25,109 @@ const generateAppointmentId = () => {
   return `APT${timestamp.slice(-6)}${random}`;
 };
 
+// ✅ NEW: GET APPOINTMENTS BY HOSPITAL NAME
+const getAppointmentsByHospital = async (req, res) => {
+  try {
+    const { hospitalName } = req.params;
+    
+    if (!hospitalName) {
+      return res.status(400).json({
+        success: false,
+        message: 'Hospital name is required'
+      });
+    }
+
+    console.log(`🏥 Fetching appointments for hospital: ${hospitalName}`);
+
+    // Decode URL encoded hospital name
+    const decodedHospitalName = decodeURIComponent(hospitalName);
+    
+    // Find appointments by hospital name (case-insensitive)
+    const appointments = await Appointment.find({
+      'hospital.name': { 
+        $regex: new RegExp(decodedHospitalName, 'i') 
+      }
+    })
+    .sort({ date: -1, createdAt: -1 })
+    .limit(100); // Limit for performance
+
+    console.log(`✅ Found ${appointments.length} appointments for hospital: ${decodedHospitalName}`);
+
+    res.json({
+      success: true,
+      count: appointments.length,
+      data: appointments,
+      hospital: decodedHospitalName
+    });
+
+  } catch (error) {
+    console.error('❌ Get appointments by hospital error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while fetching hospital appointments',
+      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+};
+
+// ✅ NEW: GET HOSPITAL DASHBOARD STATISTICS
+const getHospitalDashboardStats = async (req, res) => {
+  try {
+    const { hospitalName } = req.params;
+    
+    if (!hospitalName) {
+      return res.status(400).json({
+        success: false,
+        message: 'Hospital name is required'
+      });
+    }
+
+    const decodedHospitalName = decodeURIComponent(hospitalName);
+    
+    // Get all appointments for the hospital
+    const appointments = await Appointment.find({
+      'hospital.name': { 
+        $regex: new RegExp(decodedHospitalName, 'i') 
+      }
+    });
+
+    // Calculate statistics
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const stats = {
+      totalAppointments: appointments.length,
+      pendingAppointments: appointments.filter(apt => apt.status === 'pending').length,
+      completedAppointments: appointments.filter(apt => apt.status === 'completed').length,
+      confirmedAppointments: appointments.filter(apt => apt.status === 'confirmed').length,
+      cancelledAppointments: appointments.filter(apt => apt.status === 'cancelled').length,
+      totalRevenue: appointments.reduce((sum, apt) => sum + (apt.payment?.amount || 0), 0),
+      todayAppointments: appointments.filter(apt => {
+        const aptDate = new Date(apt.date);
+        return aptDate >= today && aptDate < tomorrow;
+      }).length
+    };
+
+    console.log(`📊 Dashboard stats for ${decodedHospitalName}:`, stats);
+
+    res.json({
+      success: true,
+      data: stats,
+      hospital: decodedHospitalName
+    });
+
+  } catch (error) {
+    console.error('❌ Get hospital dashboard stats error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error while fetching dashboard statistics'
+    });
+  }
+};
+
 // ✅ CREATE APPOINTMENT - FIXED TO SAVE DOCTOR NAME & DETAILS
 const createAppointment = async (req, res) => {
   try {
@@ -616,6 +719,10 @@ router.get('/test', (req, res) => {
 
 // Test slots endpoint
 router.get('/test-slots', testSlots);
+
+// ✅ NEW: Hospital-specific routes
+router.get('/hospital/:hospitalName', getAppointmentsByHospital);
+router.get('/dashboard/stats/:hospitalName', getHospitalDashboardStats);
 
 // Admin route - get all appointments
 router.get('/admin/all', getAllAppointments);
