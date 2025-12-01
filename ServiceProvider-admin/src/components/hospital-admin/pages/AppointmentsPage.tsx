@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { useServiceAuth } from "../../../pages/ServiceAuthProvider";
+import { useNavigate } from "react-router-dom";
 import { 
   Search, 
   Download, 
@@ -69,9 +68,7 @@ interface Appointment {
   updatedAt: string;
 }
 
-const HospitalAppointmentsPage: React.FC = () => {
-  const { adminId } = useParams<{ adminId: string }>();
-  const { provider } = useServiceAuth();
+const AdminAppointmentsPage: React.FC = () => {
   const navigate = useNavigate();
   
   // State
@@ -86,22 +83,15 @@ const HospitalAppointmentsPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [departmentFilter, setDepartmentFilter] = useState<string>("all");
 
-  // ✅ FIXED: Fetch appointments by hospital name instead of provider ID
-  const fetchHospitalAppointments = async () => {
+  // Fetch all appointments from backend
+  const fetchAllAppointments = async () => {
     try {
       setLoading(true);
       setError("");
       
-      if (!provider?.organizationName) {
-        throw new Error("Hospital name not found");
-      }
-
-      console.log(`🔄 Fetching appointments for hospital: ${provider.organizationName}`);
+      console.log('🔄 Fetching all appointments from admin endpoint...');
       
-      // ✅ CORRECTED: Use hospital name instead of provider ID
-      const response = await fetch(
-        `http://localhost:4000/api/appointments/hospital/${encodeURIComponent(provider.organizationName)}`
-      );
+      const response = await fetch('http://localhost:4000/api/appointments/admin/all');
       
       if (!response.ok) {
         throw new Error(`Server error: ${response.status}`);
@@ -110,13 +100,13 @@ const HospitalAppointmentsPage: React.FC = () => {
       const result = await response.json();
       
       if (result.success) {
-        console.log('✅ Hospital appointments fetched successfully:', result.data?.length || 0);
+        console.log('✅ Appointments fetched successfully:', result.data?.length || 0);
         setAppointments(result.data || []);
       } else {
         throw new Error(result.message || 'Failed to fetch appointments');
       }
     } catch (err: any) {
-      console.error('❌ Error fetching hospital appointments:', err);
+      console.error('❌ Error fetching appointments:', err);
       setError(`Failed to load appointments: ${err.message}`);
     } finally {
       setLoading(false);
@@ -126,15 +116,13 @@ const HospitalAppointmentsPage: React.FC = () => {
 
   // Load appointments on component mount
   useEffect(() => {
-    if (provider?.organizationName) {
-      fetchHospitalAppointments();
-    }
-  }, [provider?.organizationName]);
+    fetchAllAppointments();
+  }, []);
 
   // Refresh appointments
   const handleRefresh = () => {
     setRefreshing(true);
-    fetchHospitalAppointments();
+    fetchAllAppointments();
   };
 
   // Filter appointments
@@ -199,7 +187,7 @@ const HospitalAppointmentsPage: React.FC = () => {
         },
         body: JSON.stringify({
           status: newStatus,
-          updatedBy: 'hospital_provider'
+          cancelledBy: 'admin'
         })
       });
 
@@ -279,7 +267,7 @@ const HospitalAppointmentsPage: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `${provider?.organizationName}-appointments-${new Date().toISOString().split('T')[0]}.csv`;
+    link.download = `appointments-${new Date().toISOString().split('T')[0]}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -358,7 +346,7 @@ const HospitalAppointmentsPage: React.FC = () => {
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-gray-700 text-lg font-medium">Loading appointments...</p>
-          <p className="text-gray-500">Fetching data for {provider?.organizationName}</p>
+          <p className="text-gray-500">Fetching data from database</p>
         </div>
       </div>
     );
@@ -379,10 +367,8 @@ const HospitalAppointmentsPage: React.FC = () => {
                 Back
               </button>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">
-                  {provider?.organizationName} - Appointments
-                </h1>
-                <p className="text-gray-600 mt-1">View and manage hospital appointments</p>
+                <h1 className="text-3xl font-bold text-gray-900">Admin - Appointment Management</h1>
+                <p className="text-gray-600 mt-1">View and manage all hospital appointments</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -418,9 +404,9 @@ const HospitalAppointmentsPage: React.FC = () => {
           <div className="flex items-center gap-3">
             <Database className="h-5 w-5 text-blue-600" />
             <div>
-              <h3 className="text-sm font-medium text-blue-800">Hospital Data</h3>
+              <h3 className="text-sm font-medium text-blue-800">Database Status</h3>
               <p className="text-sm text-blue-700">
-                {appointments.length} appointment(s) loaded for {provider?.organizationName} • 
+                {appointments.length} appointment(s) loaded • 
                 Showing {filteredAppointments.length} after filtering
               </p>
             </div>
@@ -570,11 +556,11 @@ const HospitalAppointmentsPage: React.FC = () => {
             <div className="text-center py-12">
               <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-gray-900 mb-2">
-                {appointments.length === 0 ? "No appointments found" : "No appointments match your filters"}
+                {appointments.length === 0 ? "No appointments in database" : "No appointments match your filters"}
               </h3>
               <p className="text-gray-500">
                 {appointments.length === 0 
-                  ? `No appointments have been booked for ${provider?.organizationName} yet.` 
+                  ? "No appointments have been booked yet." 
                   : "Try changing your search or filter criteria."}
               </p>
             </div>
@@ -757,7 +743,7 @@ const HospitalAppointmentsPage: React.FC = () => {
         {/* Results Count */}
         {filteredAppointments.length > 0 && (
           <div className="mt-4 text-center text-sm text-gray-500">
-            Showing {filteredAppointments.length} of {appointments.length} appointments for {provider?.organizationName}
+            Showing {filteredAppointments.length} of {appointments.length} appointments
           </div>
         )}
       </div>
@@ -765,4 +751,4 @@ const HospitalAppointmentsPage: React.FC = () => {
   );
 };
 
-export default HospitalAppointmentsPage;
+export default AdminAppointmentsPage;
